@@ -209,7 +209,7 @@ function ActiveWorkout({ w }: { w: Workout }) {
                 <CheckCircle
                   done={s.done}
                   color="#7c5cd6"
-                  label="Serie hecha"
+                  label={`${e.name}: serie ${i + 1}`}
                   onClick={() => {
                     updateSet(e.id, s.id, { done: !s.done });
                     if (!s.done) setRestUntil(Date.now() + 90_000);

@@ -129,6 +129,7 @@ function TaskPicker({ open, onClose }: { open: boolean; onClose: () => void }) {
               <button
                 key={t.id}
                 className={`agenda-row selectable ${on ? 'selected' : ''}`}
+                aria-pressed={on}
                 onClick={() => setSel(on ? sel.filter((x) => x !== t.id) : [...sel, t.id])}
               >
                 <CheckCircle done={on} color={COLOR} />
@@ -224,6 +225,7 @@ function PomodoroPage() {
                 <div key={t!.id} className="agenda-row">
                   <CheckCircle
                     color="var(--muted)"
+                    label={t!.title}
                     onClick={() => {
                       toggle(t!.id);
                       p.detach(t!.id);

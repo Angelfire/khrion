@@ -102,7 +102,7 @@ function ReminderRow({ r }: { r: Reminder }) {
   const overdue = !r.done && r.at <= Date.now();
   return (
     <div className={`agenda-row ${r.done ? 'done' : ''}`}>
-      <CheckCircle done={r.done} color={COLOR} onClick={() => !r.done && complete(r.id)} />
+      <CheckCircle done={r.done} color={COLOR} label={r.title} onClick={() => !r.done && complete(r.id)} />
       <span className="agenda-main">
         <span className="agenda-title">{r.title}</span>
         <span className={`agenda-sub ${overdue ? 'danger' : ''}`}>

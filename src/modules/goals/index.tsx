@@ -134,6 +134,7 @@ function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClos
                 <CheckCircle
                   done={m.done}
                   color={CAT_COLORS[d.category]}
+                  label={m.title || 'Hito'}
                   onClick={() => patch({ milestones: d.milestones.map((x) => (x.id === m.id ? { ...x, done: !x.done } : x)) })}
                 />
                 <input
@@ -273,7 +274,7 @@ function GoalCard({ g, onOpen }: { g: Goal; onOpen: () => void }) {
 
       {next && (
         <div className="milestone-row next">
-          <CheckCircle color={color} onClick={() => toggleMilestone(g.id, next.id)} label="Completar hito" />
+          <CheckCircle color={color} onClick={() => toggleMilestone(g.id, next.id)} label={next.title} />
           <span className="grow">
             <span className="muted small">Siguiente paso</span>
             <br />

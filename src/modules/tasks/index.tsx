@@ -28,6 +28,7 @@ function TaskRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
       <CheckCircle
         done={task.done}
         color={COLOR}
+        label={task.title}
         onClick={() => {
           if (!task.done) cheer();
           toggle(task.id);
