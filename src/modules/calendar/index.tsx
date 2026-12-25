@@ -3,7 +3,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Download, Plus, Trash, Upload 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
-import { addDays, addMinutes, fmtDay, todayISO, toISODate, uid } from '../../core/date';
+import { addDays, addMinutes, fmtDay, hhmm, todayISO, toISODate, uid } from '../../core/date';
 import { navigate } from '../../core/appStore';
 import { useAgendaGetter } from '../../core/modules';
 import { AgendaRow, Chips, Empty, Field, Sheet, TopBar } from '../../core/ui';
@@ -262,6 +262,8 @@ export const calendarModule: ModuleDefinition = {
           time: e.time,
           endTime: e.endTime,
           title: e.title,
+          // all-day events last until midnight; timed ones until they end (or start, without an end)
+          past: date < todayISO() || (date === todayISO() && !!e.time && (e.endTime ?? e.time) <= hhmm(new Date())),
           tag: e.cal ? { label: e.cal, color: CAL_COLORS[e.cal] ?? '#999' } : undefined,
           open: () => {
             useCalUI.getState().setEditing(e.id);

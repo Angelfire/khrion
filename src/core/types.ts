@@ -17,6 +17,8 @@ export interface AgendaItem {
   title: string;
   subtitle?: string;
   done?: boolean;
+  /** Already over (events): shown quieter and no longer counted as pending. */
+  past?: boolean;
   tag?: { label: string; color: string };
   /** 1–3, rendered as "!!!" */
   priority?: number;

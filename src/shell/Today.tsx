@@ -16,7 +16,7 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (d: string) =
   const ref = useRef<HTMLDivElement>(null);
   const getItems = useAgendaGetter();
   // Habits repeat almost daily, so only one-off items mark a day as "busy".
-  const busy = new Set(days.filter((d) => getItems(d).some((i) => i.kind !== 'habit' && !i.done)));
+  const busy = new Set(days.filter((d) => getItems(d).some((i) => i.kind !== 'habit' && !i.done && !i.past)));
   useEffect(() => {
     const strip = ref.current;
     const sel = strip?.querySelector<HTMLElement>('.selected');
@@ -117,7 +117,12 @@ export function Today() {
           ))}
         </div>
       ) : items.length ? (
-        <Empty>Ocultaste todo con los filtros.</Empty>
+        <Empty>
+          Ocultaste todo con los filtros.
+          <button className="btn" onClick={() => setHidden(new Set())}>
+            Mostrar todo
+          </button>
+        </Empty>
       ) : enabled.length && date !== today ? (
         <Empty>Nada por aquí. Respira 🌿</Empty>
       ) : null}

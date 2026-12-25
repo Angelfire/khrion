@@ -422,7 +422,7 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
   const counter = item.counter && item.counter.target > 1 ? item.counter : undefined;
 
   return (
-    <div className={`agenda-row ${item.done ? 'done' : ''}`}>
+    <div className={`agenda-row ${item.done ? 'done' : ''} ${item.past ? 'past' : ''}`}>
       <span className="agenda-icon" style={{ color: meta.color }}>
         <Icon size={24} />
       </span>
