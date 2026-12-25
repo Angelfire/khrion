@@ -333,7 +333,14 @@ function GoalsPage() {
           ))}
         </div>
       ) : (
-        <Empty>{goals.length ? 'Nada con estos filtros.' : 'Una meta grande se cumple con pasos pequeños. ¿Cuál es la tuya?'}</Empty>
+        <Empty>
+          {goals.length ? 'Nada con estos filtros.' : 'Una meta grande se cumple con pasos pequeños. ¿Cuál es la tuya?'}
+          {!goals.length && (
+            <button className="btn primary" onClick={() => setSheet({ open: true })}>
+              <Plus size={18} /> Nueva meta
+            </button>
+          )}
+        </Empty>
       )}
 
       <GoalSheet

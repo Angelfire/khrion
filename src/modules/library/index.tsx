@@ -203,6 +203,11 @@ function LibraryPage() {
               : tab === 'want'
                 ? 'Guarda aquí ese libro o serie que te recomendaron.'
                 : 'Lo que termines aparecerá aquí.'}
+            {tab !== 'done' && (
+              <button className="btn primary" onClick={() => setSheet({ open: true })}>
+                <Plus size={18} /> Agregar
+              </button>
+            )}
           </Empty>
         )}
       </Tabs>
