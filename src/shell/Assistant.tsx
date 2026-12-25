@@ -88,14 +88,14 @@ function DraftCard({ draft }: { draft: Draft }) {
           <span className="agenda-sub">{[meta.label, details].filter(Boolean).join(' · ')}</span>
         </div>
         <button
-          className={`icon-btn ${editing ? 'on' : ''}`}
+          className={`icon-btn touch ${editing ? 'on' : ''}`}
           onClick={() => setEditing(!editing)}
           aria-label={`Editar ${draft.title || meta.label.toLowerCase()}`}
           aria-expanded={editing}
         >
           <Pencil size={18} />
         </button>
-        <button className="icon-btn" onClick={() => removeDraft(draft.id)} aria-label={`Quitar ${draft.title || meta.label.toLowerCase()}`}>
+        <button className="icon-btn touch" onClick={() => removeDraft(draft.id)} aria-label={`Quitar ${draft.title || meta.label.toLowerCase()}`}>
           <X size={18} />
         </button>
       </div>
