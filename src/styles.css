@@ -1823,6 +1823,16 @@ ul.list {
 .banner.subtle {
   background: var(--surface-2);
 }
+.safety-ok {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+.safety-ok svg {
+  flex-shrink: 0;
+  color: var(--success-strong);
+}
 .day-picker {
   display: grid;
   grid-template-columns: repeat(7, 1fr);

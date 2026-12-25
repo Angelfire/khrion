@@ -1,11 +1,12 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, CalendarDays, Check, Download, LayoutGrid, Plus, Settings as Gear, Sparkles, Upload, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarDays, Check, Download, LayoutGrid, Plus, Settings as Gear, ShieldCheck, Sparkles, Upload, X } from 'lucide-react';
 import { useApp, type Theme } from '../core/appStore';
 import { useCapture, useEnabledModules } from '../core/modules';
 import { Toast } from '@base-ui/react/toast';
 import { toast, toastManager, type ToastData } from '../core/toast';
 import { addMinutes, daysBetween, fmtMedDate, toISODate, todayISO, uid } from '../core/date';
 import { exportData, lastExport, readBackup, restoreBackup, type Backup } from '../core/backup';
+import { isIOS, promptInstall, useStorageSafety } from '../core/storage';
 import { KIND_META } from '../core/kinds';
 import type { DraftKind } from '../core/types';
 import { ChoiceGroup, ChoiceItem, ConfirmButton, ConfirmDialog, cssVar, Field, RoundBtn, Segmented, Sheet, ToggleChip, ToggleChips, TopBar } from '../core/ui';
@@ -233,6 +234,34 @@ export function Modules() {
 
 /* ---------- Ajustes ---------- */
 
+/** How safe the browser keeps the data, and the one step that makes it safer. */
+function StorageSafetyNote() {
+  const { safety, canInstall } = useStorageSafety();
+  if (safety === 'unknown') return null;
+  if (safety !== 'at-risk')
+    return (
+      <p className="safety-ok small">
+        <ShieldCheck size={18} aria-hidden />
+        {safety === 'installed'
+          ? 'Khrion está instalada en este dispositivo, así que el navegador conserva tus datos.'
+          : 'El navegador conserva tus datos aunque necesite espacio.'}
+      </p>
+    );
+  return (
+    <div className="banner subtle" role="note">
+      <span>
+        El navegador podría borrar estos datos si necesita espacio o si pasas días sin abrir Khrion. Instalarla en tu pantalla de inicio los
+        protege{isIOS() && !canInstall ? ': en Safari, toca Compartir y luego «Añadir a pantalla de inicio».' : '.'}
+      </span>
+      {canInstall && (
+        <button className="btn small primary" onClick={() => void promptInstall()}>
+          Instalar
+        </button>
+      )}
+    </div>
+  );
+}
+
 function DataCard() {
   const fileRef = useRef<HTMLInputElement>(null);
   const importRef = useRef<HTMLButtonElement>(null);
@@ -261,6 +290,7 @@ function DataCard() {
       <p className="muted small">
         Todo se guarda en este navegador. Nada sale de tu dispositivo, así que una copia es tu red de seguridad.
       </p>
+      <StorageSafetyNote />
       <p className="meta">
         {ago === null ? 'Aún no has descargado una copia' : `Última copia: ${ago === 0 ? 'hoy' : ago === 1 ? 'ayer' : `hace ${ago} días`}`}
       </p>

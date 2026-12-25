@@ -7,6 +7,7 @@ import { AddSheet, BottomNav, Modules, Onboarding, Settings, Toaster } from './s
 import { Today } from './shell/Today';
 import { AssistantSheet } from './shell/Assistant';
 import { announceRestore } from './core/backup';
+import { protectStorage } from './core/storage';
 
 function useTheme() {
   const theme = useApp((s) => s.theme);
@@ -28,6 +29,10 @@ export function App() {
   useTheme();
   // child effects (the Toaster) run first, so the toast has somewhere to show
   useEffect(announceRestore, []);
+  // once there's something to keep, ask the browser not to evict it
+  useEffect(() => {
+    if (onboarded) void protectStorage();
+  }, [onboarded]);
 
   const modules = useMemo(() => enabled.map(getModule).filter((m): m is ModuleDefinition => Boolean(m)), [enabled]);
 
