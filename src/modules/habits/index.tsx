@@ -265,7 +265,7 @@ function HabitsPage() {
                     {done} de {items.length} completados
                   </span>
                 </div>
-                <ProgressBar value={done / items.length} color="var(--text)" />
+                <ProgressBar value={done / items.length} />
               </section>
               <h2 className="section-title">Hábitos de hoy</h2>
               <div className="list">

@@ -1402,7 +1402,7 @@ input[type='range'] {
 .heatmap b {
   display: grid;
   place-items: center;
-  font: 500 0.62rem var(--font-mono);
+  font: 500 0.72rem var(--font-mono);
   color: var(--muted);
 }
 .heatmap i {
