@@ -115,10 +115,10 @@ export function Today() {
   // finished items sink to the end (stable), so what's still open leads the list
   const settled = (i: AgendaItem) => Boolean(i.done || i.skipped);
   const visible = items.filter((i) => !hidden.has(i.kind)).sort((a, b) => Number(settled(a)) - Number(settled(b)));
-  // the day's progress counts the rows on screen (filters included): events count once over
-  // (a skipped dose is settled, not done: it leaves the count instead of padding it)
-  const trackable = visible.filter((i) => !i.skipped && (i.toggle || i.counter || i.kind === 'event'));
-  const done = trackable.filter((i) => i.done || i.past).length;
+  // the day's progress counts only what you check off (filters included): an event passing,
+  // or a dose skipped, isn't something you did, so neither pads the count
+  const trackable = visible.filter((i) => !i.skipped && (i.toggle || i.counter));
+  const done = trackable.filter((i) => i.done).length;
 
   const title = date === today ? 'Hoy' : date === addDays(today, 1) ? 'Mañana' : date === addDays(today, -1) ? 'Ayer' : fmtDay(date);
 

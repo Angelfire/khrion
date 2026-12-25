@@ -17,7 +17,7 @@ export interface AgendaItem {
   title: string;
   subtitle?: string;
   done?: boolean;
-  /** Already over (events): shown quieter and no longer counted as pending. */
+  /** Already over (events): shown quieter. Events never enter Hoy's done count. */
   past?: boolean;
   /** Settled without doing it (a skipped dose): quieter, never counted as done; `toggle` undoes it. */
   skipped?: boolean;
