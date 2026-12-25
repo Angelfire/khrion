@@ -2,26 +2,29 @@
 name: Khrion
 description: A modular personal planner that stays small; everything converges into one daily view.
 colors:
-  paper: "#faf8f4"
-  paper-raised: "#fffdfa"
-  paper-shade: "#f1eee8"
-  paper-deep: "#e9e5de"
-  ink: "#1c1b1a"
-  ink-soft: "#6f6b66"
-  hairline: "#e6e1d9"
+  paper: "#eae9e6"
+  paper-raised: "#f9f9f7"
+  paper-shade: "#f1f0ec"
+  paper-deep: "#e3e2dd"
+  ink: "#141517"
+  ink-soft: "#5f5d57"
+  ink-hint: "#6e6c65"
+  hairline: "#d5d3cc"
   atardecer: "#ee8a5b"
   atardecer-wash: "#fbe3d5"
-  atardecer-tostado: "#b85426"
+  atardecer-tostado: "#a8481c"
   sprout: "#5cb15c"
   sprout-deep: "#3a823a"
   tide-deep: "#23786e"
   ember: "#d9534f"
   ember-deep: "#b8322e"
   on-fill: "#ffffff"
-  night: "#0e0e10"
-  night-raised: "#1c1c1f"
-  night-shade: "#26262a"
-  night-ink: "#f2f0ec"
+  night: "#0a0d14"
+  night-raised: "#111622"
+  night-shade: "#1c2434"
+  night-ink: "#f8fafc"
+  night-ink-soft: "#c2ccd9"
+  night-hairline: "#252b38"
   kind-event: "#3d9be0"
   kind-reminder: "#e26d5a"
   kind-workout: "#7c5cd6"
@@ -56,6 +59,11 @@ typography:
     fontFamily: "Figtree, Google Sans, system-ui, sans-serif"
     fontSize: "0.88rem"
     fontWeight: 500
+  data:
+    fontFamily: "ui-monospace, SF Mono, Menlo, Consolas, monospace"
+    fontSize: "0.72rem"
+    fontWeight: 500
+    letterSpacing: "0.08em"
 rounded:
   input: "16px"
   segment: "20px"
@@ -117,33 +125,35 @@ components:
 
 **Creative North Star: "La libreta tibia"**
 
-Khrion should feel like a personal notebook kept on a warm desk, not like productivity software. The page is warm off-white paper, the ink is soft near-black, and one orange, Atardecer, marks what matters right now. Everything else stays quiet so that the one list of the day can be read in a glance.
+Khrion should feel like a personal notebook kept on a warm desk, not like productivity software. By day the page is warm stone and the cards near-white paper; by night the page turns blue-black like the sky after sunset. In both, text is high-contrast ink and one orange, Atardecer, marks what matters right now. Everything else stays quiet so that the one list of the day can be read in a glance.
 
 Softness carries the warmth: generous radii, pill shapes, almost no shadow, and tonal steps of paper instead of lines and boxes. Color is a signal, never decoration. Each item kind (task, event, habit, reminder, workout, note, medication) owns one hue that appears as an icon, a tint or a check, so the day reads by color before it reads by word. Copy is short, informal Spanish ("tú"), and the interface never asks for more than the moment needs.
 
 Rejected: dashboards dense with numbers, gamified streak pressure, cold blue-gray SaaS chrome, and anything that copies the reference app's mascot or brand.
 
 **Key Characteristics:**
-- Warm paper neutrals, one accent, per-kind hues used as tints.
+- Warm stone by day, blue-black by night, one accent, per-kind hues used as tints.
+- High-contrast text in both modes: even secondary text stays well above AA.
 - Rounded everything: pills for actions, 24–30px corners for surfaces.
 - Flat in dark mode, whisper shadows in light mode.
 - Mobile-first single column (max 640px), thumb-reachable bottom nav and composer.
 
 ## Colors
 
-A warm paper palette with a single sunset orange and a small set of kind hues that only ever appear as tints, icons and checks.
+Two neutral worlds (warm stone by day, blue-black by night, after time.io) with a single sunset orange and a small set of kind hues that only ever appear as tints, icons and checks.
 
 ### Primary
 - **Atardecer** (#ee8a5b): the accent for focus borders, selected rows, active chips and decorative highlights. It is too light to carry text on paper, so never use it for text or text-bearing fills.
-- **Atardecer tostado** (#b85426 light, #ee8a5b dark): fills that carry text or icons (primary buttons, FAB, accent round buttons) and accent used as text (active nav item, focus ring).
+- **Atardecer tostado** (#a8481c light, #ee8a5b dark): fills that carry text or icons (primary buttons, FAB, accent round buttons) and accent used as text (active nav item, focus ring).
 - **Atardecer wash** (#fbe3d5 light, #3b2a22 dark): text selection and the soft focus halo on inputs.
 
 ### Neutral
-- **Paper** (#faf8f4 / night #0e0e10): the page and sheets.
-- **Paper raised** (#fffdfa / #1c1c1f): cards, rows, inputs, chips, dialogs.
-- **Paper shade** (#f1eee8 / #26262a) and **paper deep** (#e9e5de / #303035): hover states, segmented tracks, sheet handle.
-- **Ink** (#1c1b1a / #f2f0ec) and **ink soft** (#6f6b66 / #a19d97): text and secondary text.
-- **Hairline** (#e6e1d9 / #2c2c31): 1–1.5px borders.
+- **Paper** (#eae9e6 stone / night #0a0d14): the page and sheets.
+- **Paper raised** (#f9f9f7 / #111622): cards, rows, inputs, chips, dialogs.
+- **Paper shade** (#f1f0ec / #1c2434) and **paper deep** (#e3e2dd / #263044): hover states, segmented tracks, sheet handle.
+- **Ink** (#141517 / #f8fafc) and **ink soft** (#5f5d57 / #c2ccd9): text and secondary text (≥ 5:1 by day, ≥ 8:1 by night on every surface).
+- **Ink hint** (#6e6c65 / #8b95a7): placeholders only.
+- **Hairline** (#d5d3cc / #252b38): 1–1.5px borders.
 
 ### Kind hues
 Task #ee8a5b, event #3d9be0, habit #5cb15c, reminder #e26d5a, workout #7c5cd6, note #e2ac2c, medication #2fa89a. Calendars and goal categories add their own hues on the same principle. Components receive them through the `--c` custom property.
@@ -157,6 +167,8 @@ Task #ee8a5b, event #3d9be0, habit #5cb15c, reminder #e26d5a, workout #7c5cd6, n
 
 **Font:** Figtree (Google Fonts, weights 400–800), falling back to Google Sans and system UI. One family throughout; hierarchy comes from weight and size, not from a second face.
 
+**Data font:** the platform monospace (`--font-mono`: ui-monospace, SF Mono, Menlo, Consolas) with tabular numerals, for counts, times and measurements only.
+
 ### Hierarchy
 - **Display** (800, clamp 2.4–3.2rem, -0.03em): the greeting and big timer numbers only.
 - **Headline** (700, 1.9rem, -0.02em): screen titles (h1).
@@ -164,6 +176,9 @@ Task #ee8a5b, event #3d9be0, habit #5cb15c, reminder #e26d5a, workout #7c5cd6, n
 - **Item** (600, 1.12rem): agenda row titles, the thing the user acts on.
 - **Body** (400, 17px, line-height 1.45; 16px under 480px).
 - **Label** (500, 0.88rem, ink soft): field labels, metadata, chip text (0.92rem).
+- **Data** (mono 500, 0.72rem, +0.08em, uppercase, ink soft): progress counters ("3 DE 3 HECHOS"). Times in rows and tab counts use mono at body size (`.num`), not uppercase.
+
+**The Data-Only Mono Rule.** Monospace marks numbers the user reads as data (times, counts, streaks). It never labels a section and never sits above a heading as an eyebrow.
 
 ## Layout
 
@@ -224,7 +239,8 @@ A floating pill bar (Hoy · + · Módulos), 5.4rem tall, max 560px, translucent 
 ### Don't:
 - **Don't** set text in Atardecer (#ee8a5b) or any light kind hue on paper.
 - **Don't** use neutral gray or stacked heavy shadows; in dark mode use none.
-- **Don't** add a second typeface or weights outside 400–800.
+- **Don't** add a second typeface beyond Figtree and the data monospace, or weights outside 400–800.
+- **Don't** use monospace for labels, headings or decoration.
 - **Don't** use bounce or elastic easing.
 - **Don't** use the browser's `confirm()` or `alert()`; use the confirm dialog and toasts.
 - **Don't** copy the reference app's mascot, brand or name; the mark is the original sprout 🌱.
