@@ -8,6 +8,11 @@
   --border: #e6e1d9;
   --accent: #ee8a5b;
   --accent-soft: #fbe3d5;
+  /* Fills that carry text or icons, and accent used as text: AA contrast. */
+  --accent-strong: #b85426;
+  --success-strong: #3a823a;
+  --teal-strong: #23786e;
+  --on-fill: #ffffff;
   --success: #5cb15c;
   --danger: #d9534f;
   --radius: 26px;
@@ -26,6 +31,10 @@
   --muted: #a19d97;
   --border: #2c2c31;
   --accent-soft: #3b2a22;
+  --accent-strong: #ee8a5b;
+  --success-strong: #5cb15c;
+  --teal-strong: #2fa89a;
+  --on-fill: #141210;
   --shadow: none;
   color-scheme: dark;
 }
@@ -285,8 +294,8 @@ input[type='range'] {
   width: 3rem;
   height: 3rem;
   border: 0;
-  background: var(--accent);
-  color: #fff;
+  background: var(--accent-strong);
+  color: var(--on-fill);
 }
 .round-btn:disabled {
   opacity: 0.4;
@@ -312,7 +321,7 @@ input[type='range'] {
   background: var(--surface-2);
 }
 .btn-group button.on {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 .btn-group button:disabled {
   opacity: 0.35;
@@ -343,18 +352,18 @@ input[type='range'] {
   opacity: 0.45;
 }
 .btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-fill);
 }
 .btn.primary:hover:not(:disabled) {
-  background: var(--accent);
+  background: var(--accent-strong);
   filter: brightness(1.05);
 }
 .btn.success {
-  background: var(--success);
-  border-color: var(--success);
-  color: #fff;
+  background: var(--success-strong);
+  border-color: var(--success-strong);
+  color: var(--on-fill);
 }
 .btn.ghost {
   background: transparent;
@@ -390,8 +399,8 @@ input[type='range'] {
   background: var(--surface);
 }
 .btn.primary-outline {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-strong);
+  color: var(--accent-strong);
   font-weight: 700;
   background: var(--surface);
 }
@@ -679,8 +688,8 @@ input[type='range'] {
   color: var(--success);
 }
 .counter-btn.plus {
-  background: var(--success);
-  color: #fff;
+  background: var(--success-strong);
+  color: var(--on-fill);
 }
 .counter-btn:disabled {
   opacity: 0.5;
@@ -754,7 +763,7 @@ input[type='range'] {
   font-size: 1.35rem;
 }
 .day-chip.is-today strong {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 .day-chip.selected {
   border-color: var(--accent);
@@ -900,7 +909,7 @@ input[type='range'] {
 }
 .nav-btn.active {
   background: var(--surface-2);
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 .fab {
   width: 4.4rem;
@@ -909,9 +918,9 @@ input[type='range'] {
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-strong);
+  color: var(--on-fill);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-strong) 40%, transparent);
   transition: transform 0.12s;
 }
 .fab:active {
@@ -1178,8 +1187,8 @@ input[type='range'] {
   opacity: 0.35;
 }
 .cal-cell.today .cal-num {
-  background: var(--accent);
-  color: #fff;
+  background: var(--accent-strong);
+  color: var(--on-fill);
 }
 .cal-cell.selected {
   border-color: var(--accent);
@@ -1593,9 +1602,9 @@ ul.list {
   color: var(--muted);
 }
 .day-picker button.on {
-  background: var(--success);
-  border-color: var(--success);
-  color: #fff;
+  background: var(--success-strong);
+  border-color: var(--success-strong);
+  color: var(--on-fill);
 }
 .heatmap i.off {
   background: var(--surface-2);
@@ -1694,13 +1703,13 @@ ul.list {
   background: var(--surface-2);
 }
 .day-picker.teal button.on {
-  background: #2fa89a;
-  border-color: #2fa89a;
+  background: var(--teal-strong);
+  border-color: var(--teal-strong);
 }
 .med-take {
-  background: #2fa89a;
-  border-color: #2fa89a;
-  color: #fff;
+  background: var(--teal-strong);
+  border-color: var(--teal-strong);
+  color: var(--on-fill);
 }
 .med-take:hover:not(:disabled) {
   background: #2fa89a !important;
