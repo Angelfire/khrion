@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LayoutGrid, Sparkles, Sun } from 'lucide-react';
+import { LayoutGrid, Sparkles, Sun, Undo2 } from 'lucide-react';
 import { addDays, fmtDay, fmtLongDate, greeting, todayISO, weekdayNarrow } from '../core/date';
 import { useApp } from '../core/appStore';
 import { useAgenda, useAgendaGetter } from '../core/modules';
@@ -55,9 +55,11 @@ export function Today() {
   const items = useAgenda(date);
 
   const kinds = KIND_ORDER.filter((k) => items.some((i) => i.kind === k));
-  const visible = items.filter((i) => !hidden.has(i.kind));
-  const trackable = items.filter((i) => i.toggle || i.counter);
-  const done = trackable.filter((i) => i.done).length;
+  // finished items sink to the end (stable), so what's still open leads the list
+  const visible = items.filter((i) => !hidden.has(i.kind)).sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)));
+  // the day's progress counts every row: events count once they're over
+  const trackable = items.filter((i) => i.toggle || i.counter || i.kind === 'event');
+  const done = trackable.filter((i) => i.done || i.past).length;
 
   const title = date === today ? 'Hoy' : date === addDays(today, 1) ? 'Mañana' : date === addDays(today, -1) ? 'Ayer' : fmtDay(date);
 
@@ -75,7 +77,8 @@ export function Today() {
       <WeekStrip value={date} onChange={setDate} />
 
       <div className="today-title-row">
-        <h2>{title}</h2>
+        {/* a full date ("Miércoles, 30 de diciembre") steps down so it fits on one line */}
+        <h2 className={title.includes(',') ? 'long' : undefined}>{title}</h2>
         <ToggleChips
           className="kind-filters"
           value={kinds.filter((k) => !hidden.has(k))}
@@ -100,6 +103,12 @@ export function Today() {
           })}
         </ToggleChips>
       </div>
+
+      {date !== today && (
+        <button className="btn small touch back-today" onClick={() => setDate(today)}>
+          <Undo2 size={16} aria-hidden /> Volver a hoy
+        </button>
+      )}
 
       {trackable.length > 0 && (
         <div className="today-progress">

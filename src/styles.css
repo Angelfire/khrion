@@ -956,6 +956,12 @@ input[type='range'] {
 .today-title-row h2 {
   font-size: 2rem;
 }
+.today-title-row h2.long {
+  font-size: 1.35rem;
+}
+.back-today {
+  align-self: flex-start;
+}
 .kind-filters {
   display: flex;
   gap: 0.5rem;
