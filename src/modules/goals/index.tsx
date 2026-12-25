@@ -6,7 +6,7 @@ import type { ModuleDefinition } from '../../core/types';
 import { parseISODate, uid } from '../../core/date';
 import { useIsEnabled } from '../../core/modules';
 import { toast } from '../../core/toast';
-import { CheckCircle, Chips, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, TopBar } from '../../core/ui';
+import { CheckCircle, Chips, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
 import { completionRate, streakOf, useHabits } from '../habits/store';
 
 interface Milestone {
@@ -185,24 +185,15 @@ function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClos
         )}
 
         {habitsOn && (
-          <Field label="Hábitos que la impulsan">
+          <Field label="Hábitos que la impulsan" group>
             {habits.length ? (
-              <div className="row wrap">
-                {habits.map((h) => {
-                  const on = d.habitIds.includes(h.id);
-                  return (
-                    <button
-                      type="button"
-                      key={h.id}
-                      className={`chip ${on ? 'active' : ''}`}
-                      style={cssVar('--c', '#5cb15c')}
-                      onClick={() => patch({ habitIds: on ? d.habitIds.filter((x) => x !== h.id) : [...d.habitIds, h.id] })}
-                    >
-                      <Flame size={14} /> {h.name}
-                    </button>
-                  );
-                })}
-              </div>
+              <ToggleChips value={d.habitIds} onChange={(habitIds) => patch({ habitIds })}>
+                {habits.map((h) => (
+                  <ToggleChip key={h.id} value={h.id} className={`chip ${d.habitIds.includes(h.id) ? 'active' : ''}`} style={cssVar('--c', '#5cb15c')}>
+                    <Flame size={14} /> {h.name}
+                  </ToggleChip>
+                ))}
+              </ToggleChips>
             ) : (
               <span className="muted small">Crea hábitos para enlazarlos aquí.</span>
             )}

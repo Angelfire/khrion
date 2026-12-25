@@ -6,7 +6,7 @@ import { useToasts, toast } from '../core/toast';
 import { addMinutes, todayISO, uid } from '../core/date';
 import { KIND_META } from '../core/kinds';
 import type { DraftKind } from '../core/types';
-import { ChoiceGroup, ChoiceItem, cssVar, Field, RoundBtn, Segmented, Sheet, TopBar } from '../core/ui';
+import { ChoiceGroup, ChoiceItem, cssVar, Field, RoundBtn, Segmented, Sheet, ToggleChip, ToggleChips, TopBar } from '../core/ui';
 import { MODULES } from '../modules/registry';
 import { Avatar } from './Avatar';
 import { Composer } from './Assistant';
@@ -333,7 +333,6 @@ export function Settings() {
 export function Onboarding() {
   const finish = useApp((s) => s.finishOnboarding);
   const [picked, setPicked] = useState<string[]>(['tasks', 'calendar', 'habits']);
-  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return (
     <div className="onboarding">
       <div className="onboarding-inner">
@@ -342,20 +341,20 @@ export function Onboarding() {
         <p className="muted">
           ¿Qué necesitas <em>ahora</em>? Elige pocas cosas: siempre puedes agregar más desde <strong>Módulos</strong>.
         </p>
-        <div className="pick-grid">
+        <ToggleChips className="pick-grid" value={picked} onChange={setPicked} label="Módulos">
           {MODULES.map((m) => {
             const Icon = m.icon;
             const on = picked.includes(m.id);
             return (
-              <button key={m.id} className={`pick-card ${on ? 'on' : ''}`} style={cssVar('--c', m.color)} onClick={() => toggle(m.id)}>
+              <ToggleChip key={m.id} value={m.id} className={`pick-card ${on ? 'on' : ''}`} style={cssVar('--c', m.color)}>
                 <span className="pick-check">{on ? <Check size={16} strokeWidth={3} /> : null}</span>
                 <Icon size={32} color={m.color} strokeWidth={1.8} />
                 <strong>{m.name}</strong>
                 <span className="muted small">{m.description}</span>
-              </button>
+              </ToggleChip>
             );
           })}
-        </div>
+        </ToggleChips>
         {picked.length > 4 && <p className="muted small">Tip: menos es más. Puedes agregar después 🙂</p>}
         <button className="btn primary big" disabled={!picked.length} onClick={() => finish(picked)}>
           Empezar con {picked.length} {picked.length === 1 ? 'módulo' : 'módulos'}

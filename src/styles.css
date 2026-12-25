@@ -1475,10 +1475,10 @@ input[type='range'] {
   display: flex;
   gap: 0.15rem;
 }
-.stars button {
-  border: 0;
-  background: none;
+.stars .star {
+  display: inline-flex;
   padding: 0.15rem;
+  cursor: pointer;
 }
 
 /* ---------- gym ---------- */

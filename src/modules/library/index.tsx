@@ -179,13 +179,18 @@ function LibraryPage() {
                     </div>
                   ) : null}
                   {i.status === 'done' && (
-                    <div className="stars">
+                    <ChoiceGroup
+                      className="stars"
+                      value={i.rating ?? 0}
+                      onChange={(rating: number) => update(i.id, { rating })}
+                      label={`Valoración de ${i.title}`}
+                    >
                       {[1, 2, 3, 4, 5].map((n) => (
-                        <button key={n} onClick={() => update(i.id, { rating: n })} aria-label={`${n} estrellas`}>
+                        <ChoiceItem key={n} value={n} className="star" label={n === 1 ? '1 estrella' : `${n} estrellas`}>
                           <Star size={20} fill={(i.rating ?? 0) >= n ? '#e2ac2c' : 'none'} color="#e2ac2c" />
-                        </button>
+                        </ChoiceItem>
                       ))}
-                    </div>
+                    </ChoiceGroup>
                   )}
                 </div>
               );
