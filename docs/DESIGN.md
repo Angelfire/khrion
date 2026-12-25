@@ -178,7 +178,7 @@ Task #ee8a5b, event #3d9be0, habit #5cb15c, reminder #e26d5a, workout #7c5cd6, n
 - **Label** (500, 0.88rem, ink soft): field labels, metadata, chip text (0.92rem).
 - **Data** (mono 500, 0.72rem, +0.08em, uppercase, ink soft): progress counters ("3 DE 3 HECHOS"). Times in rows and tab counts use mono at body size (`.num`), not uppercase.
 
-**The Data-Only Mono Rule.** Monospace marks numbers the user reads as data (times, counts, streaks). It never labels a section and never sits above a heading as an eyebrow.
+**The Data-Only Mono Rule.** Monospace marks numbers the user reads as data (times, counts, streaks). It never labels a section, never sits above a heading as an eyebrow, and never sets a sentence (status messages are muted body text).
 
 ## Layout
 
@@ -191,7 +191,7 @@ Depth is tonal first: paper, paper raised and paper shade separate layers, and h
 **Shadow Vocabulary:**
 - `--shadow` (0 1px 2px rgba(60,40,20,.04), 0 6px 18px rgba(60,40,20,.05)): cards, agenda rows, the active segment.
 - Floating nav (0 8px 30px rgba(60,40,20,.1)) with a 92% surface and 14px backdrop blur.
-- FAB glow (0 6px 18px of accent-strong at 40%).
+- FAB glow (0 6px 18px of accent-strong at 40%), light mode only. In dark mode the FAB is flat like every other surface.
 - Overlays: toast (0 10px 30px rgba(0,0,0,.2)) and confirm dialog (0 12px 40px rgba(20,14,8,.18)) over a dimmed backdrop.
 
 **The Warm Shadow Rule.** Shadows are tinted brown (rgba 60,40,20), never neutral gray, and never stack beyond the two-layer `--shadow`.

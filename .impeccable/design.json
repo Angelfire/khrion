@@ -469,7 +469,7 @@
       {
         "name": "fab-glow",
         "value": "0 6px 18px color-mix(in srgb, var(--accent-strong) 40%, transparent)",
-        "purpose": "Center FAB."
+        "purpose": "Center FAB, light mode only (flat in dark)."
       },
       {
         "name": "toast",
@@ -629,6 +629,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "3f1fbfc5616d2d327a07027f5c7ea9f3a8d00588063de2c59a382bcf9e1d42db"
+    "digest": "137691eeb76aaa8a0d0434d45357ebf9ec5cb674903cab15206798bf3c951d19"
   }
 }
