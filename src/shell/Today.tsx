@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Sun } from 'lucide-react';
+import { LayoutGrid, Sparkles, Sun } from 'lucide-react';
 import { addDays, fmtDay, fmtLongDate, greeting, todayISO, weekdayNarrow } from '../core/date';
 import { useApp } from '../core/appStore';
 import { useAgenda } from '../core/modules';
@@ -8,6 +8,7 @@ import type { ItemKind } from '../core/types';
 import { AgendaRow, cssVar, Empty, ProgressBar } from '../core/ui';
 import { Composer } from './Assistant';
 import { useAssistant } from '../core/assistantStore';
+import { EXAMPLES } from '../core/assistant';
 
 function WeekStrip({ value, onChange }: { value: string; onChange: (d: string) => void }) {
   const today = todayISO();
@@ -38,8 +39,9 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (d: string) =
 }
 
 export function Today() {
-  const { enabled } = useApp();
+  const { tab, enabled } = useApp();
   const propose = useAssistant((s) => s.propose);
+  const [text, setText] = useState('');
   const today = todayISO();
   const [date, setDate] = useState(today);
   const [hidden, setHidden] = useState<Set<ItemKind>>(new Set());
@@ -109,15 +111,38 @@ export function Today() {
             <AgendaRow key={`${i.moduleId}-${i.id}`} item={i} />
           ))}
         </div>
-      ) : (
-        <Empty>
-          {enabled.length ? 'Nada por aquí. Respira 🌿' : 'Tu espacio está vacío.'}
-          <span className="muted small">Escribe abajo lo que tienes en la cabeza o usa el botón +.</span>
-        </Empty>
+      ) : items.length ? (
+        <Empty>Ocultaste todo con los filtros.</Empty>
+      ) : enabled.length && date !== today ? (
+        <Empty>Nada por aquí. Respira 🌿</Empty>
+      ) : null}
+
+      {!enabled.length && (
+        <section className="card stack">
+          <h3>Empieza activando módulos</h3>
+          <p className="muted small">Tareas, Calendario, Hábitos… Activa solo lo que necesites; lo que crees aparecerá aquí.</p>
+          <button className="btn primary" onClick={() => tab('modules')}>
+            <LayoutGrid size={18} /> Ir a Módulos
+          </button>
+        </section>
+      )}
+
+      {enabled.length > 0 && items.length === 0 && date === today && (
+        <section className="card stack">
+          <h3>
+            <Sparkles size={18} /> Escribe abajo lo que tienes en la cabeza
+          </h3>
+          <p className="muted small">Lo convierto en tareas, eventos, hábitos o recordatorios, y te lo muestro antes de guardar. Por ejemplo:</p>
+          {EXAMPLES.map((e) => (
+            <button key={e} className="example" onClick={() => setText(e)}>
+              “{e}”
+            </button>
+          ))}
+        </section>
       )}
 
       <div className="composer-dock">
-        <Composer onSubmit={(t) => propose(t)} />
+        <Composer value={text} onChange={setText} onSubmit={(t) => propose(t)} />
       </div>
     </div>
   );
