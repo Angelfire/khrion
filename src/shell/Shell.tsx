@@ -6,7 +6,7 @@ import { useToasts, toast } from '../core/toast';
 import { addMinutes, todayISO, uid } from '../core/date';
 import { KIND_META } from '../core/kinds';
 import type { DraftKind } from '../core/types';
-import { cssVar, Field, RoundBtn, Segmented, Sheet, TopBar } from '../core/ui';
+import { ChoiceGroup, ChoiceItem, cssVar, Field, RoundBtn, Segmented, Sheet, TopBar } from '../core/ui';
 import { MODULES } from '../modules/registry';
 import { Avatar } from './Avatar';
 import { Composer } from './Assistant';
@@ -103,17 +103,17 @@ export function AddSheet() {
             close();
           }}
         >
-          <div className="row wrap">
+          <ChoiceGroup value={k} onChange={setKind} label="Tipo">
             {kinds.map((kk) => {
               const meta = KIND_META[kk];
               const Icon = meta.icon;
               return (
-                <button type="button" key={kk} className={`chip ${k === kk ? 'active' : ''}`} style={cssVar('--c', meta.color)} onClick={() => setKind(kk)}>
+                <ChoiceItem key={kk} value={kk} className={`chip ${k === kk ? 'active' : ''}`} style={cssVar('--c', meta.color)}>
                   <Icon size={16} /> {meta.label}
-                </button>
+                </ChoiceItem>
               );
             })}
-          </div>
+          </ChoiceGroup>
           <input className="input-lg" autoFocus placeholder="Título" value={title} onChange={(e) => setTitle(e.target.value)} />
           {k === 'note' && <textarea rows={4} placeholder="Escribe…" value={body} onChange={(e) => setBody(e.target.value)} />}
           {k !== 'note' && (

@@ -6,7 +6,7 @@ import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { fmtTime, fmtWhen, toISODate, toLocalInput, toMs, uid } from '../../core/date';
 import { navigate } from '../../core/appStore';
 import { notify, toast } from '../../core/toast';
-import { CheckCircle, Empty, TopBar } from '../../core/ui';
+import { CheckCircle, ChoiceGroup, ChoiceItem, Empty, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
 
 type Repeat = 'none' | 'daily' | 'weekly';
@@ -169,16 +169,16 @@ function RemindersPage() {
         }}
       >
         <input className="input-lg" placeholder="Recuérdame…" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <div className="row wrap">
+        <ChoiceGroup value={preset} onChange={setPreset} label="Cuándo">
           {PRESETS.map((p, i) => (
-            <button type="button" key={i} className={`chip ${preset === i ? 'active' : ''}`} onClick={() => setPreset(i)}>
+            <ChoiceItem key={i} value={i} className={`chip ${preset === i ? 'active' : ''}`}>
               {p.label()}
-            </button>
+            </ChoiceItem>
           ))}
-          <button type="button" className={`chip ${preset === 'custom' ? 'active' : ''}`} onClick={() => setPreset('custom')}>
+          <ChoiceItem value="custom" className={`chip ${preset === 'custom' ? 'active' : ''}`}>
             Otro…
-          </button>
-        </div>
+          </ChoiceItem>
+        </ChoiceGroup>
         {preset === 'custom' && (
           <input
             type="datetime-local"

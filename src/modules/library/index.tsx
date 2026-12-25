@@ -5,7 +5,7 @@ import { persist } from 'zustand/middleware';
 import type { ModuleDefinition } from '../../core/types';
 import { uid } from '../../core/date';
 import { toast } from '../../core/toast';
-import { Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, TopBar } from '../../core/ui';
+import { ChoiceGroup, ChoiceItem, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, TopBar } from '../../core/ui';
 
 type Status = 'want' | 'doing' | 'done';
 type MediaType = 'book' | 'movie' | 'series' | 'game' | 'podcast' | 'course';
@@ -66,13 +66,13 @@ function ItemSheet({ item, status, open, onClose }: { item?: Item; status: Statu
           onClose();
         }}
       >
-        <div className="row wrap">
+        <ChoiceGroup value={d.type} onChange={(type: MediaType) => patch({ type })} label="Tipo">
           {(Object.keys(TYPES) as MediaType[]).map((t) => (
-            <button type="button" key={t} className={`chip ${d.type === t ? 'active' : ''}`} onClick={() => patch({ type: t })}>
+            <ChoiceItem key={t} value={t} className={`chip ${d.type === t ? 'active' : ''}`}>
               {TYPES[t].emoji} {TYPES[t].label}
-            </button>
+            </ChoiceItem>
           ))}
-        </div>
+        </ChoiceGroup>
         <input className="input-lg" placeholder="Título" value={d.title} autoFocus onChange={(e) => patch({ title: e.target.value })} />
         <input placeholder="Autor / creador (opcional)" value={d.author ?? ''} onChange={(e) => patch({ author: e.target.value || undefined })} />
         {d.type !== 'movie' && (
