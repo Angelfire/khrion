@@ -3,7 +3,7 @@ import { ListChecks, Trash } from 'lucide-react';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtRelDay, todayISO } from '../../core/date';
 import { navigate } from '../../core/appStore';
-import { cheer } from '../../core/toast';
+import { cheer, removeWithUndo } from '../../core/toast';
 import { CheckCircle, Chips, Empty, Field, QuickAdd, Segmented, Sheet, Tabs, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
 import { TAG_COLORS, TASK_TAGS, useTasks, type Task } from './store';
@@ -46,7 +46,7 @@ function TaskRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
 }
 
 export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => void }) {
-  const { tasks, update, remove } = useTasks();
+  const { tasks, update } = useTasks();
   const task = tasks.find((t) => t.id === id);
   return (
     <Sheet open={Boolean(task)} onClose={onClose} title="Tarea">
@@ -85,7 +85,7 @@ export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => 
             <button
               className="btn ghost danger"
               onClick={() => {
-                remove(task.id);
+                removeWithUndo(useTasks, 'tasks', task.id, task.title);
                 onClose();
               }}
             >

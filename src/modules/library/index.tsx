@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ModuleDefinition } from '../../core/types';
 import { uid } from '../../core/date';
-import { toast } from '../../core/toast';
+import { removeWithUndo, toast } from '../../core/toast';
 import { ChoiceGroup, ChoiceItem, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, TopBar } from '../../core/ui';
 
 type Status = 'want' | 'doing' | 'done';
@@ -51,7 +51,7 @@ const useLibrary = create<LibraryState>()(
 );
 
 function ItemSheet({ item, status, open, onClose }: { item?: Item; status: Status; open: boolean; onClose: () => void }) {
-  const { add, update, remove } = useLibrary();
+  const { add, update } = useLibrary();
   const [d, setD] = useState<Omit<Item, 'id' | 'createdAt'>>(item ?? { title: '', type: 'book', status });
   const patch = (p: Partial<Item>) => setD({ ...d, ...p });
   return (
@@ -91,7 +91,7 @@ function ItemSheet({ item, status, open, onClose }: { item?: Item; status: Statu
               type="button"
               className="btn ghost danger"
               onClick={() => {
-                remove(item.id);
+                removeWithUndo(useLibrary, 'items', item.id, item.title);
                 onClose();
               }}
             >

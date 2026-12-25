@@ -5,7 +5,7 @@ import { persist } from 'zustand/middleware';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { fmtTime, fmtWhen, toISODate, toLocalInput, toMs, uid } from '../../core/date';
 import { navigate } from '../../core/appStore';
-import { notify, toast } from '../../core/toast';
+import { notify, removeWithUndo, toast } from '../../core/toast';
 import { CheckCircle, ChoiceGroup, ChoiceItem, Empty, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
 
@@ -98,7 +98,7 @@ const PRESETS: { label: () => string; get: () => number }[] = [
 ];
 
 function ReminderRow({ r }: { r: Reminder }) {
-  const { complete, snooze, remove } = useReminders();
+  const { complete, snooze } = useReminders();
   const overdue = !r.done && r.at <= Date.now();
   return (
     <div className={`agenda-row ${r.done ? 'done' : ''}`}>
@@ -116,7 +116,7 @@ function ReminderRow({ r }: { r: Reminder }) {
           +10 min
         </button>
       )}
-      <button className="icon-btn" onClick={() => remove(r.id)} aria-label="Eliminar">
+      <button className="icon-btn" onClick={() => removeWithUndo(useReminders, 'reminders', r.id, r.title)} aria-label={`Borrar ${r.title}`}>
         <Trash size={18} />
       </button>
     </div>

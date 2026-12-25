@@ -8,7 +8,7 @@ import { navigate } from '../../core/appStore';
 import { useAgendaGetter } from '../../core/modules';
 import { AgendaRow, Chips, Empty, Field, Sheet, TopBar } from '../../core/ui';
 import { downloadFile, parseICS, toICS } from '../../core/ics';
-import { toast } from '../../core/toast';
+import { removeWithUndo, toast } from '../../core/toast';
 import { KIND_META } from '../../core/kinds';
 
 interface CalEvent {
@@ -59,7 +59,7 @@ const useCalUI = create<{ editing: string | null; setEditing: (id: string | null
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 function EventSheet({ date, open, onClose }: { date: string; open: boolean; onClose: () => void }) {
-  const { events, add, update, remove } = useCalendar();
+  const { events, add, update } = useCalendar();
   const editingId = useCalUI((s) => s.editing);
   const existing = events.find((e) => e.id === editingId);
   const [draft, setDraft] = useState<Omit<CalEvent, 'id'>>({ title: '', date, cal: 'Personal' });
@@ -104,7 +104,7 @@ function EventSheet({ date, open, onClose }: { date: string; open: boolean; onCl
               type="button"
               className="btn ghost danger"
               onClick={() => {
-                remove(existing.id);
+                removeWithUndo(useCalendar, 'events', existing.id, existing.title);
                 onClose();
               }}
             >

@@ -5,7 +5,7 @@ import { persist } from 'zustand/middleware';
 import type { ModuleDefinition } from '../../core/types';
 import { parseISODate, uid } from '../../core/date';
 import { useIsEnabled } from '../../core/modules';
-import { toast } from '../../core/toast';
+import { removeWithUndo, toast } from '../../core/toast';
 import { CheckCircle, Chips, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
 import { completionRate, streakOf, useHabits } from '../habits/store';
 
@@ -91,7 +91,7 @@ const fmtLong = (iso: string) => parseISODate(iso).toLocaleDateString('es', { da
 const blank = (): GoalDraft => ({ title: '', category: 'Personal', progress: 0, milestones: [], habitIds: [], done: false });
 
 function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClose: () => void }) {
-  const { save, remove } = useGoals();
+  const { save } = useGoals();
   const habits = useHabits((s) => s.habits);
   const habitsOn = useIsEnabled('habits');
   const [d, setD] = useState<GoalDraft>(goal ?? blank());
@@ -206,7 +206,7 @@ function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClos
               type="button"
               className="btn ghost danger"
               onClick={() => {
-                remove(goal.id);
+                removeWithUndo(useGoals, 'goals', goal.id, goal.title);
                 onClose();
               }}
             >
