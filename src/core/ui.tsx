@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Drawer } from '@base-ui/react/drawer';
-import { Checkbox, Tabs as RTabs, ToggleGroup } from 'radix-ui';
+import { Tabs as RTabs, ToggleGroup } from 'radix-ui';
+import { Checkbox } from '@base-ui/react/checkbox';
 import { Check, ChevronLeft, Flame, Minus, Plus, X } from 'lucide-react';
 import { useApp } from './appStore';
 import { KIND_META } from './kinds';
