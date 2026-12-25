@@ -1,15 +1,18 @@
 import { useState } from 'react';
+import { create } from 'zustand';
 import { Flame, Pencil, Plus, Trash } from 'lucide-react';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, parseISODate, todayISO, toISODate } from '../../core/date';
 import { dayValues, daysFrom, fmtDays, WEEK_ORDER, WEEKDAY_LETTERS, WEEKDAY_NAMES } from '../../core/kinds';
 import { isDone, isScheduled, streakOf, useHabits, valueOf } from './store';
-import { navigate } from '../../core/appStore';
 import { toast } from '../../core/toast';
-import { AgendaRow, ConfirmButton, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
+import { AgendaRow, ConfirmButton, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar, useLastId } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
 
 const COLOR = KIND_META.habit.color;
+
+/** The habit opened from a row in Hoy (its sheet shows over that screen). */
+const useHabitUI = create<{ editing: string | null }>(() => ({ editing: null }));
 
 const celebrateIfAllDone = (date: string) => {
   const { habits, log } = useHabits.getState();
@@ -43,7 +46,7 @@ function habitItems(date: string): AgendaItem[] {
           if (v + 1 === h.target) celebrateIfAllDone(date);
         },
         dec: () => setValue(h.id, date, v - 1),
-        open: () => navigate('habits'),
+        open: () => useHabitUI.setState({ editing: h.id }),
       };
     });
 }
@@ -226,6 +229,12 @@ function Heatmap() {
   );
 }
 
+function HabitOverlay() {
+  const editing = useHabitUI((s) => s.editing);
+  const shown = useLastId(editing);
+  return <HabitSheet key={shown ?? 'none'} id={shown} open={Boolean(editing)} onClose={() => useHabitUI.setState({ editing: null })} />;
+}
+
 function HabitsPage() {
   const habits = useHabits((s) => s.habits);
   useHabits((s) => s.log); // re-render on log changes
@@ -319,6 +328,7 @@ export const habitsModule: ModuleDefinition = {
   color: COLOR,
   description: 'Hábitos simples o con contador (10/20 páginas), rachas amables y mapa de calor.',
   Page: HabitsPage,
+  Overlay: HabitOverlay,
   agenda: { subscribe: (l) => useHabits.subscribe(l), getItems: habitItems },
   capture: {
     kinds: ['habit'],

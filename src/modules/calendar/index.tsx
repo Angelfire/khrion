@@ -4,9 +4,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, addMinutes, fmtDay, hhmm, todayISO, toISODate, uid } from '../../core/date';
-import { navigate } from '../../core/appStore';
 import { useAgendaGetter } from '../../core/modules';
-import { AgendaRow, Chips, Empty, Field, Sheet, TopBar } from '../../core/ui';
+import { AgendaRow, Chips, Empty, Field, Sheet, TopBar, useLastId } from '../../core/ui';
 import { downloadFile, parseICS, toICS } from '../../core/ics';
 import { removeWithUndo, toast } from '../../core/toast';
 import { KIND_META } from '../../core/kinds';
@@ -58,10 +57,9 @@ const useCalUI = create<{ editing: string | null; setEditing: (id: string | null
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-function EventSheet({ date, open, onClose }: { date: string; open: boolean; onClose: () => void }) {
+function EventSheet({ id, date, open, onClose }: { id?: string | null; date: string; open: boolean; onClose: () => void }) {
   const { events, add, update } = useCalendar();
-  const editingId = useCalUI((s) => s.editing);
-  const existing = events.find((e) => e.id === editingId);
+  const existing = events.find((e) => e.id === id);
   const [draft, setDraft] = useState<Omit<CalEvent, 'id'>>({ title: '', date, cal: 'Personal' });
   const value = existing ?? draft;
   const patch = (p: Partial<CalEvent>) => (existing ? update(existing.id, p) : setDraft({ ...draft, ...p }));
@@ -124,7 +122,6 @@ function EventSheet({ date, open, onClose }: { date: string; open: boolean; onCl
 
 function CalendarPage() {
   const getItems = useAgendaGetter();
-  const { editing, setEditing } = useCalUI();
   const today = todayISO();
   const [cursor, setCursor] = useState(() => ({ y: new Date().getFullYear(), m: new Date().getMonth() }));
   const [selected, setSelected] = useState(today);
@@ -228,17 +225,17 @@ function CalendarPage() {
         <Empty>Día libre 🌿</Empty>
       )}
 
-      <EventSheet
-        key={`${selected}-${editing ?? 'new'}`}
-        date={selected}
-        open={adding || Boolean(editing)}
-        onClose={() => {
-          setAdding(false);
-          setEditing(null);
-        }}
-      />
+      <EventSheet key={`${selected}-new`} date={selected} open={adding} onClose={() => setAdding(false)} />
     </div>
   );
+}
+
+/** Editing an event opens over whatever screen it was tapped on (Hoy or the calendar). */
+function EventOverlay() {
+  const { editing, setEditing } = useCalUI();
+  const shown = useLastId(editing);
+  const date = useCalendar((s) => s.events.find((e) => e.id === shown)?.date) ?? todayISO();
+  return <EventSheet key={shown ?? 'none'} id={shown} date={date} open={Boolean(editing)} onClose={() => setEditing(null)} />;
 }
 
 export const calendarModule: ModuleDefinition = {
@@ -248,6 +245,7 @@ export const calendarModule: ModuleDefinition = {
   color: KIND_META.event.color,
   description: 'Eventos con calendarios de colores. Importa y exporta .ics para Apple Calendar y Google Calendar.',
   Page: CalendarPage,
+  Overlay: EventOverlay,
   agenda: {
     subscribe: (l) => useCalendar.subscribe(l),
     getItems: (date) =>
@@ -265,10 +263,7 @@ export const calendarModule: ModuleDefinition = {
           // all-day events last until midnight; timed ones until they end (or start, without an end)
           past: date < todayISO() || (date === todayISO() && !!e.time && (e.endTime ?? e.time) <= hhmm(new Date())),
           tag: e.cal ? { label: e.cal, color: CAL_COLORS[e.cal] ?? '#999' } : undefined,
-          open: () => {
-            useCalUI.getState().setEditing(e.id);
-            navigate('calendar');
-          },
+          open: () => useCalUI.getState().setEditing(e.id),
         })),
   },
   capture: {

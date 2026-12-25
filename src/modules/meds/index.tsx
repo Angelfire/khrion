@@ -4,10 +4,9 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtTime, parseISODate, todayISO, toMs, uid } from '../../core/date';
-import { navigate } from '../../core/appStore';
 import { dayValues, daysFrom, fmtDays, KIND_META, WEEK_ORDER, WEEKDAY_LETTERS, WEEKDAY_NAMES } from '../../core/kinds';
 import { notify, toast } from '../../core/toast';
-import { ConfirmButton, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
+import { ConfirmButton, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar, useLastId } from '../../core/ui';
 
 interface Med {
   id: string;
@@ -130,6 +129,16 @@ function MedScheduler() {
 }
 
 /* ---------- UI ---------- */
+
+/** The medication opened from a dose in Hoy (its sheet shows over that screen). */
+const useMedUI = create<{ editing: string | null }>(() => ({ editing: null }));
+
+function MedOverlay() {
+  const editing = useMedUI((s) => s.editing);
+  const shown = useLastId(editing);
+  const med = useMeds((s) => s.meds.find((m) => m.id === shown));
+  return <MedSheet key={shown ?? 'none'} med={med} open={Boolean(editing && med)} onClose={() => useMedUI.setState({ editing: null })} />;
+}
 
 function MedSheet({ med, open, onClose }: { med?: Med; open: boolean; onClose: () => void }) {
   const { save, remove } = useMeds();
@@ -368,6 +377,7 @@ export const medsModule: ModuleDefinition = {
   color: COLOR,
   description: 'Horarios de toma, aviso a la hora y registro de dosis tomadas u omitidas.',
   Page: MedsPage,
+  Overlay: MedOverlay,
   Background: MedScheduler,
   agenda: {
     subscribe: (l) => useMeds.subscribe(l),
@@ -383,7 +393,7 @@ export const medsModule: ModuleDefinition = {
         subtitle: [d.med.dose, d.status?.status === 'skipped' ? 'Omitida' : null].filter(Boolean).join(' · ') || undefined,
         done: Boolean(d.status),
         toggle: () => mark(d.med.id, date, d.time, d.status ? null : 'taken'),
-        open: () => navigate('meds'),
+        open: () => useMedUI.setState({ editing: d.med.id }),
       }));
     },
   },

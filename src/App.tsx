@@ -57,6 +57,7 @@ export function App() {
       <AddSheet />
       <AssistantSheet />
       {modules.map((m) => m.Background && <m.Background key={m.id} />)}
+      {modules.map((m) => m.Overlay && <m.Overlay key={m.id} />)}
       <Toaster />
     </ModulesContext.Provider>
   );

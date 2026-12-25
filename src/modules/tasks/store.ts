@@ -34,8 +34,9 @@ interface TasksState {
 }
 
 export type TaskTab = 'today' | 'upcoming' | 'inbox' | 'done';
-/** Which Tareas tab is showing; outside the page so other screens can open a given tab. */
-export const useTasksTab = create<{ tab: TaskTab }>(() => ({ tab: 'today' }));
+/** Which Tareas tab is showing and which task is open; outside the page so other screens
+ *  (Hoy, the capture toast) can open a tab or a task's editor. */
+export const useTasksTab = create<{ tab: TaskTab; editing: string | null }>(() => ({ tab: 'today', editing: null }));
 
 export const useTasks = create<TasksState>()(
   persist(

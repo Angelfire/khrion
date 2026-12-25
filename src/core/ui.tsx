@@ -361,6 +361,13 @@ export function Field({ label, group, children }: { label: string; group?: boole
 
 /* ---------- bottom sheet (Base UI Drawer: focus trap, scroll lock, swipe down to close) ---------- */
 
+/** The last non-null id: keeps a closing sheet keyed to its item so it can animate out. */
+export function useLastId(id: string | null) {
+  const last = useRef(id);
+  if (id) last.current = id;
+  return last.current;
+}
+
 /** While `open`, the system back button/gesture calls `onClose` instead of leaving the screen. */
 function useBackLayer(open: boolean, onClose: () => void) {
   const closeRef = useRef(onClose);

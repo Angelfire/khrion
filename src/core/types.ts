@@ -74,4 +74,6 @@ export interface ModuleDefinition {
   capture?: CaptureHandler;
   /** Invisible component mounted while enabled (timers, schedulers). */
   Background?: ComponentType;
+  /** Sheets that open over any screen, e.g. editing an item tapped in Hoy. */
+  Overlay?: ComponentType;
 }

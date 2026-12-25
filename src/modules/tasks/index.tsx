@@ -1,8 +1,7 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { ListChecks, Trash } from 'lucide-react';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtRelDay, todayISO } from '../../core/date';
-import { navigate } from '../../core/appStore';
 import { cheer, removeWithUndo } from '../../core/toast';
 import { CheckCircle, Chips, Empty, Field, Prio, PRIORITY_LABELS, QuickAdd, Segmented, Sheet, Tabs, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
@@ -107,7 +106,7 @@ function TasksPage() {
   const { tasks, add, clearDone } = useTasks();
   const tab = useTasksTab((s) => s.tab);
   const setTab = (t: Tab) => useTasksTab.setState({ tab: t });
-  const [editing, setEditing] = useState<string | null>(null);
+  const setEditing = (editing: string | null) => useTasksTab.setState({ editing });
   const today = todayISO();
 
   const open = tasks.filter((t) => !t.done);
@@ -168,9 +167,14 @@ function TasksPage() {
           </button>
         )}
       </Tabs>
-      <TaskEditor id={editing} onClose={() => setEditing(null)} />
     </div>
   );
+}
+
+/** The task editor lives outside the page so a row in Hoy opens it in place. */
+function TaskOverlay() {
+  const editing = useTasksTab((s) => s.editing);
+  return <TaskEditor id={editing} onClose={() => useTasksTab.setState({ editing: null })} />;
 }
 
 export const tasksModule: ModuleDefinition = {
@@ -180,6 +184,7 @@ export const tasksModule: ModuleDefinition = {
   color: COLOR,
   description: 'Bandeja para vaciar la cabeza, tareas con fecha, prioridad y etiquetas.',
   Page: TasksPage,
+  Overlay: TaskOverlay,
   agenda: {
     subscribe: (l) => useTasks.subscribe(l),
     getItems: (date) => {
@@ -202,7 +207,7 @@ export const tasksModule: ModuleDefinition = {
             if (!t.done) cheer();
             toggle(t.id);
           },
-          open: () => navigate('tasks'),
+          open: () => useTasksTab.setState({ editing: t.id }),
         }));
     },
   },
