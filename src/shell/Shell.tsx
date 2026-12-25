@@ -391,7 +391,27 @@ export function Settings() {
                   <button className="icon-btn" disabled={i === enabled.length - 1} onClick={() => move(id, 1)} aria-label="Bajar">
                     <ArrowDown size={18} />
                   </button>
-                  <button className="btn small ghost" onClick={() => disable(id)}>
+                  <button
+                    className="btn small ghost"
+                    onClick={() => {
+                      disable(id);
+                      toast(`${m.name} quitado. Tus datos se conservan.`, {
+                        timeout: 6000,
+                        actions: [
+                          {
+                            label: 'Deshacer',
+                            onClick: () =>
+                              useApp.setState((s) => {
+                                if (s.enabled.includes(id)) return s;
+                                const next = [...s.enabled];
+                                next.splice(Math.min(i, next.length), 0, id);
+                                return { enabled: next };
+                              }),
+                          },
+                        ],
+                      });
+                    }}
+                  >
                     Quitar
                   </button>
                 </span>
