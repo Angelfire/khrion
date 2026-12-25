@@ -1238,6 +1238,17 @@ input[type='range'] {
   transition-duration: 0ms;
   user-select: none;
 }
+/* reduced motion: the sheet fades in place instead of sliding up (a swipe still follows the finger) */
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: opacity 0.2s;
+  }
+  .sheet[data-starting-style],
+  .sheet[data-ending-style] {
+    transform: translateY(var(--drawer-swipe-movement-y, 0));
+    opacity: 0;
+  }
+}
 .sheet-body {
   display: flex;
   flex-direction: column;
