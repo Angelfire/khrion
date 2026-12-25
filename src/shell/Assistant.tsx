@@ -20,7 +20,9 @@ export function Composer({
   onSubmit,
   value: controlled,
   onChange,
+  autoFocus,
 }: {
+  autoFocus?: boolean;
   placeholder?: string;
   onSubmit: (text: string) => void;
   value?: string;
@@ -40,7 +42,7 @@ export function Composer({
         setValue('');
       }}
     >
-      <input value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
+      <input value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label={placeholder} autoFocus={autoFocus} />
       <button type="submit" className="send-btn" disabled={!value.trim()} aria-label="Enviar">
         <ArrowUp size={24} />
       </button>

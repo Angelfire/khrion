@@ -33,7 +33,7 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (d: string) =
             key={d}
             value={d}
             className={`day-chip ${d === value ? 'selected' : ''} ${d === today ? 'is-today' : ''}`}
-            label={`${fmtDay(d)}${busy.has(d) ? ', con pendientes' : ''}`}
+            label={`${d === today ? 'Hoy, ' : ''}${fmtDay(d)}${busy.has(d) ? ', con pendientes' : ''}`}
           >
             <span>{weekdayNarrow(d)}</span>
             <strong>{Number(d.slice(8))}</strong>

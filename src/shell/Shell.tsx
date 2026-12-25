@@ -76,6 +76,7 @@ export function AddSheet() {
         <div className="stack">
           <p className="muted small">Escribe como hablas: "dentista el jueves a las 3, gym cada lunes". Te muestro qué voy a crear antes de guardar.</p>
           <Composer
+            autoFocus // the "Descríbelo" button that had focus is gone; keep the keyboard up
             value={text}
             onChange={setText}
             onSubmit={(t) => {
@@ -117,7 +118,7 @@ export function AddSheet() {
               );
             })}
           </ChoiceGroup>
-          <input className="input-lg" autoFocus placeholder="Título" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input className="input-lg" autoFocus placeholder="Título" aria-label="Título" value={title} onChange={(e) => setTitle(e.target.value)} />
           {k === 'note' && <textarea rows={4} placeholder="Escribe…" value={body} onChange={(e) => setBody(e.target.value)} />}
           {k !== 'note' && (
             <div className="grid-2">

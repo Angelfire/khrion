@@ -472,13 +472,13 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
       )}
       {counter ? (
         <span className="counter">
-          <button className="counter-btn" onClick={item.dec} aria-label="Menos" disabled={counter.value <= 0}>
+          <button className="counter-btn" onClick={item.dec} aria-label={`Menos ${item.title}`} disabled={counter.value <= 0}>
             <Minus size={16} />
           </button>
           <span className="counter-value">
             {counter.value}/{counter.target}
           </span>
-          <button className="counter-btn plus" onClick={item.inc} aria-label="Más">
+          <button className="counter-btn plus" onClick={item.inc} aria-label={`Más ${item.title}`}>
             <Plus size={16} />
           </button>
         </span>

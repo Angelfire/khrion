@@ -756,9 +756,13 @@ input[type='range'] {
   color: var(--muted);
   font-weight: 500;
 }
-.agenda-row.past .agenda-icon,
-.agenda-row.past .tag {
+.agenda-row.past .agenda-icon {
   opacity: 0.55;
+}
+/* the tag keeps its text contrast: it loses its hue instead of fading */
+.agenda-row.past .tag {
+  background: var(--surface-2);
+  color: var(--muted);
 }
 
 .prio {
