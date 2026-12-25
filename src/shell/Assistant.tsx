@@ -9,7 +9,7 @@ import { fmtRelDay } from '../core/date';
 import { navigate } from '../core/appStore';
 import { useTasksTab } from '../modules/tasks/store';
 import type { Draft, DraftKind } from '../core/types';
-import { Empty, Sheet } from '../core/ui';
+import { ChoiceGroup, ChoiceItem, cssVar, Empty, Sheet } from '../core/ui';
 import { MODULES } from '../modules/registry';
 import { Avatar } from './Avatar';
 
@@ -101,13 +101,16 @@ function DraftCard({ draft }: { draft: Draft }) {
       </div>
       {editing && (
       <div className="draft-edit">
-        <select aria-label="Tipo" value={draft.kind} onChange={(e) => updateDraft(draft.id, { kind: e.target.value as DraftKind })}>
-          {DRAFT_KINDS.map((k) => (
-            <option key={k} value={k}>
-              {KIND_META[k].label}
-            </option>
-          ))}
-        </select>
+        <ChoiceGroup className="row wrap draft-kinds" value={draft.kind} onChange={(kind: DraftKind) => updateDraft(draft.id, { kind })} label="Tipo">
+          {DRAFT_KINDS.map((k) => {
+            const KIcon = KIND_META[k].icon;
+            return (
+              <ChoiceItem key={k} value={k} className={`chip ${draft.kind === k ? 'active' : ''}`} style={cssVar('--c', KIND_META[k].color)}>
+                <KIcon size={16} /> {KIND_META[k].label}
+              </ChoiceItem>
+            );
+          })}
+        </ChoiceGroup>
         {draft.kind !== 'note' && draft.kind !== 'habit' && (
           <input type="date" aria-label="Fecha" value={draft.date ?? ''} onChange={(e) => updateDraft(draft.id, { date: e.target.value || undefined })} />
         )}
