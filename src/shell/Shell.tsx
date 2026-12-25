@@ -401,7 +401,7 @@ export function Settings() {
                     <ArrowDown size={18} />
                   </button>
                   <button
-                    className="btn small ghost"
+                    className="btn small ghost touch"
                     aria-label={`Quitar ${m.name}`}
                     onClick={() => {
                       disable(id);

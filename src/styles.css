@@ -309,6 +309,7 @@ input[type='range'] {
 
 .pill-btn {
   justify-self: start;
+  min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -523,6 +524,9 @@ input[type='range'] {
   background: none;
   color: var(--muted);
 }
+.btn.touch {
+  min-height: 2.75rem;
+}
 .icon-btn.touch {
   width: 2.75rem;
   height: 2.75rem;
@@ -669,8 +673,8 @@ input[type='range'] {
 
 .check {
   cursor: pointer;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 2.75rem;
+  height: 2.75rem;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -687,6 +691,10 @@ input[type='range'] {
   background: var(--c);
   border-color: var(--c);
   animation: pop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* light cards are near-white: a deeper rim keeps the filled check ≥3:1 off them */
+[data-theme='light'] .check.done {
+  border-color: color-mix(in srgb, var(--c) 75%, #000);
 }
 
 /* ---------- agenda rows ---------- */
@@ -718,6 +726,10 @@ input[type='range'] {
 .agenda-main {
   flex: 1;
   min-width: 0;
+  /* the whole row height is the tap target, even with a single line of text */
+  align-self: stretch;
+  min-height: 2.75rem;
+  justify-content: center;
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
@@ -1424,13 +1436,18 @@ input[type='range'] {
 .heatmap i {
   aspect-ratio: 1;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--success) calc(var(--a) * 100%), var(--surface-2));
+  /* ends on the strong green so a done day stands ≥3:1 off the card, and every
+     scheduled day has an edge even when empty */
+  background: color-mix(in srgb, var(--success-strong) calc(var(--a) * 100%), var(--surface-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
 }
 .heatmap i.before {
   background: transparent;
+  box-shadow: none;
 }
 .heatmap i.future {
   background: transparent;
+  box-shadow: none;
   outline: 1px dashed var(--border);
   outline-offset: -1px;
 }
