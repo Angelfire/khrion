@@ -45,6 +45,15 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (d: string) =
   );
 }
 
+const PLURAL: Record<ItemKind, string> = {
+  task: 'tareas',
+  event: 'eventos',
+  habit: 'hábitos',
+  reminder: 'recordatorios',
+  workout: 'entrenos',
+  med: 'medicinas',
+};
+
 export function Today() {
   const { tab, enabled } = useApp();
   const propose = useAssistant((s) => s.propose);
@@ -125,7 +134,19 @@ export function Today() {
             <AgendaRow key={`${i.moduleId}-${i.id}`} item={i} />
           ))}
         </div>
-      ) : items.length ? (
+      ) : null}
+      {visible.length > 0 && hidden.size > 0 && (
+        <p className="muted small hidden-note">
+          Ocultando {kinds.filter((k) => hidden.has(k)).map((k) => PLURAL[k]).join(', ')}.{' '}
+          <button className="link-btn" onClick={() => setHidden(new Set())}>
+            Mostrar todo
+          </button>
+        </p>
+      )}
+      {date === today && trackable.length > 0 && done === trackable.length && hidden.size === 0 && (
+        <p className="muted center-text">Todo hecho por hoy 🌿</p>
+      )}
+      {visible.length ? null : items.length ? (
         <Empty>
           Ocultaste todo con los filtros.
           <button className="btn" onClick={() => setHidden(new Set())}>

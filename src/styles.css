@@ -959,6 +959,21 @@ input[type='range'] {
 .today-title-row h2.long {
   font-size: 1.35rem;
 }
+/* an inline text action inside a sentence ("Ocultando tareas. Mostrar todo") */
+.link-btn {
+  padding: 0.6rem 0.2rem;
+  margin: -0.6rem 0;
+  border: 0;
+  background: none;
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-theme='dark'] .link-btn {
+  color: var(--accent);
+}
 .back-today {
   align-self: flex-start;
 }
