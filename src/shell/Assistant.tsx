@@ -139,6 +139,18 @@ export function AssistantSheet() {
       : `necesita ${MODULES.find((m) => m.capture?.kinds.includes(d.kind))?.name ?? 'un módulo'}`;
   const heldNote = [...new Set(held.map(reason))].join(' · ');
 
+  /** Cancel never loses what the user typed: offer to bring the whole review back. */
+  const discard = () => {
+    if (!pending) return;
+    const prev = pending;
+    clear();
+    const said = prev.text.length > 40 ? `${prev.text.slice(0, 39)}…` : prev.text;
+    toast(`Descartaste «${said}»`, {
+      timeout: 6000,
+      actions: [{ label: 'Deshacer', onClick: () => useAssistant.setState({ pending: prev }) }],
+    });
+  };
+
   const approve = () => {
     if (!pending) return;
     ready.forEach((d) => capture(d));
@@ -155,7 +167,7 @@ export function AssistantSheet() {
   };
 
   return (
-    <Sheet open={Boolean(pending)} onClose={clear} label="Revisa antes de guardar">
+    <Sheet open={Boolean(pending)} onClose={discard} label="Revisa antes de guardar">
       {pending && (
         <>
           <header className="assistant-head">
@@ -182,7 +194,7 @@ export function AssistantSheet() {
             </p>
           )}
           <div className="grid-2 sheet-actions">
-            <button className="btn outline-pill" onClick={clear}>
+            <button className="btn outline-pill" onClick={discard}>
               Cancelar
             </button>
             <button className="btn outline-pill primary-outline" onClick={approve} disabled={!ready.length}>
