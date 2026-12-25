@@ -233,7 +233,7 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
         {sub && <span className="agenda-sub">{sub}</span>}
       </button>
       {item.tag && (
-        <span className="tag" style={{ background: item.tag.color }}>
+        <span className="tag" style={cssVar('--c', item.tag.color)}>
           {item.tag.label}
         </span>
       )}

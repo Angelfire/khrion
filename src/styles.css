@@ -652,7 +652,8 @@ input[type='range'] {
   flex-shrink: 0;
   padding: 0.3rem 0.85rem;
   border-radius: 999px;
-  color: #fff;
+  background: color-mix(in srgb, var(--c) 16%, var(--surface));
+  color: color-mix(in srgb, var(--c) 62%, var(--text));
   font-weight: 700;
   font-size: 0.92rem;
 }
