@@ -258,6 +258,7 @@ export function Settings() {
       <section className="card stack">
         <h3>Tema</h3>
         <Segmented<Theme>
+          label="Tema"
           value={theme}
           onChange={setTheme}
           options={[

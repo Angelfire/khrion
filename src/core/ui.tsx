@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Drawer } from 'vaul';
-import { Checkbox } from 'radix-ui';
+import { Checkbox, ToggleGroup } from 'radix-ui';
 import { Check, ChevronLeft, Flame, Minus, Plus, X } from 'lucide-react';
 import { useApp } from './appStore';
 import { KIND_META } from './kinds';
@@ -43,26 +43,39 @@ export function RoundBtn({
 
 /* ---------- basics ---------- */
 
+type SegmentOption<T> = { value: T; label: ReactNode; sub?: ReactNode };
+
+/** Pick one of a few options (theme, priority, timer mode). Arrow keys move, one tab stop. */
 export function Segmented<T extends string>({
   options,
   value,
   onChange,
   big,
+  label,
 }: {
-  options: { value: T; label: ReactNode; sub?: ReactNode }[];
+  options: SegmentOption<T>[];
   value: T;
   onChange: (v: T) => void;
   big?: boolean;
+  /** Accessible name for the group when no visible label is attached. */
+  label?: string;
 }) {
   return (
-    <div className={`segmented ${big ? 'big' : ''}`}>
+    <ToggleGroup.Root
+      type="single"
+      className={`segmented ${big ? 'big' : ''}`}
+      value={value}
+      // Radix allows deselecting the pressed item; a segmented control always has one.
+      onValueChange={(v) => v && onChange(v as T)}
+      aria-label={label}
+    >
       {options.map((o) => (
-        <button key={o.value} className={o.value === value ? 'active' : ''} onClick={() => onChange(o.value)}>
+        <ToggleGroup.Item key={o.value} value={o.value} className={o.value === value ? 'active' : ''}>
           <span>{o.label}</span>
           {o.sub && <small>{o.sub}</small>}
-        </button>
+        </ToggleGroup.Item>
       ))}
-    </div>
+    </ToggleGroup.Root>
   );
 }
 

@@ -182,6 +182,7 @@ function PomodoroPage() {
       />
       <Segmented
         big
+        label="Modo del temporizador"
         value={p.mode}
         onChange={p.setMode}
         options={(['focus', 'short', 'long'] as Mode[]).map((m) => ({ value: m, label: LABEL[m], sub: `${p.durations[m]}m` }))}
