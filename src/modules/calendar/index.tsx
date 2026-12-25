@@ -189,11 +189,11 @@ function CalendarPage() {
       />
       <section className="card">
         <div className="row between">
-          <button className="icon-btn" onClick={() => shift(-1)} aria-label="Mes anterior">
+          <button className="icon-btn touch" onClick={() => shift(-1)} aria-label="Mes anterior">
             <ChevronLeft />
           </button>
-          <h3 className="capitalize">{monthLabel}</h3>
-          <button className="icon-btn" onClick={() => shift(1)} aria-label="Mes siguiente">
+          <h2 className="card-title capitalize">{monthLabel}</h2>
+          <button className="icon-btn touch" onClick={() => shift(1)} aria-label="Mes siguiente">
             <ChevronRight />
           </button>
         </div>
