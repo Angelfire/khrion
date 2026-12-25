@@ -13,12 +13,16 @@ export interface ToastData {
 export const toastManager = Toast.createToastManager<ToastData>();
 
 /** Sticky toasts (reminders, doses) wait for an answer and are announced assertively. */
-export const toast = (text: string, opts?: { actions?: ToastAction[]; sticky?: boolean; timeout?: number }) =>
+export const toast = (
+  text: string,
+  opts?: { actions?: ToastAction[]; sticky?: boolean; timeout?: number; onClose?: () => void },
+) =>
   toastManager.add({
     title: text,
     timeout: opts?.sticky ? 0 : (opts?.timeout ?? 4000),
     priority: opts?.sticky ? 'high' : 'low',
     data: { actions: opts?.actions },
+    onClose: opts?.onClose,
   });
 
 type WithId = { id: string };

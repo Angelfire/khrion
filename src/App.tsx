@@ -6,6 +6,7 @@ import type { ModuleDefinition } from './core/types';
 import { AddSheet, BottomNav, Modules, Onboarding, Settings, Toaster } from './shell/Shell';
 import { Today } from './shell/Today';
 import { AssistantSheet } from './shell/Assistant';
+import { announceRestore } from './core/backup';
 
 function useTheme() {
   const theme = useApp((s) => s.theme);
@@ -25,6 +26,8 @@ function useTheme() {
 export function App() {
   const { enabled, view, onboarded } = useApp();
   useTheme();
+  // child effects (the Toaster) run first, so the toast has somewhere to show
+  useEffect(announceRestore, []);
 
   const modules = useMemo(() => enabled.map(getModule).filter((m): m is ModuleDefinition => Boolean(m)), [enabled]);
 

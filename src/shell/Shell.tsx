@@ -4,7 +4,8 @@ import { useApp, type Theme } from '../core/appStore';
 import { useCapture, useEnabledModules } from '../core/modules';
 import { Toast } from '@base-ui/react/toast';
 import { toast, toastManager, type ToastData } from '../core/toast';
-import { addMinutes, fmtMedDate, toISODate, todayISO, uid } from '../core/date';
+import { addMinutes, daysBetween, fmtMedDate, toISODate, todayISO, uid } from '../core/date';
+import { exportData, lastExport, readBackup, restoreBackup, type Backup } from '../core/backup';
 import { KIND_META } from '../core/kinds';
 import type { DraftKind } from '../core/types';
 import { ChoiceGroup, ChoiceItem, ConfirmButton, ConfirmDialog, cssVar, Field, RoundBtn, Segmented, Sheet, ToggleChip, ToggleChips, TopBar } from '../core/ui';
@@ -232,57 +233,14 @@ export function Modules() {
 
 /* ---------- Ajustes ---------- */
 
-const exportData = () => {
-  const data: Record<string, unknown> = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i)!;
-    if (k.startsWith('khrion:')) data[k] = JSON.parse(localStorage.getItem(k)!);
-  }
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `khrion-backup-${todayISO()}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-};
-
-interface Backup {
-  entries: [string, unknown][];
-  date: string;
-}
-
-/** Read a backup file; null when it can't be read or isn't a Khrion export. */
-const readBackup = async (file: File): Promise<Backup | null> => {
-  let data: unknown;
-  try {
-    data = JSON.parse(await file.text());
-  } catch {
-    return null;
-  }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
-  const entries = Object.entries(data).filter(([k]) => k.startsWith('khrion:'));
-  // every store is saved by zustand persist as { state, version }
-  const valid = entries.length > 0 && entries.every(([, v]) => !!v && typeof v === 'object' && 'state' in v);
-  if (!valid) return null;
-  const named = file.name.match(/\d{4}-\d{2}-\d{2}/)?.[0];
-  return { entries, date: named ?? toISODate(new Date(file.lastModified)) };
-};
-
-/** Replace (not merge) everything: data the backup doesn't have must not linger. */
-const restoreBackup = ({ entries }: Backup) => {
-  Object.keys(localStorage)
-    .filter((k) => k.startsWith('khrion:'))
-    .forEach((k) => localStorage.removeItem(k));
-  entries.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
-  location.reload();
-};
-
 function DataCard() {
   const fileRef = useRef<HTMLInputElement>(null);
   const importRef = useRef<HTMLButtonElement>(null);
   const [backup, setBackup] = useState<Backup | null>(null);
   const [confirming, setConfirming] = useState(false);
   const errorToast = useRef<string | null>(null);
+  const [exportedAt, setExportedAt] = useState(lastExport);
+  const ago = exportedAt === null ? null : daysBetween(toISODate(new Date(exportedAt)), todayISO());
 
   const pick = async (file: File) => {
     const parsed = await readBackup(file);
@@ -300,9 +258,20 @@ function DataCard() {
   return (
     <section className="card stack">
       <h3>Tus datos</h3>
-      <p className="muted small">Todo se guarda en este navegador. Nada sale de tu dispositivo.</p>
+      <p className="muted small">
+        Todo se guarda en este navegador. Nada sale de tu dispositivo, así que una copia es tu red de seguridad.
+      </p>
+      <p className="meta">
+        {ago === null ? 'Aún no has descargado una copia' : `Última copia: ${ago === 0 ? 'hoy' : ago === 1 ? 'ayer' : `hace ${ago} días`}`}
+      </p>
       <div className="row wrap">
-        <button className="btn" onClick={exportData}>
+        <button
+          className="btn"
+          onClick={() => {
+            exportData();
+            setExportedAt(lastExport());
+          }}
+        >
           <Download size={18} /> Exportar
         </button>
         <button className="btn" ref={importRef} onClick={() => fileRef.current?.click()}>
@@ -341,7 +310,7 @@ function DataCard() {
         title="¿Restaurar esta copia?"
         description={
           backup
-            ? `Todo lo que tienes ahora se reemplaza por la copia del ${fmtMedDate(backup.date)}. Si quieres conservarlo, exporta antes.`
+            ? `Todo lo que tienes ahora se reemplaza por la copia del ${fmtMedDate(backup.date)}. Si cambias de idea, podrás deshacerlo justo después.`
             : undefined
         }
         confirmLabel="Reemplazar mis datos"
@@ -357,6 +326,7 @@ export function Settings() {
   return (
     <div className="page">
       <TopBar title="Ajustes" />
+      <DataCard />
       <section className="card stack">
         <h3>Tema</h3>
         <Segmented<Theme>
@@ -421,7 +391,6 @@ export function Settings() {
         </section>
       )}
 
-      <DataCard />
     </div>
   );
 }
