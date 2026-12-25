@@ -1105,7 +1105,8 @@ input[type='range'] {
   transition: background 0.15s;
 }
 .nav-btn.active {
-  background: var(--surface-2);
+  /* a tint of the accent, so the current tab reads as chosen, not as a grey slab */
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
   color: var(--accent-strong);
 }
 .fab {
