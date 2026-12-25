@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { Checkbox } from '@base-ui/react/checkbox';
 import { Drawer } from '@base-ui/react/drawer';
@@ -9,6 +9,7 @@ import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Check, ChevronLeft, Flame, Minus, Plus, X } from 'lucide-react';
 import { useApp } from './appStore';
+import { pushLayer } from './history';
 import { KIND_META } from './kinds';
 import type { AgendaItem } from './types';
 
@@ -360,6 +361,16 @@ export function Field({ label, group, children }: { label: string; group?: boole
 
 /* ---------- bottom sheet (Base UI Drawer: focus trap, scroll lock, swipe down to close) ---------- */
 
+/** While `open`, the system back button/gesture calls `onClose` instead of leaving the screen. */
+function useBackLayer(open: boolean, onClose: () => void) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    return pushLayer(() => closeRef.current());
+  }, [open]);
+}
+
 export function Sheet({
   open,
   onClose,
@@ -386,6 +397,9 @@ export function Sheet({
   const wasOpen = useRef(false);
   if (open && !wasOpen.current) returnTo.current = document.activeElement as HTMLElement | null;
   wasOpen.current = open;
+
+  // an open sheet is a history layer: the system back button closes it first
+  useBackLayer(open, onClose);
 
   return (
     <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()}>
@@ -503,8 +517,10 @@ export function ConfirmButton({
   children,
   ...content
 }: ConfirmContent & { className?: string; label?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   return (
-    <AlertDialog.Root>
+    <AlertDialog.Root open={open} onOpenChange={setOpen}>
       <AlertDialog.Trigger className={className} aria-label={label}>
         {children}
       </AlertDialog.Trigger>
@@ -521,6 +537,7 @@ export function ConfirmDialog({
   finalFocus,
   ...content
 }: ConfirmContent & { open: boolean; onClose: () => void; finalFocus?: RefObject<HTMLElement | null> }) {
+  useBackLayer(open, onClose);
   return (
     <AlertDialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <ConfirmPopup {...content} finalFocus={finalFocus} />

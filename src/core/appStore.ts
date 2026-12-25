@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { goBack, pushLayer, resetLayers } from './history';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -29,7 +30,7 @@ interface AppState {
 
 export const useApp = create<AppState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       enabled: [],
       view: 'today',
       history: [],
@@ -49,19 +50,18 @@ export const useApp = create<AppState>()(
           return { enabled: list };
         }),
       go: (view) => {
-        set((s) => (s.view === view ? s : { view, history: [...s.history, s.view].slice(-20) }));
+        if (get().view === view) return;
+        set((s) => ({ view, history: [...s.history, s.view].slice(-20) }));
+        // the system back button returns here instead of leaving the app
+        pushLayer(popView);
         window.scrollTo({ top: 0 });
       },
       tab: (view) => {
+        resetLayers();
         set({ view, history: [] });
         window.scrollTo({ top: 0 });
       },
-      back: () =>
-        set((s) => {
-          const history = [...s.history];
-          const view = history.pop() ?? 'today';
-          return { view, history };
-        }),
+      back: () => goBack(popView),
       setTheme: (theme) => set({ theme }),
       setAddOpen: (addOpen) => set({ addOpen }),
       finishOnboarding: (ids) => set({ enabled: ids, onboarded: true, view: 'today', history: [] }),
@@ -72,5 +72,15 @@ export const useApp = create<AppState>()(
     },
   ),
 );
+
+/** Step back one screen in the store only (history is handled by core/history). */
+function popView() {
+  useApp.setState((s) => {
+    const history = [...s.history];
+    const view = history.pop() ?? 'today';
+    return { view, history };
+  });
+  window.scrollTo({ top: 0 });
+}
 
 export const navigate = (view: string) => useApp.getState().go(view);
