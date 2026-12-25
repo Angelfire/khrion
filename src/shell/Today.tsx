@@ -57,8 +57,8 @@ export function Today() {
   const kinds = KIND_ORDER.filter((k) => items.some((i) => i.kind === k));
   // finished items sink to the end (stable), so what's still open leads the list
   const visible = items.filter((i) => !hidden.has(i.kind)).sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)));
-  // the day's progress counts every row: events count once they're over
-  const trackable = items.filter((i) => i.toggle || i.counter || i.kind === 'event');
+  // the day's progress counts the rows on screen (filters included): events count once over
+  const trackable = visible.filter((i) => i.toggle || i.counter || i.kind === 'event');
   const done = trackable.filter((i) => i.done || i.past).length;
 
   const title = date === today ? 'Hoy' : date === addDays(today, 1) ? 'Mañana' : date === addDays(today, -1) ? 'Ayer' : fmtDay(date);
