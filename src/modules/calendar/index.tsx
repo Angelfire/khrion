@@ -211,6 +211,8 @@ function CalendarPage() {
                 key={iso}
                 className={`cal-cell ${inMonth ? '' : 'out'} ${iso === today ? 'today' : ''} ${iso === selected ? 'selected' : ''}`}
                 onClick={() => setSelected(iso)}
+                aria-label={`${iso === today ? 'Hoy, ' : ''}${fmtDay(iso)}${items.length ? `, ${items.length} ${items.length === 1 ? 'cosa' : 'cosas'}` : ''}`}
+                aria-pressed={iso === selected}
               >
                 <span className="cal-num">{Number(iso.slice(8))}</span>
                 <span className="cal-dots">
