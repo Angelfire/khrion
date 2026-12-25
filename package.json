@@ -14,7 +14,6 @@
     "radix-ui": "^1.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "vaul": "^1.1.2",
     "zustand": "^5.1.1"
   },
   "devDependencies": {

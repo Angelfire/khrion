@@ -961,36 +961,69 @@ input[type='range'] {
 
 /* ---------- sheet ---------- */
 
+/* Base UI Drawer: it sets data-starting/ending-style, data-swiping and the
+   --drawer-swipe-* variables; the transitions below read them. */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
   background: rgba(20, 14, 8, 0.35);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity 0.4s cubic-bezier(0.32, 0.72, 0, 1);
 }
-/* vaul animates the transform (open, close and drag); don't add keyframes here. */
-.sheet {
+.sheet-backdrop[data-starting-style],
+.sheet-backdrop[data-ending-style] {
+  opacity: 0;
+}
+.sheet-backdrop[data-swiping] {
+  transition-duration: 0ms;
+}
+.sheet-viewport {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 61;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet {
+  /* extra height hidden below the screen so an upward overscroll never shows a gap */
+  --bleed: 3rem;
   width: min(640px, 100%);
-  max-height: 88dvh;
-  margin: 0 auto;
+  max-height: calc(88dvh + var(--bleed));
+  margin-bottom: calc(-1 * var(--bleed));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--bg);
   border-radius: 30px 30px 0 0;
-  padding: 0.6rem 1.4rem calc(1.5rem + env(safe-area-inset-bottom));
+  padding: 0.6rem 1.4rem calc(1.5rem + env(safe-area-inset-bottom) + var(--bleed));
+  outline: none;
+  transform: translateY(var(--drawer-swipe-movement-y, 0));
+  transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
+.sheet[data-starting-style],
+.sheet[data-ending-style] {
+  transform: translateY(calc(100% - var(--bleed) + 2px));
+}
+.sheet[data-ending-style],
+.sheet-backdrop[data-ending-style] {
+  transition-duration: calc(var(--drawer-swipe-strength, 1) * 400ms);
+}
+.sheet[data-swiping] {
+  transition-duration: 0ms;
+  user-select: none;
+}
+.sheet-body {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  outline: none;
 }
 .sheet-handle {
   flex-shrink: 0;
   width: 3rem;
   height: 5px;
+  margin: 0 auto 1rem;
   border-radius: 999px;
   background: var(--surface-3);
   align-self: center;

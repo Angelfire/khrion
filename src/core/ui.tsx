@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Drawer } from 'vaul';
+import { Drawer } from '@base-ui/react/drawer';
 import { Checkbox, Tabs as RTabs, ToggleGroup } from 'radix-ui';
 import { Check, ChevronLeft, Flame, Minus, Plus, X } from 'lucide-react';
 import { useApp } from './appStore';
@@ -237,7 +237,7 @@ export function Field({ label, group, children }: { label: string; group?: boole
   );
 }
 
-/* ---------- bottom sheet (vaul: focus trap, scroll lock, swipe to close) ---------- */
+/* ---------- bottom sheet (Base UI Drawer: focus trap, scroll lock, swipe down to close) ---------- */
 
 export function Sheet({
   open,
@@ -262,23 +262,23 @@ export function Sheet({
   return (
     <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Drawer.Portal>
-        <Drawer.Overlay className="sheet-backdrop" />
-        <Drawer.Content className="sheet" aria-describedby={undefined}>
-          <div className="sheet-handle" aria-hidden />
-          {shown.title ? (
-            <div className="sheet-head">
-              <Drawer.Title asChild>
-                <h2>{shown.title}</h2>
-              </Drawer.Title>
-              <Drawer.Close className="icon-btn" aria-label="Cerrar">
-                <X size={20} />
-              </Drawer.Close>
-            </div>
-          ) : (
-            <Drawer.Title className="sr-only">{label ?? 'Panel'}</Drawer.Title>
-          )}
-          {shown.children}
-        </Drawer.Content>
+        <Drawer.Backdrop className="sheet-backdrop" />
+        <Drawer.Viewport className="sheet-viewport">
+          <Drawer.Popup className="sheet" aria-label={shown.title ? undefined : label}>
+            <div className="sheet-handle" aria-hidden />
+            <Drawer.Content className="sheet-body">
+              {shown.title && (
+                <div className="sheet-head">
+                  <Drawer.Title>{shown.title}</Drawer.Title>
+                  <Drawer.Close className="icon-btn" aria-label="Cerrar">
+                    <X size={20} />
+                  </Drawer.Close>
+                </div>
+              )}
+              {shown.children}
+            </Drawer.Content>
+          </Drawer.Popup>
+        </Drawer.Viewport>
       </Drawer.Portal>
     </Drawer.Root>
   );
