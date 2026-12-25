@@ -125,18 +125,33 @@ function DraftCard({ draft }: { draft: Draft }) {
 /* ---------- review sheet: opens whenever there is something to approve ---------- */
 
 export function AssistantSheet() {
-  const { pending, propose, clear, record } = useAssistant();
+  const { pending, propose, clear, record, removeDraft } = useAssistant();
   const { capture, resolve } = useCapture();
   const [text, setText] = useState('');
 
-  const ready = pending?.drafts.filter((d) => resolve(d.kind) && d.title.trim()) ?? [];
+  const drafts = pending?.drafts ?? [];
+  const ready = drafts.filter((d) => resolve(d.kind) && d.title.trim());
+  const held = drafts.filter((d) => !ready.includes(d));
+  /** Why a draft can't be saved yet, in a few words. */
+  const reason = (d: Draft) =>
+    !d.title.trim()
+      ? 'le falta el texto'
+      : `necesita ${MODULES.find((m) => m.capture?.kinds.includes(d.kind))?.name ?? 'un módulo'}`;
+  const heldNote = [...new Set(held.map(reason))].join(' · ');
 
   const approve = () => {
     if (!pending) return;
     ready.forEach((d) => capture(d));
     record(pending.text, ready.length);
-    clear();
-    toast(`✨ Listo: ${ready.length} ${ready.length === 1 ? 'elemento creado' : 'elementos creados'}`);
+    const saved = `${ready.length} ${ready.length === 1 ? 'elemento creado' : 'elementos creados'}`;
+    if (!held.length) {
+      clear();
+      toast(`✨ Listo: ${saved}`);
+      return;
+    }
+    // keep what couldn't be saved on screen instead of dropping it
+    ready.forEach((d) => removeDraft(d.id));
+    toast(`✨ ${saved}. ${held.length === 1 ? 'Queda 1' : `Quedan ${held.length}`} por revisar.`);
   };
 
   return (
@@ -161,12 +176,17 @@ export function AssistantSheet() {
             <Empty>No encontré nada que crear. Prueba con algo como "llamar al dentista mañana a las 10".</Empty>
           )}
           <Composer value={text} onChange={setText} placeholder="Agrega algo más…" onSubmit={(t) => propose(t)} />
+          {held.length > 0 && (
+            <p className="muted small" role="status">
+              {held.length === 1 ? '1 no se guardará todavía' : `${held.length} no se guardarán todavía`}: {heldNote}.
+            </p>
+          )}
           <div className="grid-2 sheet-actions">
             <button className="btn outline-pill" onClick={clear}>
               Cancelar
             </button>
             <button className="btn outline-pill primary-outline" onClick={approve} disabled={!ready.length}>
-              Aprobar {ready.length ? `(${ready.length})` : ''}
+              {held.length && ready.length ? `Aprobar ${ready.length} de ${drafts.length}` : `Aprobar ${ready.length ? `(${ready.length})` : ''}`}
             </button>
           </div>
         </>
