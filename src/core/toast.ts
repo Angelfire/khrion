@@ -1,35 +1,25 @@
-import { create } from 'zustand';
-import { uid } from './date';
+import { Toast } from '@base-ui/react/toast';
 
 export interface ToastAction {
   label: string;
   onClick: () => void;
 }
 
-export interface Toast {
-  id: string;
-  text: string;
+export interface ToastData {
   actions?: ToastAction[];
 }
 
-interface ToastState {
-  toasts: Toast[];
-  push: (t: Omit<Toast, 'id'>, opts?: { sticky?: boolean }) => void;
-  dismiss: (id: string) => void;
-}
+/** Global Base UI toast manager, so toasts can be raised outside React. */
+export const toastManager = Toast.createToastManager<ToastData>();
 
-export const useToasts = create<ToastState>()((set, get) => ({
-  toasts: [],
-  push: (t, opts) => {
-    const id = uid();
-    set((s) => ({ toasts: [...s.toasts, { ...t, id }] }));
-    if (!opts?.sticky) setTimeout(() => get().dismiss(id), 4000);
-  },
-  dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
-}));
-
+/** Sticky toasts (reminders, doses) wait for an answer and are announced assertively. */
 export const toast = (text: string, opts?: { actions?: ToastAction[]; sticky?: boolean }) =>
-  useToasts.getState().push({ text, actions: opts?.actions }, { sticky: opts?.sticky });
+  toastManager.add({
+    title: text,
+    timeout: opts?.sticky ? 0 : 4000,
+    priority: opts?.sticky ? 'high' : 'low',
+    data: { actions: opts?.actions },
+  });
 
 /** Best-effort system notification (only if permission was granted). */
 export const notify = (title: string, body?: string) => {

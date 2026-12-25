@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, CalendarDays, Check, Download, LayoutGrid, Plus, Settings as Gear, Sparkles, Upload, X } from 'lucide-react';
 import { useApp, type Theme } from '../core/appStore';
 import { useCapture, useEnabledModules } from '../core/modules';
-import { useToasts, toast } from '../core/toast';
+import { Toast } from '@base-ui/react/toast';
+import { toast, toastManager, type ToastData } from '../core/toast';
 import { addMinutes, todayISO, uid } from '../core/date';
 import { KIND_META } from '../core/kinds';
 import type { DraftKind } from '../core/types';
@@ -369,29 +370,37 @@ export function Onboarding() {
 /* ---------- Toasts ---------- */
 
 export function Toaster() {
-  const { toasts, dismiss } = useToasts();
   return (
-    <div className="toaster" aria-live="polite">
-      {toasts.map((t) => (
-        <div key={t.id} className="toast">
-          <span className="grow">{t.text}</span>
-          {t.actions?.map((a) => (
-            <button
-              key={a.label}
-              className="btn small"
-              onClick={() => {
-                a.onClick();
-                dismiss(t.id);
-              }}
-            >
-              {a.label}
-            </button>
-          ))}
-          <button className="icon-btn" onClick={() => dismiss(t.id)} aria-label="Cerrar">
-            <X size={18} />
-          </button>
-        </div>
-      ))}
-    </div>
+    <Toast.Provider toastManager={toastManager} limit={3}>
+      <Toast.Portal>
+        <Toast.Viewport className="toaster" aria-label="Avisos">
+          <ToastList />
+        </Toast.Viewport>
+      </Toast.Portal>
+    </Toast.Provider>
   );
+}
+
+function ToastList() {
+  const { toasts, close } = Toast.useToastManager<ToastData>();
+  return toasts.map((t) => (
+    <Toast.Root key={t.id} toast={t} className="toast">
+      <Toast.Title className="grow" />
+      {t.data?.actions?.map((a) => (
+        <button
+          key={a.label}
+          className="btn small"
+          onClick={() => {
+            a.onClick();
+            close(t.id);
+          }}
+        >
+          {a.label}
+        </button>
+      ))}
+      <Toast.Close className="icon-btn" aria-label="Cerrar">
+        <X size={18} />
+      </Toast.Close>
+    </Toast.Root>
+  ));
 }

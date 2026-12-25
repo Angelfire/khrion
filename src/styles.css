@@ -1626,6 +1626,8 @@ ul.list {
 
 /* ---------- toasts ---------- */
 
+/* Base UI Toast: it sets data-starting/ending-style, data-swiping,
+   data-swipe-direction and the --toast-swipe-movement-* variables. */
 .toaster {
   position: fixed;
   left: 50%;
@@ -1636,6 +1638,7 @@ ul.list {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  outline: none;
 }
 .toast {
   display: flex;
@@ -1646,8 +1649,37 @@ ul.list {
   background: var(--text);
   color: var(--bg);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  animation: pop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   font-weight: 500;
+  user-select: none;
+  transform: translate(var(--toast-swipe-movement-x, 0), var(--toast-swipe-movement-y, 0));
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s;
+}
+.toast[data-starting-style] {
+  opacity: 0;
+  transform: translateY(0.75rem) scale(0.96);
+}
+.toast[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+.toast[data-ending-style][data-swipe-direction='down'] {
+  transform: translateY(calc(var(--toast-swipe-movement-y) + 120%));
+}
+.toast[data-ending-style][data-swipe-direction='right'] {
+  transform: translateX(calc(var(--toast-swipe-movement-x) + 120%));
+}
+.toast[data-swiping] {
+  transition-duration: 0ms;
+}
+.toast[data-limited] {
+  display: none;
+}
+.toast h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
 }
 .toast .btn {
   background: transparent;
@@ -1662,6 +1694,12 @@ ul.list {
   from {
     opacity: 0;
     transform: scale(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast[data-starting-style],
+  .toast[data-ending-style] {
+    transform: none;
   }
 }
 
