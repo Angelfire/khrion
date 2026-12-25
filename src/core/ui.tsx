@@ -1,7 +1,9 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Drawer } from '@base-ui/react/drawer';
-import { Tabs as RTabs, ToggleGroup } from 'radix-ui';
 import { Checkbox } from '@base-ui/react/checkbox';
+import { Drawer } from '@base-ui/react/drawer';
+import { Radio } from '@base-ui/react/radio';
+import { RadioGroup } from '@base-ui/react/radio-group';
+import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Check, ChevronLeft, Flame, Minus, Plus, X } from 'lucide-react';
 import { useApp } from './appStore';
 import { KIND_META } from './kinds';
@@ -46,7 +48,7 @@ export function RoundBtn({
 
 type SegmentOption<T> = { value: T; label: ReactNode; sub?: ReactNode };
 
-/** Pick one of a few options (theme, priority, timer mode). Arrow keys move, one tab stop. */
+/** Pick one of a few options (theme, priority, timer mode): a radio group, so one is always chosen. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -62,21 +64,19 @@ export function Segmented<T extends string>({
   label?: string;
 }) {
   return (
-    <ToggleGroup.Root
-      type="single"
+    <RadioGroup
       className={`segmented ${big ? 'big' : ''}`}
       value={value}
-      // Radix allows deselecting the pressed item; a segmented control always has one.
-      onValueChange={(v) => v && onChange(v as T)}
+      onValueChange={(v) => onChange(v as T)}
       aria-label={label}
     >
       {options.map((o) => (
-        <ToggleGroup.Item key={o.value} value={o.value} className={o.value === value ? 'active' : ''}>
+        <Radio.Root key={o.value} value={o.value} className={`seg-item ${o.value === value ? 'active' : ''}`}>
           <span>{o.label}</span>
           {o.sub && <small>{o.sub}</small>}
-        </ToggleGroup.Item>
+        </Radio.Root>
       ))}
-    </ToggleGroup.Root>
+    </RadioGroup>
   );
 }
 
@@ -95,19 +95,19 @@ export function Tabs<T extends string>({
   children: ReactNode;
 }) {
   return (
-    <RTabs.Root className="tabs" value={value} onValueChange={(v) => onChange(v as T)}>
-      <RTabs.List className="segmented" aria-label={label}>
+    <BaseTabs.Root className="tabs" value={value} onValueChange={(v) => onChange(v as T)}>
+      <BaseTabs.List className="segmented" aria-label={label}>
         {options.map((o) => (
-          <RTabs.Trigger key={o.value} value={o.value} className={o.value === value ? 'active' : ''}>
+          <BaseTabs.Tab key={o.value} value={o.value} className={`seg-item ${o.value === value ? 'active' : ''}`}>
             <span>{o.label}</span>
             {o.sub && <small>{o.sub}</small>}
-          </RTabs.Trigger>
+          </BaseTabs.Tab>
         ))}
-      </RTabs.List>
-      <RTabs.Content value={value} className="tab-panel">
+      </BaseTabs.List>
+      <BaseTabs.Panel value={value} className="tab-panel">
         {children}
-      </RTabs.Content>
-    </RTabs.Root>
+      </BaseTabs.Panel>
+    </BaseTabs.Root>
   );
 }
 
