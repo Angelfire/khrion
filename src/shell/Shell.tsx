@@ -257,7 +257,7 @@ function DataCard() {
 
   return (
     <section className="card stack">
-      <h3>Tus datos</h3>
+      <h2 className="card-title">Tus datos</h2>
       <p className="muted small">
         Todo se guarda en este navegador. Nada sale de tu dispositivo, así que una copia es tu red de seguridad.
       </p>
@@ -288,6 +288,9 @@ function DataCard() {
             if (file) void pick(file);
           }}
         />
+      </div>
+      <div className="row between danger-row">
+        <span className="muted small">Empezar de cero en este navegador.</span>
         <ConfirmButton
           className="btn ghost danger"
           title="¿Borrar todos tus datos?"
@@ -328,7 +331,7 @@ export function Settings() {
       <TopBar title="Ajustes" />
       <DataCard />
       <section className="card stack">
-        <h3>Tema</h3>
+        <h2 className="card-title">Tema</h2>
         <Segmented<Theme>
           label="Tema"
           value={theme}
@@ -343,7 +346,7 @@ export function Settings() {
 
       {modules.length > 0 && (
         <section className="card stack">
-          <h3>Tus módulos</h3>
+          <h2 className="card-title">Tus módulos</h2>
           <p className="muted small">Ordénalos o quítalos. Al quitar uno, sus datos se conservan por si vuelves a activarlo.</p>
           {enabled.map((id, i) => {
             const m = modules.find((x) => x.id === id);
@@ -355,14 +358,20 @@ export function Settings() {
                   <Icon size={20} color={m.color} /> {m.name}
                 </span>
                 <span className="row">
-                  <button className="icon-btn" disabled={i === 0} onClick={() => move(id, -1)} aria-label="Subir">
+                  <button className="icon-btn touch" disabled={i === 0} onClick={() => move(id, -1)} aria-label={`Subir ${m.name}`}>
                     <ArrowUp size={18} />
                   </button>
-                  <button className="icon-btn" disabled={i === enabled.length - 1} onClick={() => move(id, 1)} aria-label="Bajar">
+                  <button
+                    className="icon-btn touch"
+                    disabled={i === enabled.length - 1}
+                    onClick={() => move(id, 1)}
+                    aria-label={`Bajar ${m.name}`}
+                  >
                     <ArrowDown size={18} />
                   </button>
                   <button
                     className="btn small ghost"
+                    aria-label={`Quitar ${m.name}`}
                     onClick={() => {
                       disable(id);
                       toast(`${m.name} quitado. Tus datos se conservan.`, {

@@ -77,7 +77,8 @@ h2 {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-h3 {
+h3,
+h2.card-title {
   font-size: 1.08rem;
   font-weight: 700;
   display: flex;
@@ -279,6 +280,12 @@ input[type='range'] {
   text-align: center;
   color: var(--muted);
   padding: 2rem 1rem;
+}
+
+/* restart from scratch sits apart from the everyday backup actions */
+.danger-row {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
 }
 
 /* ---------- top bar ---------- */
@@ -515,6 +522,10 @@ input[type='range'] {
   border-radius: 50%;
   background: none;
   color: var(--muted);
+}
+.icon-btn.touch {
+  width: 2.75rem;
+  height: 2.75rem;
 }
 .icon-btn:hover:not(:disabled) {
   background: var(--surface-2);
