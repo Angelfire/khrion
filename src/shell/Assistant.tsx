@@ -204,8 +204,9 @@ export function AssistantSheet() {
     toast(`✨ ${saved}${where}. ${held.length === 1 ? 'Queda 1' : `Quedan ${held.length}`} por revisar.`, seeInbox);
   };
 
+  // focus lands on the sheet, not in a draft: on a phone the keyboard would cover the drafts and Aprobar
   return (
-    <Sheet open={Boolean(pending)} onClose={discard} label="Revisa antes de guardar">
+    <Sheet open={Boolean(pending)} onClose={discard} label="Revisa antes de guardar" editsExisting>
       {pending && (
         <>
           <header className="assistant-head">
