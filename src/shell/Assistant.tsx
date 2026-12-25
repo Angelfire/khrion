@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { ArrowUp, Pencil, Sparkles, X } from 'lucide-react';
-import { EXAMPLES } from '../core/assistant';
+import { ArrowUp, Pencil, X } from 'lucide-react';
 import { useAssistant } from '../core/assistantStore';
 import { useApp } from '../core/appStore';
 import { useCapture } from '../core/modules';
@@ -8,14 +7,14 @@ import { DRAFT_KINDS, fmtDays, KIND_META } from '../core/kinds';
 import { toast } from '../core/toast';
 import { fmtRelDay } from '../core/date';
 import type { Draft, DraftKind } from '../core/types';
-import { Empty } from '../core/ui';
+import { Empty, Sheet } from '../core/ui';
 import { MODULES } from '../modules/registry';
 import { Avatar } from './Avatar';
 
-/* ---------- composer with voice input ---------- */
+/* ---------- composer ---------- */
 
 export function Composer({
-  placeholder = '¿En qué te ayudo?',
+  placeholder = '¿Qué tienes en mente?',
   onSubmit,
   value: controlled,
   onChange,
@@ -123,101 +122,52 @@ function DraftCard({ draft }: { draft: Draft }) {
   );
 }
 
-/* ---------- page ---------- */
+/* ---------- review sheet: opens whenever there is something to approve ---------- */
 
-export function AssistantPage() {
-  const { pending, log, propose, clear, record } = useAssistant();
+export function AssistantSheet() {
+  const { pending, propose, clear, record } = useAssistant();
   const { capture, resolve } = useCapture();
-  const tab = useApp((s) => s.tab);
   const [text, setText] = useState('');
 
+  if (!pending) return null;
+
+  const ready = pending.drafts.filter((d) => resolve(d.kind) && d.title.trim());
+
   const approve = () => {
-    if (!pending) return;
-    const ok = pending.drafts.filter((d) => resolve(d.kind) && d.title.trim());
-    ok.forEach((d) => capture(d));
-    record(pending.text, ok.length);
+    ready.forEach((d) => capture(d));
+    record(pending.text, ready.length);
     clear();
-    toast(`✨ Listo: ${ok.length} ${ok.length === 1 ? 'elemento creado' : 'elementos creados'}`);
-    tab('today');
+    toast(`✨ Listo: ${ready.length} ${ready.length === 1 ? 'elemento creado' : 'elementos creados'}`);
   };
 
-  const ready = pending?.drafts.filter((d) => resolve(d.kind)).length ?? 0;
-
   return (
-    <div className="page assistant-page">
+    <Sheet open onClose={clear}>
       <header className="assistant-head">
-        <Avatar size={56} />
+        <Avatar size={44} />
         <div>
-          <h1>Asistente</h1>
-          <p className="muted">Suelta todo lo que tienes en la cabeza. Yo lo ordeno.</p>
+          <h2>Revisa antes de guardar</h2>
+          <p className="muted small">Nada se guarda hasta que lo apruebes. Toca un texto para corregirlo.</p>
         </div>
       </header>
-
-      {pending ? (
-        <>
-          <div className="bubble">{pending.text}</div>
-          {pending.drafts.length ? (
-            <div className="list">
-              {pending.drafts.map((d) => (
-                <DraftCard key={d.id} draft={d} />
-              ))}
-            </div>
-          ) : (
-            <Empty>No encontré nada que crear. Prueba con algo como "llamar al dentista mañana a las 10".</Empty>
-          )}
-          <div className="grid-2 sticky-actions">
-            <button className="btn outline-pill" onClick={clear}>
-              Cancelar
-            </button>
-            <button className="btn outline-pill primary-outline" onClick={approve} disabled={!ready}>
-              Aprobar {ready ? `(${ready})` : ''}
-            </button>
-          </div>
-        </>
+      <div className="bubble">{pending.text}</div>
+      {pending.drafts.length ? (
+        <div className="list">
+          {pending.drafts.map((d) => (
+            <DraftCard key={d.id} draft={d} />
+          ))}
+        </div>
       ) : (
-        <>
-          <section className="card stack">
-            <h3>
-              <Sparkles size={18} /> Prueba a escribir:
-            </h3>
-            {EXAMPLES.map((e) => (
-              <button key={e} className="example" onClick={() => setText(e)}>
-                “{e}”
-              </button>
-            ))}
-            <p className="muted small">
-              Entiendo tareas, eventos, hábitos ("cada noche"), notas ("guarda…: …") y recordatorios ("recuérdame…"). Antes de crear
-              nada te muestro una vista previa para que la apruebes.
-            </p>
-          </section>
-          {log.length > 0 && (
-            <>
-              <h2 className="section-title">Reciente</h2>
-              <div className="list">
-                {log.slice(0, 5).map((l) => (
-                  <div key={l.at} className="agenda-row">
-                    <span className="agenda-main">
-                      <span className="agenda-title clamp-1">{l.text}</span>
-                      <span className="agenda-sub">
-                        {l.count} creados · {new Date(l.at).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })}
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-        </>
+        <Empty>No encontré nada que crear. Prueba con algo como "llamar al dentista mañana a las 10".</Empty>
       )}
-
-      <div className="composer-dock">
-        <Composer
-          value={text}
-          onChange={setText}
-          placeholder={pending ? 'Agrega algo más…' : '¿En qué te ayudo?'}
-          onSubmit={(t) => propose(t)}
-        />
+      <Composer value={text} onChange={setText} placeholder="Agrega algo más…" onSubmit={(t) => propose(t)} />
+      <div className="grid-2 sheet-actions">
+        <button className="btn outline-pill" onClick={clear}>
+          Cancelar
+        </button>
+        <button className="btn outline-pill primary-outline" onClick={approve} disabled={!ready.length}>
+          Aprobar {ready.length ? `(${ready.length})` : ''}
+        </button>
       </div>
-    </div>
+    </Sheet>
   );
 }

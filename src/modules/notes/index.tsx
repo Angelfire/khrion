@@ -8,7 +8,6 @@ import { toast } from '../../core/toast';
 import { Empty, Sheet, TopBar } from '../../core/ui';
 import { extractActions, organize, summarize } from '../../core/textTools';
 import { useAssistant } from '../../core/assistantStore';
-import { useApp } from '../../core/appStore';
 import { KIND_META } from '../../core/kinds';
 
 interface Note {
@@ -65,7 +64,6 @@ const shareText = async (text: string) => {
 function NoteEditor({ note }: { note: Note }) {
   const { update, remove, select } = useNotes();
   const propose = useAssistant((s) => s.propose);
-  const tab = useApp((s) => s.tab);
   const [tool, setTool] = useState<{ title: string; text: string; mode: 'replace' | 'prepend' } | null>(null);
 
   const toTasks = () => {
@@ -75,7 +73,6 @@ function NoteEditor({ note }: { note: Note }) {
       return;
     }
     propose(actions.join('\n'));
-    tab('assistant');
   };
 
   return (

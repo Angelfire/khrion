@@ -5,7 +5,7 @@ import { getModule } from './modules/registry';
 import type { ModuleDefinition } from './core/types';
 import { AddSheet, BottomNav, Life, ModuleStore, Onboarding, Settings, Toaster } from './shell/Shell';
 import { Today } from './shell/Today';
-import { AssistantPage } from './shell/Assistant';
+import { AssistantSheet } from './shell/Assistant';
 
 function useTheme() {
   const theme = useApp((s) => s.theme);
@@ -32,9 +32,7 @@ export function App() {
 
   const active = modules.find((m) => m.id === view);
   const content =
-    view === 'assistant' ? (
-      <AssistantPage />
-    ) : view === 'life' ? (
+    view === 'life' ? (
       <Life />
     ) : view === 'store' ? (
       <ModuleStore />
@@ -51,6 +49,7 @@ export function App() {
       <main className="app">{content}</main>
       <BottomNav />
       <AddSheet />
+      <AssistantSheet />
       {modules.map((m) => m.Background && <m.Background key={m.id} />)}
       <Toaster />
     </ModulesContext.Provider>

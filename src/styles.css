@@ -708,11 +708,6 @@ input[type='range'] {
   color: var(--accent);
   flex-shrink: 0;
 }
-.avatar-btn {
-  border: 0;
-  background: none;
-  padding: 0;
-}
 
 .avatar {
   display: inline-grid;
@@ -826,8 +821,7 @@ input[type='range'] {
   max-width: 640px;
   margin: 0 auto;
 }
-.today-page,
-.assistant-page {
+.today-page {
   padding-bottom: 5.5rem;
 }
 .composer {
@@ -1578,13 +1572,13 @@ ul.list {
   }
 }
 
-.sticky-actions {
+.sheet-actions {
   position: sticky;
-  bottom: calc(var(--nav-h) + 5.2rem);
-  z-index: 5;
-}
-.sticky-actions .btn {
-  box-shadow: var(--shadow);
+  bottom: calc(-1.5rem - env(safe-area-inset-bottom));
+  margin: 0 -1.4rem calc(-1.5rem - env(safe-area-inset-bottom));
+  padding: 0.75rem 1.4rem calc(1.5rem + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--border);
 }
 .banner.subtle {
   background: var(--surface-2);

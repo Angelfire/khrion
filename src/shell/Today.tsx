@@ -6,7 +6,6 @@ import { useAgenda } from '../core/modules';
 import { KIND_META, KIND_ORDER } from '../core/kinds';
 import type { ItemKind } from '../core/types';
 import { AgendaRow, cssVar, Empty, ProgressBar } from '../core/ui';
-import { Avatar } from './Avatar';
 import { Composer } from './Assistant';
 import { useAssistant } from '../core/assistantStore';
 
@@ -39,7 +38,7 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (d: string) =
 }
 
 export function Today() {
-  const { tab, enabled } = useApp();
+  const { enabled } = useApp();
   const propose = useAssistant((s) => s.propose);
   const today = todayISO();
   const [date, setDate] = useState(today);
@@ -69,9 +68,6 @@ export function Today() {
             <Sun size={34} className="sun" /> {greeting()}
           </h1>
         </div>
-        <button className="avatar-btn" onClick={() => tab('assistant')} aria-label="Asistente">
-          <Avatar size={52} />
-        </button>
       </header>
 
       <WeekStrip value={date} onChange={setDate} />
@@ -121,12 +117,7 @@ export function Today() {
       )}
 
       <div className="composer-dock">
-        <Composer
-          onSubmit={(t) => {
-            propose(t);
-            tab('assistant');
-          }}
-        />
+        <Composer onSubmit={(t) => propose(t)} />
       </div>
     </div>
   );
