@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Flame, Pencil, Plus, Trash } from 'lucide-react';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, parseISODate, todayISO, toISODate } from '../../core/date';
-import { fmtDays, WEEK_ORDER, WEEKDAY_LETTERS } from '../../core/kinds';
+import { dayValues, daysFrom, fmtDays, WEEK_ORDER, WEEKDAY_LETTERS, WEEKDAY_NAMES } from '../../core/kinds';
 import { isDone, isScheduled, streakOf, useHabits, valueOf } from './store';
 import { navigate } from '../../core/appStore';
 import { toast } from '../../core/toast';
-import { AgendaRow, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, TopBar } from '../../core/ui';
+import { AgendaRow, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
 
 const COLOR = KIND_META.habit.color;
@@ -69,12 +69,6 @@ function HabitSheet({ id, open, onClose }: { id: string | null; open: boolean; o
   const v = existing
     ? { name: existing.name, time: existing.time ?? '', target: existing.target, unit: existing.unit ?? '', days: existing.days }
     : draft;
-  const toggleDay = (d: number) => {
-    const cur = v.days ?? [0, 1, 2, 3, 4, 5, 6];
-    const next = cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d];
-    if (!next.length) return;
-    patch({ days: next.length === 7 ? undefined : next });
-  };
   const patch = (p: Partial<typeof draft>) =>
     existing
       ? update(existing.id, { ...p, time: p.time !== undefined ? p.time || undefined : existing.time })
@@ -116,19 +110,14 @@ function HabitSheet({ id, open, onClose }: { id: string | null; open: boolean; o
             <input type="number" min={1} value={v.target} onChange={(e) => patch({ target: Math.max(1, Number(e.target.value)) })} />
           </Field>
         </div>
-        <Field label={`Días · ${fmtDays(v.days)}`}>
-          <div className="day-picker">
+        <Field label={`Días · ${fmtDays(v.days)}`} group>
+          <ToggleChips className="day-picker" value={dayValues(v.days)} onChange={(ds) => ds.length > 0 && patch({ days: daysFrom(ds) })} label="Días">
             {WEEK_ORDER.map((d) => (
-              <button
-                type="button"
-                key={d}
-                className={!v.days || v.days.includes(d) ? 'on' : ''}
-                onClick={() => toggleDay(d)}
-              >
+              <ToggleChip key={d} value={String(d)} className={!v.days || v.days.includes(d) ? 'on' : ''} label={WEEKDAY_NAMES[d]}>
                 {WEEKDAY_LETTERS[d]}
-              </button>
+              </ToggleChip>
             ))}
-          </div>
+          </ToggleChips>
         </Field>
         {v.target > 1 && (
           <Field label="Unidad">

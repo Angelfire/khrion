@@ -5,9 +5,9 @@ import { persist } from 'zustand/middleware';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtTime, parseISODate, todayISO, toMs, uid } from '../../core/date';
 import { navigate } from '../../core/appStore';
-import { fmtDays, KIND_META, WEEK_ORDER, WEEKDAY_LETTERS } from '../../core/kinds';
+import { dayValues, daysFrom, fmtDays, KIND_META, WEEK_ORDER, WEEKDAY_LETTERS, WEEKDAY_NAMES } from '../../core/kinds';
 import { notify, toast } from '../../core/toast';
-import { Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, TopBar } from '../../core/ui';
+import { Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
 
 interface Med {
   id: string;
@@ -135,11 +135,6 @@ function MedSheet({ med, open, onClose }: { med?: Med; open: boolean; onClose: (
   const { save, remove } = useMeds();
   const [d, setD] = useState<Omit<Med, 'id' | 'createdAt'> & { id?: string }>(med ?? { name: '', dose: '', times: ['08:00'] });
   const patch = (p: Partial<Med>) => setD({ ...d, ...p });
-  const toggleDay = (day: number) => {
-    const cur = d.days ?? [0, 1, 2, 3, 4, 5, 6];
-    const next = cur.includes(day) ? cur.filter((x) => x !== day) : [...cur, day];
-    if (next.length) patch({ days: next.length === 7 ? undefined : next });
-  };
 
   return (
     <Sheet open={open} onClose={onClose} title={med ? 'Editar medicación' : 'Nueva medicación'}>
@@ -175,14 +170,14 @@ function MedSheet({ med, open, onClose }: { med?: Med; open: boolean; onClose: (
             </button>
           </div>
         </Field>
-        <Field label={`Días · ${fmtDays(d.days)}`}>
-          <div className="day-picker teal">
+        <Field label={`Días · ${fmtDays(d.days)}`} group>
+          <ToggleChips className="day-picker teal" value={dayValues(d.days)} onChange={(ds) => ds.length > 0 && patch({ days: daysFrom(ds) })} label="Días">
             {WEEK_ORDER.map((day) => (
-              <button type="button" key={day} className={!d.days || d.days.includes(day) ? 'on' : ''} onClick={() => toggleDay(day)}>
+              <ToggleChip key={day} value={String(day)} className={!d.days || d.days.includes(day) ? 'on' : ''} label={WEEKDAY_NAMES[day]}>
                 {WEEKDAY_LETTERS[day]}
-              </button>
+              </ToggleChip>
             ))}
-          </div>
+          </ToggleChips>
         </Field>
         <textarea rows={2} placeholder="Notas (con comida, etc.)" value={d.notes ?? ''} onChange={(e) => patch({ notes: e.target.value || undefined })} />
         <p className="muted small">Khrion no da consejo médico. Sigue siempre las indicaciones de tu profesional de salud.</p>
