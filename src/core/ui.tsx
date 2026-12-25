@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { Checkbox } from '@base-ui/react/checkbox';
 import { Drawer } from '@base-ui/react/drawer';
 import { Radio } from '@base-ui/react/radio';
@@ -433,5 +434,48 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
         item.toggle && <CheckCircle done={item.done} color={meta.color} onClick={item.toggle} label={item.title} />
       )}
     </div>
+  );
+}
+
+/** A button that asks before running a destructive action (Base UI AlertDialog).
+ *  Focus starts on "Cancelar" and returns to the trigger when dismissed. */
+export function ConfirmButton({
+  title,
+  description,
+  confirmLabel,
+  onConfirm,
+  className,
+  label,
+  children,
+}: {
+  title: string;
+  description?: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+  className?: string;
+  label?: string;
+  children: ReactNode;
+}) {
+  return (
+    <AlertDialog.Root>
+      <AlertDialog.Trigger className={className} aria-label={label}>
+        {children}
+      </AlertDialog.Trigger>
+      <AlertDialog.Portal>
+        <AlertDialog.Backdrop className="sheet-backdrop confirm-backdrop" />
+        <AlertDialog.Popup className="confirm">
+          <div>
+            <AlertDialog.Title>{title}</AlertDialog.Title>
+            {description && <AlertDialog.Description className="muted">{description}</AlertDialog.Description>}
+          </div>
+          <div className="confirm-actions">
+            <AlertDialog.Close className="btn">Cancelar</AlertDialog.Close>
+            <AlertDialog.Close className="btn danger-fill" onClick={onConfirm}>
+              {confirmLabel}
+            </AlertDialog.Close>
+          </div>
+        </AlertDialog.Popup>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
   );
 }
