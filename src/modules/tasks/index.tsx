@@ -63,6 +63,7 @@ export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => 
             value={task.title}
             onChange={(e) => update(task.id, { title: e.target.value })}
             placeholder="¿Qué hay que hacer?"
+            aria-label="Título"
           />
           <div className="grid-2">
             <Field label="Fecha">

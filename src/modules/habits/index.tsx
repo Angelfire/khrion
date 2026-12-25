@@ -306,7 +306,7 @@ function HabitsPage() {
                     {[fmtDays(h.days), h.time, h.target > 1 ? `${h.target} ${h.unit ?? ''}`.trim() : null].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                <button className="icon-btn" onClick={() => setSheet({ open: true, id: h.id })} aria-label="Editar">
+                <button className="icon-btn touch" onClick={() => setSheet({ open: true, id: h.id })} aria-label={`Editar ${h.name}`}>
                   <Pencil size={18} />
                 </button>
               </div>
