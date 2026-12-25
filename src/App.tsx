@@ -1,0 +1,58 @@
+import { useEffect, useMemo } from 'react';
+import { useApp } from './core/appStore';
+import { ModulesContext } from './core/modules';
+import { getModule } from './modules/registry';
+import type { ModuleDefinition } from './core/types';
+import { AddSheet, BottomNav, Life, ModuleStore, Onboarding, Settings, Toaster } from './shell/Shell';
+import { Today } from './shell/Today';
+import { AssistantPage } from './shell/Assistant';
+
+function useTheme() {
+  const theme = useApp((s) => s.theme);
+  useEffect(() => {
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const t = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme;
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0e0e10' : '#faf8f4');
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, [theme]);
+}
+
+export function App() {
+  const { enabled, view, onboarded } = useApp();
+  useTheme();
+
+  const modules = useMemo(() => enabled.map(getModule).filter((m): m is ModuleDefinition => Boolean(m)), [enabled]);
+
+  if (!onboarded) return <Onboarding />;
+
+  const active = modules.find((m) => m.id === view);
+  const content =
+    view === 'assistant' ? (
+      <AssistantPage />
+    ) : view === 'life' ? (
+      <Life />
+    ) : view === 'store' ? (
+      <ModuleStore />
+    ) : view === 'settings' ? (
+      <Settings />
+    ) : active ? (
+      <active.Page key={active.id} />
+    ) : (
+      <Today />
+    );
+
+  return (
+    <ModulesContext.Provider value={modules}>
+      <main className="app">{content}</main>
+      <BottomNav />
+      <AddSheet />
+      {modules.map((m) => m.Background && <m.Background key={m.id} />)}
+      <Toaster />
+    </ModulesContext.Provider>
+  );
+}
