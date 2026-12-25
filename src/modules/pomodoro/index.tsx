@@ -167,7 +167,7 @@ function PomodoroPage() {
 
   const total = p.durations[p.mode] * 60;
   const left = p.endsAt ? (p.endsAt - Date.now()) / 1000 : (p.pausedLeft ?? total);
-  const status = p.endsAt ? (p.mode === 'focus' ? 'Enfocado' : 'Descansando') : p.pausedLeft !== null ? 'En pausa' : 'Listo';
+  const status = p.endsAt ? (p.mode === 'focus' ? 'Enfocado' : 'Descansando') : p.pausedLeft !== null ? 'En pausa' : 'Preparado';
   const attached = p.taskIds.map((id) => tasks.find((t) => t.id === id)).filter((t) => t && !t.done);
 
   return (
