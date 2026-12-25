@@ -9,7 +9,7 @@ import { fmtRelDay } from '../core/date';
 import { navigate } from '../core/appStore';
 import { useTasksTab } from '../modules/tasks/store';
 import type { Draft, DraftKind } from '../core/types';
-import { ChoiceGroup, ChoiceItem, cssVar, Empty, Sheet } from '../core/ui';
+import { ChoiceGroup, ChoiceItem, cssVar, Empty, Field, Sheet } from '../core/ui';
 import { MODULES } from '../modules/registry';
 import { Avatar } from './Avatar';
 
@@ -112,10 +112,14 @@ function DraftCard({ draft }: { draft: Draft }) {
           })}
         </ChoiceGroup>
         {draft.kind !== 'note' && draft.kind !== 'habit' && (
-          <input type="date" aria-label="Fecha" value={draft.date ?? ''} onChange={(e) => updateDraft(draft.id, { date: e.target.value || undefined })} />
+          <Field label="Fecha">
+            <input type="date" value={draft.date ?? ''} onChange={(e) => updateDraft(draft.id, { date: e.target.value || undefined })} />
+          </Field>
         )}
         {draft.kind !== 'note' && (
-          <input type="time" aria-label="Hora" value={draft.time ?? ''} onChange={(e) => updateDraft(draft.id, { time: e.target.value || undefined })} />
+          <Field label="Hora">
+            <input type="time" value={draft.time ?? ''} onChange={(e) => updateDraft(draft.id, { time: e.target.value || undefined })} />
+          </Field>
         )}
       </div>
       )}

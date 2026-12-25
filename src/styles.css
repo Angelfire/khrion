@@ -1413,9 +1413,11 @@ input[type='range'] {
 .draft-edit > .draft-kinds {
   flex-basis: 100%;
 }
-.draft-edit > *:not(.draft-kinds) {
-  width: auto;
+.draft-edit > .field {
   flex: 1 1 8rem;
+}
+.draft-edit > .field > input {
+  width: 100%;
   padding: 0.5rem 0.75rem;
   font-size: 0.92rem;
   border-radius: 12px;
