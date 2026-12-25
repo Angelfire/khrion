@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { Checkbox } from '@base-ui/react/checkbox';
 import { Drawer } from '@base-ui/react/drawer';
@@ -437,45 +437,62 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
   );
 }
 
-/** A button that asks before running a destructive action (Base UI AlertDialog).
- *  Focus starts on "Cancelar" and returns to the trigger when dismissed. */
-export function ConfirmButton({
-  title,
-  description,
-  confirmLabel,
-  onConfirm,
-  className,
-  label,
-  children,
-}: {
+type ConfirmContent = {
   title: string;
   description?: string;
   confirmLabel: string;
   onConfirm: () => void;
-  className?: string;
-  label?: string;
-  children: ReactNode;
-}) {
+};
+
+function ConfirmPopup({ title, description, confirmLabel, onConfirm, finalFocus }: ConfirmContent & { finalFocus?: RefObject<HTMLElement | null> }) {
+  return (
+    <AlertDialog.Portal>
+      <AlertDialog.Backdrop forceRender className="sheet-backdrop confirm-backdrop" />
+      <AlertDialog.Popup className="confirm" finalFocus={finalFocus}>
+        <div>
+          <AlertDialog.Title>{title}</AlertDialog.Title>
+          {description && <AlertDialog.Description className="muted">{description}</AlertDialog.Description>}
+        </div>
+        <div className="confirm-actions">
+          <AlertDialog.Close className="btn">Cancelar</AlertDialog.Close>
+          <AlertDialog.Close className="btn danger-fill" onClick={onConfirm}>
+            {confirmLabel}
+          </AlertDialog.Close>
+        </div>
+      </AlertDialog.Popup>
+    </AlertDialog.Portal>
+  );
+}
+
+/** A button that asks before running a destructive action (Base UI AlertDialog).
+ *  Focus starts on "Cancelar" and returns to the trigger when dismissed. */
+export function ConfirmButton({
+  className,
+  label,
+  children,
+  ...content
+}: ConfirmContent & { className?: string; label?: string; children: ReactNode }) {
   return (
     <AlertDialog.Root>
       <AlertDialog.Trigger className={className} aria-label={label}>
         {children}
       </AlertDialog.Trigger>
-      <AlertDialog.Portal>
-        <AlertDialog.Backdrop forceRender className="sheet-backdrop confirm-backdrop" />
-        <AlertDialog.Popup className="confirm">
-          <div>
-            <AlertDialog.Title>{title}</AlertDialog.Title>
-            {description && <AlertDialog.Description className="muted">{description}</AlertDialog.Description>}
-          </div>
-          <div className="confirm-actions">
-            <AlertDialog.Close className="btn">Cancelar</AlertDialog.Close>
-            <AlertDialog.Close className="btn danger-fill" onClick={onConfirm}>
-              {confirmLabel}
-            </AlertDialog.Close>
-          </div>
-        </AlertDialog.Popup>
-      </AlertDialog.Portal>
+      <ConfirmPopup {...content} />
+    </AlertDialog.Root>
+  );
+}
+
+/** The same confirmation, opened from code (e.g. after picking a file).
+ *  Keep `content` set while closing so the exit animation still has text. */
+export function ConfirmDialog({
+  open,
+  onClose,
+  finalFocus,
+  ...content
+}: ConfirmContent & { open: boolean; onClose: () => void; finalFocus?: RefObject<HTMLElement | null> }) {
+  return (
+    <AlertDialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
+      <ConfirmPopup {...content} finalFocus={finalFocus} />
     </AlertDialog.Root>
   );
 }
