@@ -767,13 +767,13 @@ input[type='range'] {
   color: var(--muted);
 }
 
-/* an event that's over steps back: muted text (still ≥4.5:1), faded icon and tag */
+/* an event that's over steps back: muted text (still ≥4.5:1), muted icon and tag */
 .agenda-row.past .agenda-title {
   color: var(--muted);
   font-weight: 500;
 }
 .agenda-row.past .agenda-icon {
-  opacity: 0.55;
+  color: var(--muted);
 }
 /* the tag keeps its text contrast: it loses its hue instead of fading */
 .agenda-row.past .tag {
