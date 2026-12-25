@@ -1108,6 +1108,10 @@ input[type='range'] {
 .fab:active {
   transform: scale(0.93);
 }
+/* flat in dark mode, like every other surface: the fill alone carries it */
+[data-theme='dark'] .fab {
+  box-shadow: none;
+}
 
 /* ---------- sheet ---------- */
 

@@ -292,7 +292,7 @@ function DataCard() {
         Todo se guarda en este navegador. Nada sale de tu dispositivo, así que una copia es tu red de seguridad.
       </p>
       <StorageSafetyNote />
-      <p className="meta">
+      <p className="muted small">
         {ago === null ? 'Aún no has descargado una copia' : `Última copia: ${ago === 0 ? 'hoy' : ago === 1 ? 'ayer' : `hace ${ago} días`}`}
       </p>
       <div className="row wrap">
