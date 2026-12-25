@@ -1156,8 +1156,10 @@ input[type='range'] {
   transition: background 0.15s;
 }
 .nav-btn.active {
-  /* a tint of the accent, so the current tab reads as chosen, not as a grey slab */
+  /* a tint of the accent, so the current tab reads as chosen, not as a grey slab; the rim gives
+     the pill its shape against the bar (≥3:1), which the tint alone can't */
   background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--accent-strong);
   color: var(--accent-strong);
 }
 .fab {
