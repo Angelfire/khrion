@@ -768,7 +768,12 @@ input[type='range'] {
 .week-strip::-webkit-scrollbar {
   display: none;
 }
+.week-days {
+  display: flex;
+  gap: 0.6rem;
+}
 .day-chip {
+  cursor: pointer;
   flex: 0 0 auto;
   width: 4.1rem;
   height: 4.9rem;

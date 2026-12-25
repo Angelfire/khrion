@@ -5,7 +5,7 @@ import { useApp } from '../core/appStore';
 import { useAgenda, useAgendaGetter } from '../core/modules';
 import { KIND_META, KIND_ORDER } from '../core/kinds';
 import type { ItemKind } from '../core/types';
-import { AgendaRow, cssVar, Empty, ProgressBar } from '../core/ui';
+import { AgendaRow, ChoiceGroup, ChoiceItem, cssVar, Empty, ProgressBar, ToggleChip, ToggleChips } from '../core/ui';
 import { Composer } from './Assistant';
 import { useAssistant } from '../core/assistantStore';
 import { EXAMPLES } from '../core/assistant';
@@ -26,18 +26,21 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (d: string) =
     strip.scrollTo({ left: strip.scrollLeft + b.left - a.left - (a.width - b.width) / 2 });
   }, [value]);
   return (
-    <div className="week-strip" ref={ref}>
-      {days.map((d) => (
-        <button
-          key={d}
-          className={`day-chip ${d === value ? 'selected' : ''} ${d === today ? 'is-today' : ''}`}
-          onClick={() => onChange(d)}
-        >
-          <span>{weekdayNarrow(d)}</span>
-          <strong>{Number(d.slice(8))}</strong>
-          <i className={`day-dot ${busy.has(d) ? 'on' : ''}`} aria-hidden />
-        </button>
-      ))}
+    <div ref={ref} className="week-strip">
+      <ChoiceGroup className="week-days" value={value} onChange={onChange} label="Día">
+        {days.map((d) => (
+          <ChoiceItem
+            key={d}
+            value={d}
+            className={`day-chip ${d === value ? 'selected' : ''} ${d === today ? 'is-today' : ''}`}
+            label={`${fmtDay(d)}${busy.has(d) ? ', con pendientes' : ''}`}
+          >
+            <span>{weekdayNarrow(d)}</span>
+            <strong>{Number(d.slice(8))}</strong>
+            <i className={`day-dot ${busy.has(d) ? 'on' : ''}`} aria-hidden />
+          </ChoiceItem>
+        ))}
+      </ChoiceGroup>
     </div>
   );
 }
@@ -56,13 +59,6 @@ export function Today() {
   const trackable = items.filter((i) => i.toggle || i.counter);
   const done = trackable.filter((i) => i.done).length;
 
-  const toggleKind = (k: ItemKind) => {
-    const next = new Set(hidden);
-    if (next.has(k)) next.delete(k);
-    else next.add(k);
-    setHidden(next);
-  };
-
   const title = date === today ? 'Hoy' : date === addDays(today, 1) ? 'Mañana' : date === addDays(today, -1) ? 'Ayer' : fmtDay(date);
 
   return (
@@ -80,25 +76,29 @@ export function Today() {
 
       <div className="today-title-row">
         <h2>{title}</h2>
-        <div className="kind-filters">
+        <ToggleChips
+          className="kind-filters"
+          value={kinds.filter((k) => !hidden.has(k))}
+          onChange={(shown) => setHidden(new Set(kinds.filter((k) => !shown.includes(k))))}
+          label="Mostrar"
+        >
           {kinds.map((k) => {
             const meta = KIND_META[k];
             const Icon = meta.icon;
             return (
-              <button
+              <ToggleChip
                 key={k}
+                value={k}
                 className={`kind-filter ${hidden.has(k) ? 'off' : ''}`}
                 style={cssVar('--c', meta.color)}
-                onClick={() => toggleKind(k)}
-                aria-label={meta.label}
-                aria-pressed={!hidden.has(k)}
+                label={meta.label}
                 title={hidden.has(k) ? `Mostrar ${meta.label.toLowerCase()}` : `Ocultar ${meta.label.toLowerCase()}`}
               >
                 <Icon size={22} />
-              </button>
+              </ToggleChip>
             );
           })}
-        </div>
+        </ToggleChips>
       </div>
 
       {trackable.length > 0 && (
