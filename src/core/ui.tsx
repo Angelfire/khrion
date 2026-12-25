@@ -1,0 +1,257 @@
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { Check, ChevronLeft, Flame, Minus, Plus, X } from 'lucide-react';
+import { useApp } from './appStore';
+import { KIND_META } from './kinds';
+import type { AgendaItem } from './types';
+
+export const cssVar = (name: string, value: string | number) => ({ [name]: value }) as CSSProperties;
+
+/* ---------- top bar: "‹ Atrás   Título   [acciones]" ---------- */
+
+export function TopBar({ title, actions, onBack }: { title: string; actions?: ReactNode; onBack?: () => void }) {
+  const back = useApp((s) => s.back);
+  return (
+    <header className="topbar">
+      <button className="pill-btn" onClick={onBack ?? back}>
+        <ChevronLeft size={22} /> Atrás
+      </button>
+      <h1 className="topbar-title">{title}</h1>
+      <div className="topbar-actions">{actions}</div>
+    </header>
+  );
+}
+
+export function RoundBtn({
+  children,
+  onClick,
+  label,
+  className = '',
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <button className={`round-btn ${className}`} onClick={onClick} aria-label={label} title={label}>
+      {children}
+    </button>
+  );
+}
+
+/* ---------- basics ---------- */
+
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  big,
+}: {
+  options: { value: T; label: ReactNode; sub?: ReactNode }[];
+  value: T;
+  onChange: (v: T) => void;
+  big?: boolean;
+}) {
+  return (
+    <div className={`segmented ${big ? 'big' : ''}`}>
+      {options.map((o) => (
+        <button key={o.value} className={o.value === value ? 'active' : ''} onClick={() => onChange(o.value)}>
+          <span>{o.label}</span>
+          {o.sub && <small>{o.sub}</small>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ProgressBar({ value, color }: { value: number; color?: string }) {
+  return (
+    <div className="progress">
+      <span style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%`, background: color }} />
+    </div>
+  );
+}
+
+export function CheckCircle({
+  done,
+  color = 'var(--accent)',
+  onClick,
+  label = 'Completar',
+}: {
+  done?: boolean;
+  color?: string;
+  onClick?: () => void;
+  label?: string;
+}) {
+  const icon = done && <Check size={18} strokeWidth={3} />;
+  // Without a handler it's purely visual (e.g. inside a clickable row) — avoid nesting <button>s.
+  if (!onClick)
+    return (
+      <span className={`check ${done ? 'done' : ''}`} style={cssVar('--c', color)} aria-hidden>
+        {icon}
+      </span>
+    );
+  return (
+    <button className={`check ${done ? 'done' : ''}`} style={cssVar('--c', color)} onClick={onClick} aria-label={label}>
+      {icon}
+    </button>
+  );
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <div className="empty">{children}</div>;
+}
+
+export function QuickAdd({
+  placeholder,
+  onAdd,
+  autoFocus,
+}: {
+  placeholder: string;
+  onAdd: (value: string) => void;
+  autoFocus?: boolean;
+}) {
+  const [value, setValue] = useState('');
+  return (
+    <form
+      className="quick-add"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!value.trim()) return;
+        onAdd(value.trim());
+        setValue('');
+      }}
+    >
+      <input value={value} autoFocus={autoFocus} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} />
+      <button type="submit" className="round-btn accent" disabled={!value.trim()} aria-label="Agregar">
+        <Plus size={20} />
+      </button>
+    </form>
+  );
+}
+
+export function Chips<T extends string>({
+  options,
+  value,
+  onChange,
+  colors,
+}: {
+  options: readonly T[];
+  value?: T;
+  onChange: (v: T | undefined) => void;
+  colors?: Record<string, string>;
+}) {
+  return (
+    <div className="row wrap">
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          className={`chip ${value === o ? 'active' : ''}`}
+          style={colors ? cssVar('--c', colors[o]) : undefined}
+          onClick={() => onChange(value === o ? undefined : o)}
+        >
+          {colors && <i className="dot" />}
+          {o}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+
+/* ---------- bottom sheet ---------- */
+
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal>
+        <div className="sheet-handle" />
+        {title && (
+          <div className="sheet-head">
+            <h2>{title}</h2>
+            <button className="icon-btn" onClick={onClose} aria-label="Cerrar">
+              <X size={20} />
+            </button>
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- the unified agenda row (Hoy, Calendario, Hábitos) ---------- */
+
+export function AgendaRow({ item }: { item: AgendaItem }) {
+  const meta = KIND_META[item.kind];
+  const Icon = meta.icon;
+  const time = item.time ? (item.endTime ? `${item.time} – ${item.endTime}` : item.time) : undefined;
+  const sub = [time, item.subtitle].filter(Boolean).join(' · ');
+  const counter = item.counter && item.counter.target > 1 ? item.counter : undefined;
+
+  return (
+    <div className={`agenda-row ${item.done ? 'done' : ''}`}>
+      <span className="agenda-icon" style={{ color: meta.color }}>
+        <Icon size={24} />
+      </span>
+      <button className="agenda-main" onClick={item.open} tabIndex={item.open ? 0 : -1}>
+        <span className="agenda-title">
+          <span className="agenda-title-text">{item.title}</span>
+          {item.priority ? <span className="prio">{'!'.repeat(item.priority)}</span> : null}
+          {item.streak && item.streak > 1 ? (
+            <span className="streak">
+              <Flame size={14} /> {item.streak}
+            </span>
+          ) : null}
+        </span>
+        {sub && <span className="agenda-sub">{sub}</span>}
+      </button>
+      {item.tag && (
+        <span className="tag" style={{ background: item.tag.color }}>
+          {item.tag.label}
+        </span>
+      )}
+      {counter ? (
+        <span className="counter">
+          <button className="counter-btn" onClick={item.dec} aria-label="Menos" disabled={counter.value <= 0}>
+            <Minus size={16} />
+          </button>
+          <span className="counter-value">
+            {counter.value}/{counter.target}
+          </span>
+          <button className="counter-btn plus" onClick={item.inc} aria-label="Más">
+            <Plus size={16} />
+          </button>
+        </span>
+      ) : (
+        item.toggle && <CheckCircle done={item.done} color={meta.color} onClick={item.toggle} />
+      )}
+    </div>
+  );
+}
