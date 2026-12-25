@@ -7,7 +7,7 @@ import { addDays, fmtTime, parseISODate, todayISO, toMs, uid } from '../../core/
 import { navigate } from '../../core/appStore';
 import { dayValues, daysFrom, fmtDays, KIND_META, WEEK_ORDER, WEEKDAY_LETTERS, WEEKDAY_NAMES } from '../../core/kinds';
 import { notify, toast } from '../../core/toast';
-import { Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
+import { ConfirmButton, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
 
 interface Med {
   id: string;
@@ -183,16 +183,18 @@ function MedSheet({ med, open, onClose }: { med?: Med; open: boolean; onClose: (
         <p className="muted small">Khrion no da consejo médico. Sigue siempre las indicaciones de tu profesional de salud.</p>
         <div className="row between">
           {med ? (
-            <button
-              type="button"
+            <ConfirmButton
               className="btn ghost danger"
-              onClick={() => {
+              title={`¿Borrar «${med.name}»?`}
+              description="Dejará de avisarte y saldrá de Hoy. No se puede deshacer."
+              confirmLabel="Borrar medicamento"
+              onConfirm={() => {
                 remove(med.id);
                 onClose();
               }}
             >
               <Trash size={18} /> Borrar
-            </button>
+            </ConfirmButton>
           ) : (
             <span />
           )}

@@ -6,7 +6,7 @@ import { dayValues, daysFrom, fmtDays, WEEK_ORDER, WEEKDAY_LETTERS, WEEKDAY_NAME
 import { isDone, isScheduled, streakOf, useHabits, valueOf } from './store';
 import { navigate } from '../../core/appStore';
 import { toast } from '../../core/toast';
-import { AgendaRow, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
+import { AgendaRow, ConfirmButton, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
 
 const COLOR = KIND_META.habit.color;
@@ -127,16 +127,18 @@ function HabitSheet({ id, open, onClose }: { id: string | null; open: boolean; o
         <p className="muted small">Pocos y pequeños. Perder un día no borra tu racha hasta el día siguiente.</p>
         <div className="row between">
           {existing ? (
-            <button
-              type="button"
+            <ConfirmButton
               className="btn ghost danger"
-              onClick={() => {
+              title={`¿Borrar «${existing.name}»?`}
+              description="También se borran su racha y su historial. No se puede deshacer."
+              confirmLabel="Borrar hábito"
+              onConfirm={() => {
                 remove(existing.id);
                 onClose();
               }}
             >
               <Trash size={18} /> Borrar
-            </button>
+            </ConfirmButton>
           ) : (
             <span />
           )}
