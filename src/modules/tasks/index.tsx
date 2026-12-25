@@ -151,7 +151,6 @@ function TasksPage() {
             }
           />
         )}
-        {allDoneToday && <p className="muted center-text">Todo hecho por hoy 🌿</p>}
         {list.length ? (
           <div className="list">
             {list.map((t) => (
@@ -161,6 +160,7 @@ function TasksPage() {
         ) : (
           <Empty>{empty[tab]}</Empty>
         )}
+        {allDoneToday && <p className="muted center-text">Todo hecho por hoy 🌿</p>}
         {tab === 'done' && list.length > 0 && (
           <button className="btn ghost" onClick={clearDone}>
             Limpiar completadas

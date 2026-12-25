@@ -274,7 +274,7 @@ function MedsPage() {
         label="Vista de medicación"
         options={[
           { value: 'today', label: 'Hoy' },
-          { value: 'meds', label: 'Mis medicinas' },
+          { value: 'meds', label: 'Medicinas' },
           { value: 'history', label: 'Historial' },
         ]}
       >

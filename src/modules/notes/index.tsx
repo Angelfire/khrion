@@ -204,9 +204,12 @@ function NotesPage() {
                 <Share size={20} />
               </button>
             )}
-            <button aria-label="Nueva nota" onClick={() => select(create())}>
-              <Plus size={24} />
-            </button>
+            {/* with no notes yet, the empty state's button is the one way in */}
+            {notes.length > 0 && (
+              <button aria-label="Nueva nota" onClick={() => select(create())}>
+                <Plus size={24} />
+              </button>
+            )}
           </div>
         }
       />
