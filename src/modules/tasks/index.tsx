@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { ListChecks, Trash } from 'lucide-react';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtRelDay, todayISO } from '../../core/date';
@@ -16,13 +16,11 @@ function TaskRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
   const toggle = useTasks((s) => s.toggle);
   const today = todayISO();
   const overdue = !task.done && task.date && task.date < today;
-  const sub = [
+  const parts = [
     task.date && (overdue ? `Vencida · ${fmtRelDay(task.date)}` : fmtRelDay(task.date)),
-    task.time,
+    task.time && <span className="num">{task.time}</span>,
     task.tag,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  ].filter(Boolean);
   return (
     <div className={`agenda-row ${task.done ? 'done' : ''}`}>
       <CheckCircle
@@ -39,7 +37,16 @@ function TaskRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
           <span className="agenda-title-text">{task.title}</span>
           {task.priority > 0 && <span className="prio">{'!'.repeat(task.priority)}</span>}
         </span>
-        {sub && <span className={`agenda-sub ${overdue ? 'danger' : ''}`}>{sub}</span>}
+        {parts.length > 0 && (
+          <span className={`agenda-sub ${overdue ? 'danger' : ''}`}>
+            {parts.map((p, i) => (
+              <Fragment key={i}>
+                {i > 0 && ' · '}
+                {p}
+              </Fragment>
+            ))}
+          </span>
+        )}
       </button>
     </div>
   );

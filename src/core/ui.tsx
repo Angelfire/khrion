@@ -393,7 +393,7 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
   const meta = KIND_META[item.kind];
   const Icon = meta.icon;
   const time = item.time ? (item.endTime ? `${item.time} – ${item.endTime}` : item.time) : undefined;
-  const sub = [time, item.subtitle].filter(Boolean).join(' · ');
+
   const counter = item.counter && item.counter.target > 1 ? item.counter : undefined;
 
   return (
@@ -411,7 +411,13 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
             </span>
           ) : null}
         </span>
-        {sub && <span className="agenda-sub">{sub}</span>}
+        {(time || item.subtitle) && (
+          <span className="agenda-sub">
+            {time && <span className="num">{time}</span>}
+            {time && item.subtitle && ' · '}
+            {item.subtitle}
+          </span>
+        )}
       </button>
       {item.tag && (
         <span className="tag" style={cssVar('--c', item.tag.color)}>

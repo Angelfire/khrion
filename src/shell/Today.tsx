@@ -104,7 +104,7 @@ export function Today() {
       {trackable.length > 0 && (
         <div className="today-progress">
           <ProgressBar value={done / trackable.length} />
-          <span className="muted small">
+          <span className="meta">
             {done} de {trackable.length} hechos
           </span>
         </div>
