@@ -15,7 +15,12 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (d: string) =
   const days = Array.from({ length: 21 }, (_, i) => addDays(today, i - 7));
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.querySelector('.selected')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    const strip = ref.current;
+    const sel = strip?.querySelector<HTMLElement>('.selected');
+    if (!strip || !sel) return;
+    const a = strip.getBoundingClientRect();
+    const b = sel.getBoundingClientRect();
+    strip.scrollTo({ left: strip.scrollLeft + b.left - a.left - (a.width - b.width) / 2 });
   }, [value]);
   return (
     <div className="week-strip" ref={ref}>
