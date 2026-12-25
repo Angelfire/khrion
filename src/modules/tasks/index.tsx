@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { ListChecks, Trash } from 'lucide-react';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtPendingSince, fmtRelDay, todayISO } from '../../core/date';
-import { cheer, removeWithUndo } from '../../core/toast';
+import { cheer, removeManyWithUndo, removeWithUndo } from '../../core/toast';
 import { CheckCircle, Chips, Empty, Field, Prio, PRIORITY_LABELS, QuickAdd, Segmented, Sheet, Tabs, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
 import { TAG_COLORS, TASK_TAGS, useTasks, useTasksTab, type Task, type TaskTab } from './store';
@@ -103,7 +103,7 @@ export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => 
 }
 
 function TasksPage() {
-  const { tasks, add, clearDone } = useTasks();
+  const { tasks, add } = useTasks();
   const tab = useTasksTab((s) => s.tab);
   const setTab = (t: Tab) => useTasksTab.setState({ tab: t });
   const setEditing = (editing: string | null) => useTasksTab.setState({ editing });
@@ -162,7 +162,12 @@ function TasksPage() {
         )}
         {allDoneToday && <p className="muted center-text">Todo hecho por hoy 🌿</p>}
         {tab === 'done' && list.length > 0 && (
-          <button className="btn ghost" onClick={clearDone}>
+          <button
+            className="btn ghost"
+            onClick={() =>
+              removeManyWithUndo(useTasks, 'tasks', list.map((t) => t.id), (n) => (n === 1 ? '1 tarea completada' : `${n} tareas completadas`))
+            }
+          >
             Limpiar completadas
           </button>
         )}

@@ -60,6 +60,37 @@ export function removeWithUndo<S, K extends keyof S>(
   });
 }
 
+/** Delete several items at once (e.g. "Limpiar completadas") with one "Deshacer".
+ *  Undo puts each back at its old position; items edited or re-added meanwhile are kept. */
+export function removeManyWithUndo<S, K extends keyof S>(
+  store: { getState(): S; setState(partial: Partial<S>): void },
+  key: K,
+  ids: string[],
+  what: (n: number) => string,
+) {
+  const read = () => store.getState()[key] as unknown as WithId[];
+  const write = (list: WithId[]) => store.setState({ [key]: list } as unknown as Partial<S>);
+  const drop = new Set(ids);
+  const list = read();
+  const removed = list.map((item, index) => ({ item, index })).filter(({ item }) => drop.has(item.id));
+  if (!removed.length) return;
+  write(list.filter((x) => !drop.has(x.id)));
+  toast(`Borraste ${what(removed.length)}`, {
+    timeout: 8000,
+    actions: [
+      {
+        label: 'Deshacer',
+        onClick: () => {
+          const next = [...read()];
+          // ascending order, so earlier reinserts don't shift the later positions
+          for (const { item, index } of removed) if (!next.some((x) => x.id === item.id)) next.splice(Math.min(index, next.length), 0, item);
+          write(next);
+        },
+      },
+    ],
+  });
+}
+
 /** Best-effort system notification (only if permission was granted). Goes through the
  *  service worker when there is one: Android only shows notifications that way. */
 export const notify = (title: string, body?: string) => {
