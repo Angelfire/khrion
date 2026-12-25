@@ -536,6 +536,17 @@ input[type='range'] {
   background: var(--accent-soft);
 }
 
+.tabs,
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.tab-panel:focus-visible {
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
 /* ---------- progress / check ---------- */
 
 .progress {

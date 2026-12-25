@@ -7,7 +7,7 @@ import { addDays, fmtTime, parseISODate, todayISO, toMs, uid } from '../../core/
 import { navigate } from '../../core/appStore';
 import { fmtDays, KIND_META, WEEK_ORDER, WEEKDAY_LETTERS } from '../../core/kinds';
 import { notify, toast } from '../../core/toast';
-import { Empty, Field, ProgressBar, RoundBtn, Segmented, Sheet, TopBar } from '../../core/ui';
+import { Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, TopBar } from '../../core/ui';
 
 interface Med {
   id: string;
@@ -262,98 +262,98 @@ function MedsPage() {
           </RoundBtn>
         }
       />
-      <Segmented
+      <Tabs
         value={tab}
         onChange={setTab}
+        label="Vista de medicación"
         options={[
           { value: 'today', label: 'Hoy' },
           { value: 'meds', label: 'Mis medicinas' },
           { value: 'history', label: 'Historial' },
         ]}
-      />
-
-      {tab === 'today' &&
-        (doses.length ? (
-          <>
-            <section className="card">
-              <div className="row between">
-                <h3>Dosis de hoy</h3>
-                <span className="muted">
-                  {taken} de {doses.length} tomadas
-                </span>
-              </div>
-              <ProgressBar value={taken / doses.length} color={COLOR} />
-            </section>
-            <div className="list">
-              {doses.map((d) => (
-                <DoseRow key={`${d.med.id}-${d.time}`} dose={d} date={today} />
-              ))}
-            </div>
-          </>
-        ) : (
-          <Empty>
-            {meds.length ? 'No hay dosis programadas hoy.' : 'Agrega tu medicación y te aviso a cada hora de toma.'}
-            {!meds.length && (
-              <button className="btn primary" onClick={() => setSheet({ open: true })}>
-                <Plus size={18} /> Agregar medicación
-              </button>
-            )}
-          </Empty>
-        ))}
-
-      {tab === 'meds' && (
-        <div className="list">
-          {meds.map((m) => (
-            <div key={m.id} className="agenda-row">
-              <span className="agenda-icon" style={{ color: COLOR }}>
-                <Pill size={24} />
-              </span>
-              <span className="agenda-main">
-                <span className="agenda-title">{m.name}</span>
-                <span className="agenda-sub">{[m.dose, m.times.join(', '), fmtDays(m.days)].filter(Boolean).join(' · ')}</span>
-              </span>
-              <button className="icon-btn" onClick={() => setSheet({ open: true, id: m.id })} aria-label="Editar">
-                <Pencil size={18} />
-              </button>
-            </div>
-          ))}
-          {!meds.length && <Empty>Aún no hay medicinas.</Empty>}
-        </div>
-      )}
-
-      {tab === 'history' && (
-        <div className="list">
-          {meds.map((m) => {
-            const rate = adherence(m, log);
-            return (
-              <section key={m.id} className="card">
+      >
+        {tab === 'today' &&
+          (doses.length ? (
+            <>
+              <section className="card">
                 <div className="row between">
-                  <h3>{m.name}</h3>
-                  <span className="muted small">{rate === null ? '—' : `${Math.round(rate * 100)}% últimos 7 días`}</span>
+                  <h3>Dosis de hoy</h3>
+                  <span className="muted">
+                    {taken} de {doses.length} tomadas
+                  </span>
                 </div>
-                <div className="dose-week">
-                  {Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => (
-                    <div key={d} className="dose-day">
-                      <small>{WEEKDAY_LETTERS[parseISODate(d).getDay()]}</small>
-                      {scheduledOn(m, d) ? (
-                        m.times.map((t) => {
-                          const st = statusOf(log, m.id, d, t)?.status;
-                          const future = toMs(d, t) > Date.now();
-                          return <i key={t} className={st ?? (future ? 'future' : 'missed')} title={`${d} ${t}`} />;
-                        })
-                      ) : (
-                        <i className="off" />
-                      )}
-                    </div>
-                  ))}
-                </div>
+                <ProgressBar value={taken / doses.length} color={COLOR} />
               </section>
-            );
-          })}
-          {!meds.length && <Empty>Sin historial todavía.</Empty>}
-        </div>
-      )}
+              <div className="list">
+                {doses.map((d) => (
+                  <DoseRow key={`${d.med.id}-${d.time}`} dose={d} date={today} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <Empty>
+              {meds.length ? 'No hay dosis programadas hoy.' : 'Agrega tu medicación y te aviso a cada hora de toma.'}
+              {!meds.length && (
+                <button className="btn primary" onClick={() => setSheet({ open: true })}>
+                  <Plus size={18} /> Agregar medicación
+                </button>
+              )}
+            </Empty>
+          ))}
 
+        {tab === 'meds' && (
+          <div className="list">
+            {meds.map((m) => (
+              <div key={m.id} className="agenda-row">
+                <span className="agenda-icon" style={{ color: COLOR }}>
+                  <Pill size={24} />
+                </span>
+                <span className="agenda-main">
+                  <span className="agenda-title">{m.name}</span>
+                  <span className="agenda-sub">{[m.dose, m.times.join(', '), fmtDays(m.days)].filter(Boolean).join(' · ')}</span>
+                </span>
+                <button className="icon-btn" onClick={() => setSheet({ open: true, id: m.id })} aria-label="Editar">
+                  <Pencil size={18} />
+                </button>
+              </div>
+            ))}
+            {!meds.length && <Empty>Aún no hay medicinas.</Empty>}
+          </div>
+        )}
+
+        {tab === 'history' && (
+          <div className="list">
+            {meds.map((m) => {
+              const rate = adherence(m, log);
+              return (
+                <section key={m.id} className="card">
+                  <div className="row between">
+                    <h3>{m.name}</h3>
+                    <span className="muted small">{rate === null ? '—' : `${Math.round(rate * 100)}% últimos 7 días`}</span>
+                  </div>
+                  <div className="dose-week">
+                    {Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => (
+                      <div key={d} className="dose-day">
+                        <small>{WEEKDAY_LETTERS[parseISODate(d).getDay()]}</small>
+                        {scheduledOn(m, d) ? (
+                          m.times.map((t) => {
+                            const st = statusOf(log, m.id, d, t)?.status;
+                            const future = toMs(d, t) > Date.now();
+                            return <i key={t} className={st ?? (future ? 'future' : 'missed')} title={`${d} ${t}`} />;
+                          })
+                        ) : (
+                          <i className="off" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+            {!meds.length && <Empty>Sin historial todavía.</Empty>}
+          </div>
+        )}
+      </Tabs>
       <MedSheet
         key={sheet.id ?? `new-${sheet.open}`}
         med={meds.find((m) => m.id === sheet.id)}

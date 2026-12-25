@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Drawer } from 'vaul';
-import { Checkbox, ToggleGroup } from 'radix-ui';
+import { Checkbox, Tabs as RTabs, ToggleGroup } from 'radix-ui';
 import { Check, ChevronLeft, Flame, Minus, Plus, X } from 'lucide-react';
 import { useApp } from './appStore';
 import { KIND_META } from './kinds';
@@ -76,6 +76,37 @@ export function Segmented<T extends string>({
         </ToggleGroup.Item>
       ))}
     </ToggleGroup.Root>
+  );
+}
+
+/** Segmented tabs that switch the content below them; pass that content as children. */
+export function Tabs<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  children,
+}: {
+  options: SegmentOption<T>[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <RTabs.Root className="tabs" value={value} onValueChange={(v) => onChange(v as T)}>
+      <RTabs.List className="segmented" aria-label={label}>
+        {options.map((o) => (
+          <RTabs.Trigger key={o.value} value={o.value} className={o.value === value ? 'active' : ''}>
+            <span>{o.label}</span>
+            {o.sub && <small>{o.sub}</small>}
+          </RTabs.Trigger>
+        ))}
+      </RTabs.List>
+      <RTabs.Content value={value} className="tab-panel">
+        {children}
+      </RTabs.Content>
+    </RTabs.Root>
   );
 }
 

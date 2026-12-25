@@ -4,7 +4,7 @@ import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtRelDay, todayISO } from '../../core/date';
 import { navigate } from '../../core/appStore';
 import { cheer } from '../../core/toast';
-import { CheckCircle, Chips, Empty, Field, QuickAdd, Segmented, Sheet, TopBar } from '../../core/ui';
+import { CheckCircle, Chips, Empty, Field, QuickAdd, Segmented, Sheet, Tabs, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
 import { TAG_COLORS, TASK_TAGS, useTasks, type Task } from './store';
 
@@ -127,38 +127,40 @@ function TasksPage() {
   return (
     <div className="page">
       <TopBar title="Tareas" />
-      <Segmented
+      <Tabs
         value={tab}
         onChange={setTab}
+        label="Listas de tareas"
         options={[
           { value: 'today', label: 'Hoy', sub: lists.today.length || undefined },
           { value: 'upcoming', label: 'Próximas', sub: lists.upcoming.length || undefined },
           { value: 'inbox', label: 'Bandeja', sub: lists.inbox.length || undefined },
           { value: 'done', label: 'Hechas' },
         ]}
-      />
-      {tab !== 'done' && (
-        <QuickAdd
-          placeholder={tab === 'inbox' ? 'Vacía tu cabeza aquí…' : 'Nueva tarea…'}
-          onAdd={(title) =>
-            add({ title, date: tab === 'today' ? today : tab === 'upcoming' ? addDays(today, 1) : undefined })
-          }
-        />
-      )}
-      {list.length ? (
-        <div className="list">
-          {list.map((t) => (
-            <TaskRow key={t.id} task={t} onOpen={() => setEditing(t.id)} />
-          ))}
-        </div>
-      ) : (
-        <Empty>{empty[tab]}</Empty>
-      )}
-      {tab === 'done' && list.length > 0 && (
-        <button className="btn ghost" onClick={clearDone}>
-          Limpiar completadas
-        </button>
-      )}
+      >
+        {tab !== 'done' && (
+          <QuickAdd
+            placeholder={tab === 'inbox' ? 'Vacía tu cabeza aquí…' : 'Nueva tarea…'}
+            onAdd={(title) =>
+              add({ title, date: tab === 'today' ? today : tab === 'upcoming' ? addDays(today, 1) : undefined })
+            }
+          />
+        )}
+        {list.length ? (
+          <div className="list">
+            {list.map((t) => (
+              <TaskRow key={t.id} task={t} onOpen={() => setEditing(t.id)} />
+            ))}
+          </div>
+        ) : (
+          <Empty>{empty[tab]}</Empty>
+        )}
+        {tab === 'done' && list.length > 0 && (
+          <button className="btn ghost" onClick={clearDone}>
+            Limpiar completadas
+          </button>
+        )}
+      </Tabs>
       <TaskEditor id={editing} onClose={() => setEditing(null)} />
     </div>
   );

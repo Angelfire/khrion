@@ -6,7 +6,7 @@ import { fmtDays, WEEK_ORDER, WEEKDAY_LETTERS } from '../../core/kinds';
 import { isDone, isScheduled, streakOf, useHabits, valueOf } from './store';
 import { navigate } from '../../core/appStore';
 import { toast } from '../../core/toast';
-import { AgendaRow, cssVar, Empty, Field, ProgressBar, RoundBtn, Segmented, Sheet, TopBar } from '../../core/ui';
+import { AgendaRow, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
 
 const COLOR = KIND_META.habit.color;
@@ -232,68 +232,68 @@ function HabitsPage() {
           </RoundBtn>
         }
       />
-      <Segmented
+      <Tabs
         value={tab}
         onChange={setTab}
+        label="Vista de hábitos"
         options={[
           { value: 'today', label: 'Hoy' },
           { value: 'heatmap', label: 'Mapa' },
           { value: 'all', label: 'Todos' },
         ]}
-      />
-
-      {tab === 'today' &&
-        (items.length ? (
-          <>
-            <section className="card">
-              <div className="row between">
-                <h3>Progreso de hoy</h3>
-                <span className="muted">
-                  {done} de {items.length} completados
-                </span>
+      >
+        {tab === 'today' &&
+          (items.length ? (
+            <>
+              <section className="card">
+                <div className="row between">
+                  <h3>Progreso de hoy</h3>
+                  <span className="muted">
+                    {done} de {items.length} completados
+                  </span>
+                </div>
+                <ProgressBar value={done / items.length} color="var(--text)" />
+              </section>
+              <h2 className="section-title">Hábitos de hoy</h2>
+              <div className="list">
+                {items.map((i) => (
+                  <AgendaRow key={i.id} item={{ ...i, open: undefined }} />
+                ))}
               </div>
-              <ProgressBar value={done / items.length} color="var(--text)" />
-            </section>
-            <h2 className="section-title">Hábitos de hoy</h2>
-            <div className="list">
-              {items.map((i) => (
-                <AgendaRow key={i.id} item={{ ...i, open: undefined }} />
-              ))}
-            </div>
-          </>
-        ) : (
-          <Empty>
-            Empieza con uno solo. De verdad, uno.
-            <button className="btn primary" onClick={() => setSheet({ open: true, id: null })}>
-              <Plus size={18} /> Crear hábito
-            </button>
-          </Empty>
-        ))}
-
-      {tab === 'heatmap' && <Heatmap />}
-
-      {tab === 'all' && (
-        <div className="list">
-          {habits.map((h) => (
-            <div key={h.id} className="agenda-row">
-              <span className="agenda-icon" style={{ color: COLOR }}>
-                <KIND_META.habit.icon size={24} />
-              </span>
-              <span className="agenda-main">
-                <span className="agenda-title">{h.name}</span>
-                <span className="agenda-sub">
-                  {[fmtDays(h.days), h.time, h.target > 1 ? `${h.target} ${h.unit ?? ''}`.trim() : null].filter(Boolean).join(' · ')}
-                </span>
-              </span>
-              <button className="icon-btn" onClick={() => setSheet({ open: true, id: h.id })} aria-label="Editar">
-                <Pencil size={18} />
+            </>
+          ) : (
+            <Empty>
+              Empieza con uno solo. De verdad, uno.
+              <button className="btn primary" onClick={() => setSheet({ open: true, id: null })}>
+                <Plus size={18} /> Crear hábito
               </button>
-            </div>
+            </Empty>
           ))}
-          {!habits.length && <Empty>Aún no hay hábitos.</Empty>}
-        </div>
-      )}
 
+        {tab === 'heatmap' && <Heatmap />}
+
+        {tab === 'all' && (
+          <div className="list">
+            {habits.map((h) => (
+              <div key={h.id} className="agenda-row">
+                <span className="agenda-icon" style={{ color: COLOR }}>
+                  <KIND_META.habit.icon size={24} />
+                </span>
+                <span className="agenda-main">
+                  <span className="agenda-title">{h.name}</span>
+                  <span className="agenda-sub">
+                    {[fmtDays(h.days), h.time, h.target > 1 ? `${h.target} ${h.unit ?? ''}`.trim() : null].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+                <button className="icon-btn" onClick={() => setSheet({ open: true, id: h.id })} aria-label="Editar">
+                  <Pencil size={18} />
+                </button>
+              </div>
+            ))}
+            {!habits.length && <Empty>Aún no hay hábitos.</Empty>}
+          </div>
+        )}
+      </Tabs>
       <HabitSheet key={sheet.id ?? 'new'} id={sheet.id} open={sheet.open} onClose={() => setSheet({ open: false, id: null })} />
     </div>
   );
