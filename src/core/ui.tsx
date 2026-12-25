@@ -462,7 +462,7 @@ export function ConfirmButton({
         {children}
       </AlertDialog.Trigger>
       <AlertDialog.Portal>
-        <AlertDialog.Backdrop className="sheet-backdrop confirm-backdrop" />
+        <AlertDialog.Backdrop forceRender className="sheet-backdrop confirm-backdrop" />
         <AlertDialog.Popup className="confirm">
           <div>
             <AlertDialog.Title>{title}</AlertDialog.Title>
