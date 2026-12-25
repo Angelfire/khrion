@@ -1,13 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, CalendarDays, Check, Download, LayoutGrid, Plus, Settings as Gear, Sparkles, Upload, X } from 'lucide-react';
 import { useApp, type Theme } from '../core/appStore';
 import { useCapture, useEnabledModules } from '../core/modules';
 import { Toast } from '@base-ui/react/toast';
 import { toast, toastManager, type ToastData } from '../core/toast';
-import { addMinutes, todayISO, uid } from '../core/date';
+import { addMinutes, fmtMedDate, toISODate, todayISO, uid } from '../core/date';
 import { KIND_META } from '../core/kinds';
 import type { DraftKind } from '../core/types';
-import { ChoiceGroup, ChoiceItem, ConfirmButton, cssVar, Field, RoundBtn, Segmented, Sheet, ToggleChip, ToggleChips, TopBar } from '../core/ui';
+import { ChoiceGroup, ChoiceItem, ConfirmButton, ConfirmDialog, cssVar, Field, RoundBtn, Segmented, Sheet, ToggleChip, ToggleChips, TopBar } from '../core/ui';
 import { MODULES } from '../modules/registry';
 import { Avatar } from './Avatar';
 import { Composer } from './Assistant';
@@ -243,12 +243,107 @@ const exportData = () => {
   URL.revokeObjectURL(a.href);
 };
 
-const importData = (file: File) =>
-  file.text().then((txt) => {
-    const data = JSON.parse(txt) as Record<string, unknown>;
-    Object.entries(data).forEach(([k, v]) => k.startsWith('khrion:') && localStorage.setItem(k, JSON.stringify(v)));
-    location.reload();
-  });
+interface Backup {
+  entries: [string, unknown][];
+  date: string;
+}
+
+/** Read a backup file; null when it can't be read or isn't a Khrion export. */
+const readBackup = async (file: File): Promise<Backup | null> => {
+  let data: unknown;
+  try {
+    data = JSON.parse(await file.text());
+  } catch {
+    return null;
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const entries = Object.entries(data).filter(([k]) => k.startsWith('khrion:'));
+  // every store is saved by zustand persist as { state, version }
+  const valid = entries.length > 0 && entries.every(([, v]) => !!v && typeof v === 'object' && 'state' in v);
+  if (!valid) return null;
+  const named = file.name.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+  return { entries, date: named ?? toISODate(new Date(file.lastModified)) };
+};
+
+/** Replace (not merge) everything: data the backup doesn't have must not linger. */
+const restoreBackup = ({ entries }: Backup) => {
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith('khrion:'))
+    .forEach((k) => localStorage.removeItem(k));
+  entries.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
+  location.reload();
+};
+
+function DataCard() {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const importRef = useRef<HTMLButtonElement>(null);
+  const [backup, setBackup] = useState<Backup | null>(null);
+  const [confirming, setConfirming] = useState(false);
+
+  const pick = async (file: File) => {
+    const parsed = await readBackup(file);
+    if (!parsed) {
+      toast('Ese archivo no es una copia de Khrion. Elige el .json que descargaste con Exportar.');
+      importRef.current?.focus();
+      return;
+    }
+    setBackup(parsed);
+    setConfirming(true);
+  };
+
+  return (
+    <section className="card stack">
+      <h3>Tus datos</h3>
+      <p className="muted small">Todo se guarda en este navegador. Nada sale de tu dispositivo.</p>
+      <div className="row wrap">
+        <button className="btn" onClick={exportData}>
+          <Download size={18} /> Exportar
+        </button>
+        <button className="btn" ref={importRef} onClick={() => fileRef.current?.click()}>
+          <Upload size={18} /> Importar
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = ''; // picking the same file again must fire change
+            if (file) void pick(file);
+          }}
+        />
+        <ConfirmButton
+          className="btn ghost danger"
+          title="¿Borrar todos tus datos?"
+          description="Se eliminan tus módulos, tareas, notas y registros de este navegador. No se puede deshacer; si quieres conservarlos, exporta antes."
+          confirmLabel="Borrar todo"
+          onConfirm={() => {
+            Object.keys(localStorage)
+              .filter((k) => k.startsWith('khrion:'))
+              .forEach((k) => localStorage.removeItem(k));
+            location.reload();
+          }}
+        >
+          Borrar todo
+        </ConfirmButton>
+      </div>
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        finalFocus={importRef}
+        title="¿Restaurar esta copia?"
+        description={
+          backup
+            ? `Todo lo que tienes ahora se reemplaza por la copia del ${fmtMedDate(backup.date)}. Si quieres conservarlo, exporta antes.`
+            : undefined
+        }
+        confirmLabel="Reemplazar mis datos"
+        onConfirm={() => backup && restoreBackup(backup)}
+      />
+    </section>
+  );
+}
 
 export function Settings() {
   const { theme, setTheme, enabled, move, disable } = useApp();
@@ -300,33 +395,7 @@ export function Settings() {
         </section>
       )}
 
-      <section className="card stack">
-        <h3>Tus datos</h3>
-        <p className="muted small">Todo se guarda en este navegador. Nada sale de tu dispositivo.</p>
-        <div className="row wrap">
-          <button className="btn" onClick={exportData}>
-            <Download size={18} /> Exportar
-          </button>
-          <label className="btn">
-            <Upload size={18} /> Importar
-            <input type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} />
-          </label>
-          <ConfirmButton
-            className="btn ghost danger"
-            title="¿Borrar todos tus datos?"
-            description="Se eliminan tus módulos, tareas, notas y registros de este navegador. No se puede deshacer; si quieres conservarlos, exporta antes."
-            confirmLabel="Borrar todo"
-            onConfirm={() => {
-              Object.keys(localStorage)
-                .filter((k) => k.startsWith('khrion:'))
-                .forEach((k) => localStorage.removeItem(k));
-              location.reload();
-            }}
-          >
-            Borrar todo
-          </ConfirmButton>
-        </div>
-      </section>
+      <DataCard />
     </div>
   );
 }
