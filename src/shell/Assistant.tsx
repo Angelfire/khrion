@@ -69,7 +69,7 @@ function DraftCard({ draft }: { draft: Draft }) {
             .join(' · ') || 'Sin fecha';
 
   return (
-    <div className={`draft-card card ${missing ? 'warn' : ''}`}>
+    <div className={`draft-card card ${missing || !draft.title.trim() ? 'warn' : ''}`}>
       <div className="row">
         <span className="agenda-icon" style={{ color: meta.color }}>
           <Icon size={24} />
