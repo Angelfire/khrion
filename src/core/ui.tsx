@@ -1,4 +1,5 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Drawer } from 'vaul';
 import { Check, ChevronLeft, Flame, Minus, Plus, X } from 'lucide-react';
 import { useApp } from './appStore';
 import { KIND_META } from './kinds';
@@ -168,41 +169,50 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   );
 }
 
-/* ---------- bottom sheet ---------- */
+/* ---------- bottom sheet (vaul: focus trap, scroll lock, swipe to close) ---------- */
 
 export function Sheet({
   open,
   onClose,
   title,
+  label,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title?: string;
+  /** Accessible name when the sheet has no visible title bar. */
+  label?: string;
   children: ReactNode;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-  if (!open) return null;
+  // Keep the last content on screen while the sheet animates out, since
+  // callers usually clear their data at the same moment they close it.
+  const last = useRef({ title, children });
+  if (open) last.current = { title, children };
+  const shown = open ? { title, children } : last.current;
+
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal>
-        <div className="sheet-handle" />
-        {title && (
-          <div className="sheet-head">
-            <h2>{title}</h2>
-            <button className="icon-btn" onClick={onClose} aria-label="Cerrar">
-              <X size={20} />
-            </button>
-          </div>
-        )}
-        {children}
-      </div>
-    </div>
+    <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()}>
+      <Drawer.Portal>
+        <Drawer.Overlay className="sheet-backdrop" />
+        <Drawer.Content className="sheet" aria-describedby={undefined}>
+          <div className="sheet-handle" aria-hidden />
+          {shown.title ? (
+            <div className="sheet-head">
+              <Drawer.Title asChild>
+                <h2>{shown.title}</h2>
+              </Drawer.Title>
+              <Drawer.Close className="icon-btn" aria-label="Cerrar">
+                <X size={20} />
+              </Drawer.Close>
+            </div>
+          ) : (
+            <Drawer.Title className="sr-only">{label ?? 'Panel'}</Drawer.Title>
+          )}
+          {shown.children}
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }
 

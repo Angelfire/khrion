@@ -129,11 +129,10 @@ export function AssistantSheet() {
   const { capture, resolve } = useCapture();
   const [text, setText] = useState('');
 
-  if (!pending) return null;
-
-  const ready = pending.drafts.filter((d) => resolve(d.kind) && d.title.trim());
+  const ready = pending?.drafts.filter((d) => resolve(d.kind) && d.title.trim()) ?? [];
 
   const approve = () => {
+    if (!pending) return;
     ready.forEach((d) => capture(d));
     record(pending.text, ready.length);
     clear();
@@ -141,33 +140,37 @@ export function AssistantSheet() {
   };
 
   return (
-    <Sheet open onClose={clear}>
-      <header className="assistant-head">
-        <Avatar size={44} />
-        <div>
-          <h2>Revisa antes de guardar</h2>
-          <p className="muted small">Nada se guarda hasta que lo apruebes. Toca un texto para corregirlo.</p>
-        </div>
-      </header>
-      <div className="bubble">{pending.text}</div>
-      {pending.drafts.length ? (
-        <div className="list">
-          {pending.drafts.map((d) => (
-            <DraftCard key={d.id} draft={d} />
-          ))}
-        </div>
-      ) : (
-        <Empty>No encontré nada que crear. Prueba con algo como "llamar al dentista mañana a las 10".</Empty>
+    <Sheet open={Boolean(pending)} onClose={clear} label="Revisa antes de guardar">
+      {pending && (
+        <>
+          <header className="assistant-head">
+            <Avatar size={44} />
+            <div>
+              <h2>Revisa antes de guardar</h2>
+              <p className="muted small">Nada se guarda hasta que lo apruebes. Toca un texto para corregirlo.</p>
+            </div>
+          </header>
+          <div className="bubble">{pending.text}</div>
+          {pending.drafts.length ? (
+            <div className="list">
+              {pending.drafts.map((d) => (
+                <DraftCard key={d.id} draft={d} />
+              ))}
+            </div>
+          ) : (
+            <Empty>No encontré nada que crear. Prueba con algo como "llamar al dentista mañana a las 10".</Empty>
+          )}
+          <Composer value={text} onChange={setText} placeholder="Agrega algo más…" onSubmit={(t) => propose(t)} />
+          <div className="grid-2 sheet-actions">
+            <button className="btn outline-pill" onClick={clear}>
+              Cancelar
+            </button>
+            <button className="btn outline-pill primary-outline" onClick={approve} disabled={!ready.length}>
+              Aprobar {ready.length ? `(${ready.length})` : ''}
+            </button>
+          </div>
+        </>
       )}
-      <Composer value={text} onChange={setText} placeholder="Agrega algo más…" onSubmit={(t) => propose(t)} />
-      <div className="grid-2 sheet-actions">
-        <button className="btn outline-pill" onClick={clear}>
-          Cancelar
-        </button>
-        <button className="btn outline-pill primary-outline" onClick={approve} disabled={!ready.length}>
-          Aprobar {ready.length ? `(${ready.length})` : ''}
-        </button>
-      </div>
     </Sheet>
   );
 }
