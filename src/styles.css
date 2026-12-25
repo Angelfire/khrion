@@ -498,11 +498,11 @@ input[type='range'] {
   font-size: 1rem;
   background: var(--surface);
 }
-.btn.primary-outline {
+.btn.outline-pill.primary {
+  background: var(--accent-strong);
   border-color: var(--accent-strong);
-  color: var(--accent-strong);
+  color: var(--on-fill);
   font-weight: 700;
-  background: var(--surface);
 }
 
 .icon-btn {

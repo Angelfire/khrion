@@ -38,7 +38,7 @@ export function Composer({
         setValue('');
       }}
     >
-      <input value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} />
+      <input value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
       <button type="submit" className="send-btn" disabled={!value.trim()} aria-label="Enviar">
         <ArrowUp size={24} />
       </button>
@@ -75,19 +75,29 @@ function DraftCard({ draft }: { draft: Draft }) {
           <Icon size={24} />
         </span>
         <div className="grow stack tight">
-          <input className="draft-title" value={draft.title} onChange={(e) => updateDraft(draft.id, { title: e.target.value })} />
-          <span className="agenda-sub">{details}</span>
+          <input
+            className="draft-title"
+            value={draft.title}
+            onChange={(e) => updateDraft(draft.id, { title: e.target.value })}
+            aria-label={`Texto de ${meta.label.toLowerCase()}`}
+          />
+          <span className="agenda-sub">{[meta.label, details].filter(Boolean).join(' · ')}</span>
         </div>
-        <button className={`icon-btn ${editing ? 'on' : ''}`} onClick={() => setEditing(!editing)} aria-label="Editar">
+        <button
+          className={`icon-btn ${editing ? 'on' : ''}`}
+          onClick={() => setEditing(!editing)}
+          aria-label={`Editar ${draft.title || meta.label.toLowerCase()}`}
+          aria-expanded={editing}
+        >
           <Pencil size={18} />
         </button>
-        <button className="icon-btn" onClick={() => removeDraft(draft.id)} aria-label="Quitar">
+        <button className="icon-btn" onClick={() => removeDraft(draft.id)} aria-label={`Quitar ${draft.title || meta.label.toLowerCase()}`}>
           <X size={18} />
         </button>
       </div>
       {editing && (
       <div className="draft-edit">
-        <select value={draft.kind} onChange={(e) => updateDraft(draft.id, { kind: e.target.value as DraftKind })}>
+        <select aria-label="Tipo" value={draft.kind} onChange={(e) => updateDraft(draft.id, { kind: e.target.value as DraftKind })}>
           {DRAFT_KINDS.map((k) => (
             <option key={k} value={k}>
               {KIND_META[k].label}
@@ -95,10 +105,10 @@ function DraftCard({ draft }: { draft: Draft }) {
           ))}
         </select>
         {draft.kind !== 'note' && draft.kind !== 'habit' && (
-          <input type="date" value={draft.date ?? ''} onChange={(e) => updateDraft(draft.id, { date: e.target.value || undefined })} />
+          <input type="date" aria-label="Fecha" value={draft.date ?? ''} onChange={(e) => updateDraft(draft.id, { date: e.target.value || undefined })} />
         )}
         {draft.kind !== 'note' && (
-          <input type="time" value={draft.time ?? ''} onChange={(e) => updateDraft(draft.id, { time: e.target.value || undefined })} />
+          <input type="time" aria-label="Hora" value={draft.time ?? ''} onChange={(e) => updateDraft(draft.id, { time: e.target.value || undefined })} />
         )}
       </div>
       )}
@@ -197,7 +207,7 @@ export function AssistantSheet() {
             <button className="btn outline-pill" onClick={discard}>
               Cancelar
             </button>
-            <button className="btn outline-pill primary-outline" onClick={approve} disabled={!ready.length}>
+            <button className="btn outline-pill primary" onClick={approve} disabled={!ready.length}>
               {held.length && ready.length ? `Aprobar ${ready.length} de ${drafts.length}` : `Aprobar ${ready.length ? `(${ready.length})` : ''}`}
             </button>
           </div>
