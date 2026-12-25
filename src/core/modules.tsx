@@ -35,6 +35,13 @@ export function useAgenda(date: string): AgendaItem[] {
   return collect(modules, date);
 }
 
+/** Open items with no day yet, from every enabled module. */
+export function useUndated(): AgendaItem[] {
+  const modules = useEnabledModules();
+  useAgendaSubscription(modules);
+  return modules.flatMap((m) => m.agenda?.getUndated?.() ?? []);
+}
+
 /** For views that need many days (calendar month). */
 export function useAgendaGetter(): (date: string) => AgendaItem[] {
   const modules = useEnabledModules();

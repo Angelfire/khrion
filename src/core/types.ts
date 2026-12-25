@@ -29,11 +29,15 @@ export interface AgendaItem {
   inc?: () => void;
   dec?: () => void;
   open?: () => void;
+  /** Undated items: give them a day (e.g. "Para hoy" in Hoy's "Sin fecha" list). */
+  planFor?: (date: string) => void;
 }
 
 export interface AgendaSource {
   subscribe: (listener: () => void) => () => void;
   getItems: (date: string) => AgendaItem[];
+  /** Open items with no day yet (the task inbox). Hoy lists them so nothing captured goes out of sight. */
+  getUndated?: () => AgendaItem[];
 }
 
 /** Something the assistant / quick-add can create. */

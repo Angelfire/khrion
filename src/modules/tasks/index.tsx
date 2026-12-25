@@ -216,6 +216,21 @@ export const tasksModule: ModuleDefinition = {
           open: () => useTasksTab.setState({ editing: t.id }),
         }));
     },
+    getUndated: () => {
+      const { tasks, update } = useTasks.getState();
+      return tasks
+        .filter((t) => !t.done && !t.date)
+        .map<AgendaItem>((t) => ({
+          id: t.id,
+          moduleId: 'tasks',
+          kind: 'task',
+          date: '',
+          title: t.title,
+          priority: t.priority || undefined,
+          open: () => useTasksTab.setState({ editing: t.id }),
+          planFor: (date) => update(t.id, { date }),
+        }));
+    },
   },
   capture: {
     kinds: ['task'],

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { LayoutGrid, Sparkles, Sun, Undo2 } from 'lucide-react';
+import { ChevronDown, LayoutGrid, Sparkles, Sun, Undo2 } from 'lucide-react';
 import { addDays, fmtDay, fmtLongDate, greeting, todayISO, weekdayNarrow } from '../core/date';
 import { useApp } from '../core/appStore';
-import { useAgenda, useAgendaGetter } from '../core/modules';
+import { useAgenda, useAgendaGetter, useUndated } from '../core/modules';
 import { KIND_META, KIND_ORDER } from '../core/kinds';
-import type { ItemKind } from '../core/types';
+import type { AgendaItem, ItemKind } from '../core/types';
 import { AgendaRow, ChoiceGroup, ChoiceItem, cssVar, Empty, ProgressBar, ToggleChip, ToggleChips } from '../core/ui';
 import { Composer } from './Assistant';
 import { useAssistant } from '../core/assistantStore';
@@ -54,6 +54,53 @@ const PLURAL: Record<ItemKind, string> = {
   med: 'medicinas',
 };
 
+/** Captured with no day: folded at the end of today, so nothing goes out of sight. */
+function Undated({ items }: { items: AgendaItem[] }) {
+  const [open, setOpen] = useState(false);
+  const today = todayISO();
+  const ref = useRef<HTMLElement>(null);
+  // the planned row leaves the fold: keep the keyboard on the next "Para hoy" (or the fold itself)
+  const plan = (i: AgendaItem, index: number) => {
+    i.planFor?.(today);
+    requestAnimationFrame(() => {
+      const next = ref.current?.querySelectorAll<HTMLButtonElement>('.undated-plan');
+      (next?.[Math.min(index, next.length - 1)] ?? ref.current?.querySelector<HTMLButtonElement>('.undated-toggle'))?.focus();
+    });
+  };
+  return (
+    <section className="undated" ref={ref}>
+      <button className="undated-toggle" aria-expanded={open} aria-controls="undated-list" onClick={() => setOpen((o) => !o)}>
+        <span>
+          Sin fecha <span className="muted">({items.length})</span>
+        </span>
+        <ChevronDown size={20} aria-hidden className="undated-chevron" />
+      </button>
+      {open && (
+        <div className="list" id="undated-list">
+          {items.map((i, index) => {
+            const Icon = KIND_META[i.kind].icon;
+            return (
+              <div key={`${i.moduleId}-${i.id}`} className="agenda-row">
+                <span className="agenda-icon" style={{ color: KIND_META[i.kind].color }}>
+                  <Icon size={24} />
+                </span>
+                <button className="agenda-main" onClick={i.open}>
+                  <span className="agenda-title">
+                    <span className="agenda-title-text">{i.title}</span>
+                  </span>
+                </button>
+                <button className="btn small touch undated-plan" onClick={() => plan(i, index)} aria-label={`Para hoy: ${i.title}`}>
+                  Para hoy
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function Today() {
   const { tab, enabled } = useApp();
   const propose = useAssistant((s) => s.propose);
@@ -62,6 +109,7 @@ export function Today() {
   const [date, setDate] = useState(today);
   const [hidden, setHidden] = useState<Set<ItemKind>>(new Set());
   const items = useAgenda(date);
+  const undated = useUndated();
 
   const kinds = KIND_ORDER.filter((k) => items.some((i) => i.kind === k));
   // finished items sink to the end (stable), so what's still open leads the list
@@ -157,6 +205,8 @@ export function Today() {
       ) : enabled.length && date !== today ? (
         <Empty>Nada por aquí. Respira 🌿</Empty>
       ) : null}
+
+      {date === today && undated.length > 0 && <Undated items={undated} />}
 
       {!enabled.length && (
         <section className="card stack">

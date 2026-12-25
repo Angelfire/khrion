@@ -981,6 +981,32 @@ input[type='range'] {
 .back-today {
   align-self: flex-start;
 }
+/* Hoy's "Sin fecha" fold: quiet until opened, so the day still leads */
+.undated {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.undated-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.undated-chevron {
+  color: var(--muted);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.undated-toggle[aria-expanded='true'] .undated-chevron {
+  transform: rotate(180deg);
+}
 .kind-filters {
   display: flex;
   gap: 0.5rem;
