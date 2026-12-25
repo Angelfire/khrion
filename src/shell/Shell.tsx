@@ -129,6 +129,9 @@ export function AddSheet() {
               </Field>
             </div>
           )}
+          {k === 'reminder' && !time && (
+            <p className="muted small">Sin hora te aviso a las 9:00, o en la próxima hora en punto si ya pasaron.</p>
+          )}
           <button className="btn primary block" disabled={!title.trim()}>
             Guardar
           </button>

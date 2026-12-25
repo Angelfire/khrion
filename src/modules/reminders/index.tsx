@@ -97,6 +97,18 @@ const PRESETS: { label: () => string; get: () => number }[] = [
   { label: () => 'Mañana 9:00', get: () => at(9, 1) },
 ];
 
+/** When a captured reminder fires. Without a time it means "that day": 9:00,
+ *  or the next round hour when 9:00 has already passed, so it is never born overdue. */
+const captureAt = (date?: string, time?: string) => {
+  if (!date) return Date.now() + 3_600_000;
+  if (time) return toMs(date, time);
+  const nine = toMs(date, '09:00');
+  if (nine > Date.now()) return nine;
+  const next = new Date();
+  next.setHours(next.getHours() + 1, 0, 0, 0);
+  return next.getTime();
+};
+
 function ReminderRow({ r }: { r: Reminder }) {
   const { complete, snooze } = useReminders();
   const overdue = !r.done && r.at <= Date.now();
@@ -255,7 +267,7 @@ export const remindersModule: ModuleDefinition = {
     create: (d) =>
       useReminders.getState().add({
         title: d.title,
-        at: d.date ? toMs(d.date, d.time) : Date.now() + 3_600_000,
+        at: captureAt(d.date, d.time),
         repeat: 'none',
       }),
   },
