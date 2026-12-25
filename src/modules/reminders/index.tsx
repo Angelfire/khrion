@@ -18,12 +18,16 @@ interface Reminder {
   repeat: Repeat;
   done: boolean;
   fired: boolean;
+  /** The occurrence last marked done (for repeating ones `at` has already moved on). */
+  doneSlot?: number;
 }
 
 interface RemindersState {
   reminders: Reminder[];
   add: (r: Pick<Reminder, 'title' | 'at' | 'repeat'>) => void;
   complete: (id: string) => void;
+  /** Undo a completion: back to the occurrence that was checked off. */
+  reopen: (id: string) => void;
   snooze: (id: string, minutes: number) => void;
   markFired: (id: string) => void;
   remove: (id: string) => void;
@@ -41,10 +45,18 @@ const useReminders = create<RemindersState>()(
         set((s) => ({
           reminders: s.reminders.map((r) => {
             if (r.id !== id) return r;
-            if (r.repeat === 'none') return { ...r, done: true };
+            if (r.repeat === 'none') return { ...r, done: true, doneSlot: r.at };
             let next = r.at;
             while (next <= Date.now()) next += STEP[r.repeat];
-            return { ...r, at: next, fired: false };
+            return { ...r, at: next, fired: false, doneSlot: r.at };
+          }),
+        })),
+      reopen: (id) =>
+        set((s) => ({
+          reminders: s.reminders.map((r) => {
+            if (r.id !== id || r.doneSlot === undefined) return r;
+            // already past: it fired once, don't ring again just because it was unchecked
+            return { ...r, at: r.doneSlot, done: false, fired: r.doneSlot <= Date.now(), doneSlot: undefined };
           }),
         })),
       snooze: (id, minutes) =>
@@ -109,16 +121,20 @@ const captureAt = (date?: string, time?: string) => {
   return next.getTime();
 };
 
-function ReminderRow({ r }: { r: Reminder }) {
-  const { complete, snooze } = useReminders();
-  const overdue = !r.done && r.at <= Date.now();
+const doneToday = (r: Reminder) => r.doneSlot !== undefined && toISODate(new Date(r.doneSlot)) === toISODate(new Date());
+
+/** `checked` shows the occurrence done today (a repeating reminder is also listed as upcoming). */
+function ReminderRow({ r, checked = false }: { r: Reminder; checked?: boolean }) {
+  const { complete, reopen, snooze } = useReminders();
+  const overdue = !checked && r.at <= Date.now();
+  const when = checked ? r.doneSlot! : r.at;
   return (
-    <div className={`agenda-row ${r.done ? 'done' : ''}`}>
-      <CheckCircle done={r.done} color={COLOR} label={r.title} onClick={() => !r.done && complete(r.id)} />
+    <div className={`agenda-row ${checked ? 'done' : ''}`}>
+      <CheckCircle done={checked} color={COLOR} label={r.title} onClick={() => (checked ? reopen(r.id) : complete(r.id))} />
       <span className="agenda-main">
         <span className="agenda-title">{r.title}</span>
         <span className={`agenda-sub ${overdue ? 'danger' : ''}`}>
-          {fmtWhen(r.at)}
+          {fmtWhen(when)}
           {r.repeat === 'daily' && ' · cada día'}
           {r.repeat === 'weekly' && ' · cada semana'}
         </span>
@@ -165,6 +181,7 @@ function RemindersPage() {
   const active = reminders.filter((r) => !r.done).sort((a, b) => a.at - b.at);
   const overdue = active.filter((r) => r.at <= now);
   const upcoming = active.filter((r) => r.at > now);
+  const doneList = reminders.filter(doneToday).sort((a, b) => a.doneSlot! - b.doneSlot!);
 
   return (
     <div className="page">
@@ -231,6 +248,16 @@ function RemindersPage() {
       ) : (
         <Empty>Nada pendiente 🌿</Empty>
       )}
+      {doneList.length > 0 && (
+        <>
+          <h2 className="section-title">Hechos hoy</h2>
+          <div className="list">
+            {doneList.map((r) => (
+              <ReminderRow key={r.id} r={r} checked />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -246,20 +273,23 @@ export const remindersModule: ModuleDefinition = {
   agenda: {
     subscribe: (l) => useReminders.subscribe(l),
     getItems: (date) => {
-      const { reminders, complete } = useReminders.getState();
-      return reminders
-        .filter((r) => !r.done && toISODate(new Date(r.at)) === date)
-        .map<AgendaItem>((r) => ({
-          id: r.id,
+      const { reminders, complete, reopen } = useReminders.getState();
+      const onDay = (ms?: number) => ms !== undefined && toISODate(new Date(ms)) === date;
+      return reminders.flatMap<AgendaItem>((r) => {
+        const base = {
           moduleId: 'reminders',
-          kind: 'reminder',
+          kind: 'reminder' as const,
           date,
-          time: fmtTime(r.at),
           title: r.title,
           subtitle: r.repeat !== 'none' ? (r.repeat === 'daily' ? 'Cada día' : 'Cada semana') : undefined,
-          toggle: () => complete(r.id),
           open: () => navigate('reminders'),
-        }));
+        };
+        const items: AgendaItem[] = [];
+        // done today stays on the list, struck through, like tasks and habits
+        if (onDay(r.doneSlot)) items.push({ ...base, id: `${r.id}:done`, time: fmtTime(r.doneSlot!), done: true, toggle: () => reopen(r.id) });
+        if (!r.done && onDay(r.at)) items.push({ ...base, id: r.id, time: fmtTime(r.at), toggle: () => complete(r.id) });
+        return items;
+      });
     },
   },
   capture: {
