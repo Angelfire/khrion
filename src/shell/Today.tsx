@@ -86,8 +86,9 @@ export function Today() {
                 className={`kind-filter ${hidden.has(k) ? 'off' : ''}`}
                 style={cssVar('--c', meta.color)}
                 onClick={() => toggleKind(k)}
-                aria-label={`Mostrar ${meta.label}`}
-                title={meta.label}
+                aria-label={meta.label}
+                aria-pressed={!hidden.has(k)}
+                title={hidden.has(k) ? `Mostrar ${meta.label.toLowerCase()}` : `Ocultar ${meta.label.toLowerCase()}`}
               >
                 <Icon size={22} />
               </button>
