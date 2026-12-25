@@ -282,14 +282,17 @@ function DataCard() {
   const importRef = useRef<HTMLButtonElement>(null);
   const [backup, setBackup] = useState<Backup | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const errorToast = useRef<string | null>(null);
 
   const pick = async (file: File) => {
     const parsed = await readBackup(file);
+    if (errorToast.current) toastManager.close(errorToast.current);
     if (!parsed) {
-      toast('Ese archivo no es una copia de Khrion. Elige el .json que descargaste con Exportar.');
+      errorToast.current = toast('Ese archivo no es una copia de Khrion. Elige el .json que descargaste con Exportar.');
       importRef.current?.focus();
       return;
     }
+    errorToast.current = null;
     setBackup(parsed);
     setConfirming(true);
   };
