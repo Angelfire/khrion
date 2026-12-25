@@ -692,6 +692,11 @@ input[type='range'] {
   color: var(--ink, #fff);
   transition: all 0.18s;
 }
+/* light cards are near-white: the hue alone is under 3:1 there, so lines and icons carry
+   30% ink (≥3:1 on the card and on a filter's tint); fills keep the pure hue */
+[data-theme='light'] .check {
+  border-color: color-mix(in srgb, var(--c) 70%, var(--text));
+}
 .check:hover {
   background: color-mix(in srgb, var(--c) 10%, transparent);
 }
@@ -727,9 +732,13 @@ input[type='range'] {
   border-color: var(--accent);
 }
 .agenda-icon {
+  color: var(--kc, var(--muted));
   display: grid;
   place-items: center;
   flex-shrink: 0;
+}
+[data-theme='light'] .agenda-icon {
+  color: color-mix(in srgb, var(--kc, var(--muted)) 70%, var(--text));
 }
 .agenda-main {
   flex: 1;
@@ -1025,6 +1034,9 @@ input[type='range'] {
 [data-theme='dark'] .kind-filter {
   background: color-mix(in srgb, var(--c) 22%, #000);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 40%, transparent);
+}
+[data-theme='light'] .kind-filter {
+  color: color-mix(in srgb, var(--c) 70%, var(--text));
 }
 .kind-filter.off {
   /* off reads as an empty outline, not as a faded "on" */

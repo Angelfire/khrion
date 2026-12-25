@@ -75,7 +75,7 @@ function DraftCard({ draft }: { draft: Draft }) {
   return (
     <div className={`draft-card card ${missing || !draft.title.trim() ? 'warn' : ''}`}>
       <div className="row">
-        <span className="agenda-icon" style={{ color: meta.color }}>
+        <span className="agenda-icon" style={cssVar('--kc', meta.color)}>
           <Icon size={24} />
         </span>
         <div className="grow stack tight">

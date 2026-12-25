@@ -297,7 +297,7 @@ function HabitsPage() {
           <div className="list">
             {habits.map((h) => (
               <div key={h.id} className="agenda-row">
-                <span className="agenda-icon" style={{ color: COLOR }}>
+                <span className="agenda-icon" style={cssVar('--kc', COLOR)}>
                   <KIND_META.habit.icon size={24} />
                 </span>
                 <span className="agenda-main">

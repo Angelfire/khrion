@@ -7,7 +7,7 @@ import { addDays, fmtTime, parseISODate, todayISO, toMs, uid } from '../../core/
 import { dayValues, daysFrom, fmtDays, KIND_META, WEEK_ORDER, WEEKDAY_LETTERS, WEEKDAY_NAMES } from '../../core/kinds';
 import { notify, toast } from '../../core/toast';
 import { NotifyNote } from '../../core/NotifyNote';
-import { ConfirmButton, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar, useLastId } from '../../core/ui';
+import { ConfirmButton, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar, useLastId } from '../../core/ui';
 
 interface Med {
   id: string;
@@ -222,7 +222,7 @@ function DoseRow({ dose, date }: { dose: Dose; date: string }) {
   const late = !dose.status && date === todayISO() && toMs(date, dose.time) < Date.now() - 30 * 60_000;
   return (
     <div className={`agenda-row ${dose.status?.status === 'taken' ? 'done' : ''}`}>
-      <span className="agenda-icon" style={{ color: COLOR }}>
+      <span className="agenda-icon" style={cssVar('--kc', COLOR)}>
         <Pill size={24} />
       </span>
       <span className="agenda-main">
@@ -318,7 +318,7 @@ function MedsPage() {
               <div className="list">
                 {meds.map((m) => (
                   <div key={m.id} className="agenda-row">
-                    <span className="agenda-icon" style={{ color: COLOR }}>
+                    <span className="agenda-icon" style={cssVar('--kc', COLOR)}>
                       <Pill size={24} />
                     </span>
                     <span className="agenda-main">

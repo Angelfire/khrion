@@ -455,7 +455,7 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
 
   return (
     <div className={`agenda-row ${item.done ? 'done' : ''} ${item.past ? 'past' : ''}`}>
-      <span className="agenda-icon" style={{ color: item.past ? undefined : meta.color }}>
+      <span className="agenda-icon" style={item.past ? undefined : cssVar('--kc', meta.color)}>
         <Icon size={24} />
       </span>
       <button className="agenda-main" onClick={item.open} tabIndex={item.open ? 0 : -1}>

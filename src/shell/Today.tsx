@@ -81,7 +81,7 @@ function Undated({ items }: { items: AgendaItem[] }) {
             const Icon = KIND_META[i.kind].icon;
             return (
               <div key={`${i.moduleId}-${i.id}`} className="agenda-row">
-                <span className="agenda-icon" style={{ color: KIND_META[i.kind].color }}>
+                <span className="agenda-icon" style={cssVar('--kc', KIND_META[i.kind].color)}>
                   <Icon size={24} />
                 </span>
                 <button className="agenda-main" onClick={i.open}>
