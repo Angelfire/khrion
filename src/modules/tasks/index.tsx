@@ -1,0 +1,203 @@
+import { useState } from 'react';
+import { ListChecks, Trash } from 'lucide-react';
+import type { AgendaItem, ModuleDefinition } from '../../core/types';
+import { addDays, fmtRelDay, todayISO } from '../../core/date';
+import { navigate } from '../../core/appStore';
+import { cheer } from '../../core/toast';
+import { CheckCircle, Chips, Empty, Field, QuickAdd, Segmented, Sheet, TopBar } from '../../core/ui';
+import { KIND_META } from '../../core/kinds';
+import { TAG_COLORS, TASK_TAGS, useTasks, type Task } from './store';
+
+type Tab = 'today' | 'upcoming' | 'inbox' | 'done';
+
+const COLOR = KIND_META.task.color;
+
+function TaskRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
+  const toggle = useTasks((s) => s.toggle);
+  const today = todayISO();
+  const overdue = !task.done && task.date && task.date < today;
+  const sub = [
+    task.date && (overdue ? `Vencida · ${fmtRelDay(task.date)}` : fmtRelDay(task.date)),
+    task.time,
+    task.tag,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <div className={`agenda-row ${task.done ? 'done' : ''}`}>
+      <CheckCircle
+        done={task.done}
+        color={COLOR}
+        onClick={() => {
+          if (!task.done) cheer();
+          toggle(task.id);
+        }}
+      />
+      <button className="agenda-main" onClick={onOpen}>
+        <span className="agenda-title">
+          <span className="agenda-title-text">{task.title}</span>
+          {task.priority > 0 && <span className="prio">{'!'.repeat(task.priority)}</span>}
+        </span>
+        {sub && <span className={`agenda-sub ${overdue ? 'danger' : ''}`}>{sub}</span>}
+      </button>
+    </div>
+  );
+}
+
+export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => void }) {
+  const { tasks, update, remove } = useTasks();
+  const task = tasks.find((t) => t.id === id);
+  return (
+    <Sheet open={Boolean(task)} onClose={onClose} title="Tarea">
+      {task && (
+        <div className="stack">
+          <input
+            className="input-lg"
+            value={task.title}
+            onChange={(e) => update(task.id, { title: e.target.value })}
+            placeholder="¿Qué hay que hacer?"
+          />
+          <div className="grid-2">
+            <Field label="Fecha">
+              <input type="date" value={task.date ?? ''} onChange={(e) => update(task.id, { date: e.target.value || undefined })} />
+            </Field>
+            <Field label="Hora">
+              <input type="time" value={task.time ?? ''} onChange={(e) => update(task.id, { time: e.target.value || undefined })} />
+            </Field>
+          </div>
+          <Field label="Prioridad">
+            <Segmented
+              value={String(task.priority) as '0'}
+              onChange={(v) => update(task.id, { priority: Number(v) })}
+              options={[
+                { value: '0', label: 'Ninguna' },
+                { value: '1', label: '!' },
+                { value: '2', label: '!!' },
+                { value: '3', label: '!!!' },
+              ]}
+            />
+          </Field>
+          <Field label="Etiqueta">
+            <Chips options={TASK_TAGS} value={task.tag as never} colors={TAG_COLORS} onChange={(tag) => update(task.id, { tag })} />
+          </Field>
+          <div className="row between">
+            <button
+              className="btn ghost danger"
+              onClick={() => {
+                remove(task.id);
+                onClose();
+              }}
+            >
+              <Trash size={18} /> Borrar
+            </button>
+            <button className="btn primary" onClick={onClose}>
+              Listo
+            </button>
+          </div>
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+function TasksPage() {
+  const { tasks, add, clearDone } = useTasks();
+  const [tab, setTab] = useState<Tab>('today');
+  const [editing, setEditing] = useState<string | null>(null);
+  const today = todayISO();
+
+  const open = tasks.filter((t) => !t.done);
+  const lists: Record<Tab, Task[]> = {
+    today: open.filter((t) => t.date && t.date <= today),
+    upcoming: open.filter((t) => t.date && t.date > today).sort((a, b) => a.date!.localeCompare(b.date!)),
+    inbox: open.filter((t) => !t.date),
+    done: tasks.filter((t) => t.done).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0)),
+  };
+  lists.today.sort((a, b) => b.priority - a.priority || (a.time ?? '99').localeCompare(b.time ?? '99'));
+
+  const list = lists[tab];
+  const empty: Record<Tab, string> = {
+    today: 'Nada para hoy. Elige algo de la bandeja o descansa 🌿',
+    upcoming: 'Nada programado más adelante.',
+    inbox: 'Bandeja vacía. Mente ligera.',
+    done: 'Aún no has completado nada… ¡pero vas a hacerlo!',
+  };
+
+  return (
+    <div className="page">
+      <TopBar title="Tareas" />
+      <Segmented
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'today', label: 'Hoy', sub: lists.today.length || undefined },
+          { value: 'upcoming', label: 'Próximas', sub: lists.upcoming.length || undefined },
+          { value: 'inbox', label: 'Bandeja', sub: lists.inbox.length || undefined },
+          { value: 'done', label: 'Hechas' },
+        ]}
+      />
+      {tab !== 'done' && (
+        <QuickAdd
+          placeholder={tab === 'inbox' ? 'Vacía tu cabeza aquí…' : 'Nueva tarea…'}
+          onAdd={(title) =>
+            add({ title, date: tab === 'today' ? today : tab === 'upcoming' ? addDays(today, 1) : undefined })
+          }
+        />
+      )}
+      {list.length ? (
+        <div className="list">
+          {list.map((t) => (
+            <TaskRow key={t.id} task={t} onOpen={() => setEditing(t.id)} />
+          ))}
+        </div>
+      ) : (
+        <Empty>{empty[tab]}</Empty>
+      )}
+      {tab === 'done' && list.length > 0 && (
+        <button className="btn ghost" onClick={clearDone}>
+          Limpiar completadas
+        </button>
+      )}
+      <TaskEditor id={editing} onClose={() => setEditing(null)} />
+    </div>
+  );
+}
+
+export const tasksModule: ModuleDefinition = {
+  id: 'tasks',
+  name: 'Tareas',
+  icon: ListChecks,
+  color: COLOR,
+  description: 'Bandeja para vaciar la cabeza, tareas con fecha, prioridad y etiquetas.',
+  Page: TasksPage,
+  agenda: {
+    subscribe: (l) => useTasks.subscribe(l),
+    getItems: (date) => {
+      const { tasks, toggle } = useTasks.getState();
+      const today = todayISO();
+      return tasks
+        .filter((t) => t.date === date || (date === today && !t.done && t.date && t.date < today))
+        .map<AgendaItem>((t) => ({
+          id: t.id,
+          moduleId: 'tasks',
+          kind: 'task',
+          date,
+          time: t.time,
+          title: t.title,
+          done: t.done,
+          priority: t.priority || undefined,
+          subtitle: t.date && t.date < date ? 'Vencida' : undefined,
+          tag: t.tag ? { label: t.tag, color: TAG_COLORS[t.tag] ?? '#999' } : undefined,
+          toggle: () => {
+            if (!t.done) cheer();
+            toggle(t.id);
+          },
+          open: () => navigate('tasks'),
+        }));
+    },
+  },
+  capture: {
+    kinds: ['task'],
+    create: (d) => useTasks.getState().add({ title: d.title, date: d.date, time: d.time }),
+  },
+};
