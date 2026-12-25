@@ -1,6 +1,6 @@
 # 🌱 Khrion
 
-Planner modular y amable con el TDAH. Empiezas con pocos módulos y agregas más desde **Explorar**. Todo lo que hacen los módulos se junta en una sola lista: **Hoy**.
+Planner modular y amable con el TDAH. Empiezas con pocos módulos y agregas más desde **Módulos**. Todo lo que hacen los módulos se junta en una sola lista: **Hoy**.
 
 ```bash
 npm install
@@ -10,10 +10,12 @@ npm run build
 
 ## Pantallas
 
-- **Hoy**: tira de la semana, una lista unificada de tareas, eventos, hábitos y recordatorios, filtros por tipo y progreso ("2 de 5 hechos").
-- **Asistente**: escribe en lenguaje natural. "dentista el jueves a las 3, recoger vitaminas el viernes a las 5, gym cada lunes a las 6" → evento + recordatorio + hábito semanal. Nada se guarda hasta que lo apruebas. Si un módulo no está activo, se guarda en uno compatible (p. ej. recordatorio → tarea).
-- **Botón +**: creación rápida de cualquier tipo.
-- **Vida**: cuadrícula de módulos activos, con acceso a Explorar y Ajustes.
+La barra inferior tiene tres botones fijos: **Hoy · + · Módulos**.
+
+- **Hoy** (inicio): tira de la semana, una lista unificada de tareas, eventos, hábitos y recordatorios, filtros por tipo y progreso ("2 de 5 hechos"). Abajo, el campo "¿Qué tienes en mente?".
+- **Asistente** (el campo de Hoy): escribe en lenguaje natural. "dentista el jueves a las 3, recoger vitaminas el viernes a las 5, gym cada lunes a las 6" → evento + recordatorio + hábito semanal. Se abre una hoja de revisión: nada se guarda hasta que lo apruebas. Si un módulo no está activo, se guarda en uno compatible (p. ej. recordatorio → tarea).
+- **Botón +**: creación rápida de cualquier tipo, o "descríbelo con tus palabras".
+- **Módulos**: tus módulos (para abrirlos) y "Añadir más" (para activarlos). Desde el engranaje, Ajustes: tema, orden, quitar módulos y respaldo de datos.
 
 ## Módulos
 
@@ -37,7 +39,7 @@ src/
     modules.tsx    # useAgenda(date), useCapture(): unen módulos sin acoplarlos
     appStore.ts    # módulos activos, navegación, tema
     ui.tsx         # TopBar, Sheet, Segmented, AgendaRow, CheckCircle…
-  shell/           # Hoy, Asistente, Vida, Explorar, Ajustes, nav inferior
+  shell/           # Hoy, hoja de revisión del asistente, Módulos, Ajustes, nav inferior
   modules/<id>/    # cada módulo: su store (zustand + localStorage) y su página
   modules/registry.ts
 ```
