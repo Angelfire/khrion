@@ -295,8 +295,8 @@ function GymPage() {
             setName('');
           }}
         >
-          <input placeholder="Nombre (opcional): Pierna, Push…" value={name} onChange={(e) => setName(e.target.value)} />
-          <button className="btn primary">Empezar vacío</button>
+          <input placeholder="Nombre (opcional)" aria-label="Nombre del entreno (opcional)" value={name} onChange={(e) => setName(e.target.value)} />
+          <button className="btn primary">{templates.length ? 'Empezar nuevo' : 'Empezar entreno'}</button>
         </form>
       </section>
 
