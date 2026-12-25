@@ -1,21 +1,23 @@
 :root {
-  --bg: #faf8f4;
-  --surface: #fffdfa;
-  --surface-2: #f1eee8;
-  --surface-3: #e9e5de;
-  --text: #1c1b1a;
-  --muted: #6f6b66;
-  --border: #e6e1d9;
+  /* Day: warm stone page, near-white cards, ink text (after time.io's Day) */
+  --bg: #eae9e6;
+  --surface: #f9f9f7;
+  --surface-2: #f1f0ec;
+  --surface-3: #e3e2dd;
+  --text: #141517;
+  --muted: #5f5d57;
+  --placeholder: #6e6c65;
+  --border: #d5d3cc;
   --accent: #ee8a5b;
   --accent-soft: #fbe3d5;
-  /* Fills that carry text or icons, and accent used as text: AA contrast. */
-  --accent-strong: #b85426;
+  /* Fills that carry text or icons, and accent used as text: AA contrast on every surface. */
+  --accent-strong: #a8481c;
   --success-strong: #3a823a;
   --teal-strong: #23786e;
   --danger-strong: #b8322e;
   --on-fill: #ffffff;
   --success: #5cb15c;
-  --danger: #d9534f;
+  --danger: #b8322e;
   --radius: 26px;
   --shadow: 0 1px 2px rgba(60, 40, 20, 0.04), 0 6px 18px rgba(60, 40, 20, 0.05);
   --nav-h: 96px;
@@ -24,18 +26,21 @@
 }
 
 [data-theme='dark'] {
-  --bg: #0e0e10;
-  --surface: #1c1c1f;
-  --surface-2: #26262a;
-  --surface-3: #303035;
-  --text: #f2f0ec;
-  --muted: #a19d97;
-  --border: #2c2c31;
+  /* Night: blue-black page, navy cards, bright secondary text (after time.io's Night) */
+  --bg: #0a0d14;
+  --surface: #111622;
+  --surface-2: #1c2434;
+  --surface-3: #263044;
+  --text: #f8fafc;
+  --muted: #c2ccd9;
+  --placeholder: #8b95a7;
+  --border: #252b38;
   --accent-soft: #3b2a22;
   --accent-strong: #ee8a5b;
   --success-strong: #5cb15c;
   --teal-strong: #2fa89a;
   --danger-strong: #e8706c;
+  --danger: #e8706c;
   --on-fill: #141210;
   --shadow: none;
   color-scheme: dark;
@@ -126,6 +131,10 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   outline: none;
+}
+::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
 }
 ::selection {
   background: var(--accent-soft);
@@ -1042,6 +1051,9 @@ input[type='range'] {
   background: rgba(20, 14, 8, 0.35);
   opacity: calc(1 - var(--drawer-swipe-progress, 0));
   transition: opacity 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+}
+[data-theme='dark'] .sheet-backdrop {
+  background: rgba(0, 0, 0, 0.55);
 }
 .sheet-backdrop[data-starting-style],
 .sheet-backdrop[data-ending-style] {
