@@ -293,9 +293,11 @@ function GoalsPage() {
   const [cat, setCat] = useState<string>('all');
   const [sheet, setSheet] = useState<{ open: boolean; id?: string }>({ open: false });
 
+  // filters only earn their place once there's something to sift; until then, show everything
+  const filtering = goals.length > 1;
   const visible = goals
-    .filter((g) => (status === 'all' ? true : status === 'done' ? g.done : !g.done))
-    .filter((g) => cat === 'all' || g.category === cat)
+    .filter((g) => !filtering || (status === 'all' ? true : status === 'done' ? g.done : !g.done))
+    .filter((g) => !filtering || cat === 'all' || g.category === cat)
     .sort((a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999'));
 
   return (
@@ -308,19 +310,21 @@ function GoalsPage() {
           </RoundBtn>
         }
       />
-      <div className="row">
-        <select className="pill-select" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
-          <option value="active">Activas</option>
-          <option value="done">Cumplidas</option>
-          <option value="all">Todas</option>
-        </select>
-        <select className="pill-select" value={cat} onChange={(e) => setCat(e.target.value)}>
-          <option value="all">Todas las categorías</option>
-          {CATEGORIES.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-      </div>
+      {filtering && (
+        <div className="row">
+          <select className="pill-select" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
+            <option value="active">Activas</option>
+            <option value="done">Cumplidas</option>
+            <option value="all">Todas</option>
+          </select>
+          <select className="pill-select" value={cat} onChange={(e) => setCat(e.target.value)}>
+            <option value="all">Todas las categorías</option>
+            {CATEGORIES.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {visible.length ? (
         <div className="list">
