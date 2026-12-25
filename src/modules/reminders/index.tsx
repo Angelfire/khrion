@@ -34,6 +34,10 @@ interface RemindersState {
   remove: (id: string) => void;
 }
 
+/** When the checked-off occurrence was. Reminders completed before `doneSlot` existed
+ *  only have `at` (a one-off keeps its time when done), so fall back to it. */
+const slotOf = (r: Reminder) => r.doneSlot ?? (r.done ? r.at : undefined);
+
 const STEP: Record<Repeat, number> = { none: 0, daily: 86_400_000, weekly: 7 * 86_400_000 };
 const COLOR = KIND_META.reminder.color;
 
@@ -55,9 +59,10 @@ const useReminders = create<RemindersState>()(
       reopen: (id) =>
         set((s) => ({
           reminders: s.reminders.map((r) => {
-            if (r.id !== id || r.doneSlot === undefined) return r;
+            const slot = slotOf(r);
+            if (r.id !== id || slot === undefined) return r;
             // already past: it fired once, don't ring again just because it was unchecked
-            return { ...r, at: r.doneSlot, done: false, fired: r.doneSlot <= Date.now(), doneSlot: undefined };
+            return { ...r, at: slot, done: false, fired: slot <= Date.now(), doneSlot: undefined };
           }),
         })),
       snooze: (id, minutes) =>
@@ -122,13 +127,16 @@ const captureAt = (date?: string, time?: string) => {
   return next.getTime();
 };
 
-const doneToday = (r: Reminder) => r.doneSlot !== undefined && toISODate(new Date(r.doneSlot)) === toISODate(new Date());
+const doneToday = (r: Reminder) => {
+  const slot = slotOf(r);
+  return slot !== undefined && toISODate(new Date(slot)) === toISODate(new Date());
+};
 
 /** `checked` shows the occurrence done today (a repeating reminder is also listed as upcoming). */
 function ReminderRow({ r, checked = false }: { r: Reminder; checked?: boolean }) {
   const { complete, reopen, snooze } = useReminders();
   const overdue = !checked && r.at <= Date.now();
-  const when = checked ? r.doneSlot! : r.at;
+  const when = checked ? slotOf(r)! : r.at;
   return (
     <div className={`agenda-row ${checked ? 'done' : ''}`}>
       <span className="agenda-main">
@@ -169,7 +177,7 @@ function RemindersPage() {
   const active = reminders.filter((r) => !r.done).sort((a, b) => a.at - b.at);
   const overdue = active.filter((r) => r.at <= now);
   const upcoming = active.filter((r) => r.at > now);
-  const doneList = reminders.filter(doneToday).sort((a, b) => a.doneSlot! - b.doneSlot!);
+  const doneList = reminders.filter(doneToday).sort((a, b) => slotOf(a)! - slotOf(b)!);
 
   return (
     <div className="page">
@@ -274,7 +282,8 @@ export const remindersModule: ModuleDefinition = {
         };
         const items: AgendaItem[] = [];
         // done today stays on the list, struck through, like tasks and habits
-        if (onDay(r.doneSlot)) items.push({ ...base, id: `${r.id}:done`, time: fmtTime(r.doneSlot!), done: true, toggle: () => reopen(r.id) });
+        const slot = slotOf(r);
+        if (onDay(slot)) items.push({ ...base, id: `${r.id}:done`, time: fmtTime(slot!), done: true, toggle: () => reopen(r.id) });
         if (!r.done && onDay(r.at)) items.push({ ...base, id: r.id, time: fmtTime(r.at), toggle: () => complete(r.id) });
         return items;
       });
