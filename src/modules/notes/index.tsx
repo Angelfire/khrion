@@ -4,8 +4,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ModuleDefinition } from '../../core/types';
 import { fmtMedDate, fmtWhen, toISODate, uid } from '../../core/date';
-import { toast } from '../../core/toast';
-import { ConfirmButton, Empty, Sheet, TopBar } from '../../core/ui';
+import { removeWithUndo, toast } from '../../core/toast';
+import { Empty, Sheet, TopBar } from '../../core/ui';
 import { extractActions, organize, summarize } from '../../core/textTools';
 import { useAssistant } from '../../core/assistantStore';
 import { KIND_META } from '../../core/kinds';
@@ -62,7 +62,7 @@ const shareText = async (text: string) => {
 };
 
 function NoteEditor({ note }: { note: Note }) {
-  const { update, remove, select } = useNotes();
+  const { update, select } = useNotes();
   const propose = useAssistant((s) => s.propose);
   const [tool, setTool] = useState<{ title: string; text: string; mode: 'replace' | 'prepend' } | null>(null);
 
@@ -88,15 +88,15 @@ function NoteEditor({ note }: { note: Note }) {
             <button onClick={() => shareText(`${titleOf(note)}\n\n${note.body}`)} aria-label="Compartir">
               <Share size={20} />
             </button>
-            <ConfirmButton
-              label="Borrar"
-              title="¿Borrar esta nota?"
-              description="No se puede deshacer."
-              confirmLabel="Borrar"
-              onConfirm={() => remove(note.id)}
+            <button
+              onClick={() => {
+                select(null);
+                removeWithUndo(useNotes, 'notes', note.id, titleOf(note));
+              }}
+              aria-label="Borrar"
             >
               <Trash size={20} />
-            </ConfirmButton>
+            </button>
           </div>
         }
       />
