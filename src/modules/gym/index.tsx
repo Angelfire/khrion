@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware';
 import { Dumbbell, Repeat, Trash, X } from 'lucide-react';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { fmtDuration, fmtShortDay, todayISO, uid } from '../../core/date';
-import { CheckCircle, Empty, TopBar } from '../../core/ui';
+import { CheckCircle, ConfirmButton, Empty, TopBar } from '../../core/ui';
 import { notify, toast } from '../../core/toast';
 import { navigate } from '../../core/appStore';
 
@@ -151,9 +151,15 @@ function ActiveWorkout({ w }: { w: Workout }) {
       <TopBar
         title={w.name}
         actions={
-          <button className="btn ghost danger small" onClick={() => confirm('¿Descartar entrenamiento?') && discard()}>
+          <ConfirmButton
+            className="btn ghost danger small"
+            title="¿Descartar este entrenamiento?"
+            description="Las series de esta sesión no se guardarán."
+            confirmLabel="Descartar"
+            onConfirm={discard}
+          >
             Descartar
-          </button>
+          </ConfirmButton>
         }
       />
       <div className="row between">
@@ -322,9 +328,15 @@ function GymPage() {
                       <button className="btn small" onClick={() => start('', w.id)}>
                         <Repeat size={14} /> Repetir
                       </button>
-                      <button className="btn small ghost danger" onClick={() => confirm('¿Borrar?') && removeWorkout(w.id)}>
+                      <ConfirmButton
+                        className="btn small ghost danger"
+                        title="¿Borrar este entrenamiento?"
+                        description="Se quitará de tu historial. No se puede deshacer."
+                        confirmLabel="Borrar"
+                        onConfirm={() => removeWorkout(w.id)}
+                      >
                         <Trash size={14} /> Borrar
-                      </button>
+                      </ConfirmButton>
                     </div>
                   </div>
                 )}

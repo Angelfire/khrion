@@ -5,7 +5,7 @@ import { persist } from 'zustand/middleware';
 import type { ModuleDefinition } from '../../core/types';
 import { fmtMedDate, fmtWhen, toISODate, uid } from '../../core/date';
 import { toast } from '../../core/toast';
-import { Empty, Sheet, TopBar } from '../../core/ui';
+import { ConfirmButton, Empty, Sheet, TopBar } from '../../core/ui';
 import { extractActions, organize, summarize } from '../../core/textTools';
 import { useAssistant } from '../../core/assistantStore';
 import { KIND_META } from '../../core/kinds';
@@ -88,9 +88,15 @@ function NoteEditor({ note }: { note: Note }) {
             <button onClick={() => shareText(`${titleOf(note)}\n\n${note.body}`)} aria-label="Compartir">
               <Share size={20} />
             </button>
-            <button onClick={() => confirm('¿Borrar esta nota?') && remove(note.id)} aria-label="Borrar">
+            <ConfirmButton
+              label="Borrar"
+              title="¿Borrar esta nota?"
+              description="No se puede deshacer."
+              confirmLabel="Borrar"
+              onConfirm={() => remove(note.id)}
+            >
               <Trash size={20} />
-            </button>
+            </ConfirmButton>
           </div>
         }
       />

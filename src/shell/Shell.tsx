@@ -6,7 +6,7 @@ import { useToasts, toast } from '../core/toast';
 import { addMinutes, todayISO, uid } from '../core/date';
 import { KIND_META } from '../core/kinds';
 import type { DraftKind } from '../core/types';
-import { ChoiceGroup, ChoiceItem, cssVar, Field, RoundBtn, Segmented, Sheet, ToggleChip, ToggleChips, TopBar } from '../core/ui';
+import { ChoiceGroup, ChoiceItem, ConfirmButton, cssVar, Field, RoundBtn, Segmented, Sheet, ToggleChip, ToggleChips, TopBar } from '../core/ui';
 import { MODULES } from '../modules/registry';
 import { Avatar } from './Avatar';
 import { Composer } from './Assistant';
@@ -310,10 +310,12 @@ export function Settings() {
             <Upload size={18} /> Importar
             <input type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} />
           </label>
-          <button
+          <ConfirmButton
             className="btn ghost danger"
-            onClick={() => {
-              if (!confirm('¿Borrar TODOS los datos? No se puede deshacer.')) return;
+            title="¿Borrar todos tus datos?"
+            description="Se eliminan tus módulos, tareas, notas y registros de este navegador. No se puede deshacer; si quieres conservarlos, exporta antes."
+            confirmLabel="Borrar todo"
+            onConfirm={() => {
               Object.keys(localStorage)
                 .filter((k) => k.startsWith('khrion:'))
                 .forEach((k) => localStorage.removeItem(k));
@@ -321,7 +323,7 @@ export function Settings() {
             }}
           >
             Borrar todo
-          </button>
+          </ConfirmButton>
         </div>
       </section>
     </div>
