@@ -9,6 +9,8 @@ import type { DraftKind } from '../core/types';
 import { cssVar, Field, RoundBtn, Segmented, Sheet, TopBar } from '../core/ui';
 import { MODULES } from '../modules/registry';
 import { Avatar } from './Avatar';
+import { Composer } from './Assistant';
+import { useAssistant } from '../core/assistantStore';
 
 /* ---------- bottom navigation ---------- */
 
@@ -47,8 +49,11 @@ const CREATED: Record<DraftKind, string> = {
 };
 
 export function AddSheet() {
-  const { addOpen, setAddOpen, tab } = useApp();
+  const { addOpen, setAddOpen } = useApp();
+  const propose = useAssistant((s) => s.propose);
   const { kinds, capture } = useCapture();
+  const [describe, setDescribe] = useState(false);
+  const [text, setText] = useState('');
   const [kind, setKind] = useState<DraftKind | undefined>();
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(todayISO());
@@ -61,11 +66,28 @@ export function AddSheet() {
     setTitle('');
     setBody('');
     setTime('');
+    setText('');
+    setDescribe(false);
   };
 
   return (
-    <Sheet open={addOpen} onClose={close} title="Agregar">
-      {kinds.length ? (
+    <Sheet open={addOpen} onClose={close} title={describe ? 'Descríbelo' : 'Agregar'}>
+      {describe ? (
+        <div className="stack">
+          <p className="muted small">Escribe como hablas: "dentista el jueves a las 3, gym cada lunes". Te muestro qué voy a crear antes de guardar.</p>
+          <Composer
+            value={text}
+            onChange={setText}
+            onSubmit={(t) => {
+              propose(t);
+              close();
+            }}
+          />
+          <button type="button" className="btn ghost block" onClick={() => setDescribe(false)}>
+            Volver al formulario
+          </button>
+        </div>
+      ) : kinds.length ? (
         <form
           className="stack"
           onSubmit={(e) => {
@@ -115,10 +137,7 @@ export function AddSheet() {
           <button
             type="button"
             className="btn ghost block"
-            onClick={() => {
-              close();
-              tab('assistant');
-            }}
+            onClick={() => setDescribe(true)}
           >
             <Sparkles size={18} /> O descríbelo con tus palabras
           </button>
