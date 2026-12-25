@@ -1477,8 +1477,13 @@ input[type='range'] {
   border-radius: 14px;
   background: var(--surface-2);
 }
-.cal-cell.out {
-  opacity: 0.35;
+/* the neighbouring month steps back by colour, not by fading the whole cell (still ≥4.5:1, still a button) */
+.cal-cell.out .cal-num {
+  color: var(--muted);
+  font-weight: 400;
+}
+.cal-cell.out .cal-dots {
+  opacity: 0.5;
 }
 .cal-cell.today .cal-num {
   background: var(--accent-strong);
