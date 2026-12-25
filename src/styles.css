@@ -570,7 +570,7 @@ input[type='range'] {
 .check.done {
   background: var(--c);
   border-color: var(--c);
-  animation: pop 0.25s cubic-bezier(0.2, 1.5, 0.4, 1);
+  animation: pop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ---------- agenda rows ---------- */
@@ -1529,7 +1529,7 @@ ul.list {
   background: var(--text);
   color: var(--bg);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  animation: pop 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+  animation: pop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   font-weight: 500;
 }
 .toast .btn {
