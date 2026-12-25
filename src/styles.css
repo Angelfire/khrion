@@ -260,6 +260,10 @@ input[type='range'] {
 .section-title {
   margin-top: 0.75rem;
 }
+/* under a module's top-bar title (h1), sections step down instead of outgrowing it */
+.page:has(> .topbar) h2.section-title {
+  font-size: 1.15rem;
+}
 .section-title h2 {
   display: flex;
   align-items: center;

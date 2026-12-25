@@ -53,7 +53,6 @@ function habitItems(date: string): AgendaItem[] {
 
 const SUGGESTIONS: [string, number, string?][] = [
   ['Tomar agua', 8, 'vasos'],
-  ['Medicación', 1],
   ['Leer', 20, 'páginas'],
   ['Caminar 10 min', 1],
   ['Planear mañana', 1],
@@ -196,7 +195,7 @@ function Heatmap() {
   return (
     <div className="stack">
       <section className="card">
-        <h3>Todos los hábitos</h3>
+        <h2 className="card-title">Todos los hábitos</h2>
         {weeks < 3 && <p className="muted small">Tu mapa empieza con tus hábitos: cada día suma una casilla.</p>}
         <div className="heatmap" style={cssVar('--weeks', weeks)}>
           {dayLabels}
@@ -209,7 +208,7 @@ function Heatmap() {
         return (
           <section key={h.id} className="card">
             <div className="row between">
-              <h3>{h.name}</h3>
+              <h2 className="card-title">{h.name}</h2>
               {streak > 0 ? (
                 <span className="streak">
                   <Flame size={14} /> {streak}
@@ -269,7 +268,7 @@ function HabitsPage() {
             <>
               <section className="card">
                 <div className="row between">
-                  <h3>Progreso de hoy</h3>
+                  <h2 className="card-title">Progreso de hoy</h2>
                   <span className="muted">
                     {done} de {items.length} completados
                   </span>
