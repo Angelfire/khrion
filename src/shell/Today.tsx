@@ -121,7 +121,8 @@ export function Today() {
 
       {trackable.length > 0 && (
         <div className="today-progress">
-          <ProgressBar value={done / trackable.length} />
+          {/* keyed by day: changing days shows that day's progress at once; only marking something animates */}
+          <ProgressBar key={date} value={done / trackable.length} />
           <span className="meta">
             {done} de {trackable.length} hechos
           </span>
