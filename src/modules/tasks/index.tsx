@@ -66,7 +66,7 @@ export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => 
               <input type="time" value={task.time ?? ''} onChange={(e) => update(task.id, { time: e.target.value || undefined })} />
             </Field>
           </div>
-          <Field label="Prioridad">
+          <Field label="Prioridad" group>
             <Segmented
               value={String(task.priority) as '0'}
               onChange={(v) => update(task.id, { priority: Number(v) })}
@@ -78,7 +78,7 @@ export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => 
               ]}
             />
           </Field>
-          <Field label="Etiqueta">
+          <Field label="Etiqueta" group>
             <Chips options={TASK_TAGS} value={task.tag as never} colors={TAG_COLORS} onChange={(tag) => update(task.id, { tag })} />
           </Field>
           <div className="row between">

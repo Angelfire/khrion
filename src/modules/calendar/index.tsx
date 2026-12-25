@@ -95,7 +95,7 @@ function EventSheet({ date, open, onClose }: { date: string; open: boolean; onCl
             <input type="time" value={value.endTime ?? ''} onChange={(e) => patch({ endTime: e.target.value || undefined })} />
           </Field>
         </div>
-        <Field label="Calendario">
+        <Field label="Calendario" group>
           <Chips options={CALS} value={value.cal as never} colors={CAL_COLORS} onChange={(cal) => patch({ cal })} />
         </Field>
         <div className="row between">

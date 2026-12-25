@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Drawer } from 'vaul';
 import { Checkbox } from 'radix-ui';
 import { Check, ChevronLeft, Flame, Minus, Plus, X } from 'lucide-react';
@@ -172,7 +172,19 @@ export function Chips<T extends string>({
   );
 }
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+/**
+ * Labelled form row. Use `group` when the control is a set of buttons (chips,
+ * segmented): a <label> around buttons would forward label clicks to the first one.
+ */
+export function Field({ label, group, children }: { label: string; group?: boolean; children: ReactNode }) {
+  const id = useId();
+  if (group)
+    return (
+      <div className="field" role="group" aria-labelledby={id}>
+        <span id={id}>{label}</span>
+        {children}
+      </div>
+    );
   return (
     <label className="field">
       <span>{label}</span>

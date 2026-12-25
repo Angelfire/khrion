@@ -120,7 +120,7 @@ function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClos
       >
         <input className="input-lg" placeholder="¿Qué quieres lograr?" value={d.title} autoFocus onChange={(e) => patch({ title: e.target.value })} />
         <textarea rows={2} placeholder="¿Por qué importa? (opcional)" value={d.description ?? ''} onChange={(e) => patch({ description: e.target.value })} />
-        <Field label="Categoría">
+        <Field label="Categoría" group>
           <Chips options={CATEGORIES} value={d.category as never} colors={CAT_COLORS} onChange={(c) => patch({ category: c ?? 'Personal' })} />
         </Field>
         <Field label="Fecha objetivo">
