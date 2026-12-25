@@ -4,11 +4,11 @@ import { persist } from 'zustand/middleware';
 export type Theme = 'system' | 'light' | 'dark';
 
 /** Root tabs reachable from the bottom bar. */
-export const ROOT_VIEWS = ['today', 'tasks', 'assistant', 'life'] as const;
+export const ROOT_VIEWS = ['today', 'modules'] as const;
 
 interface AppState {
   enabled: string[];
-  /** 'today' | 'assistant' | 'life' | 'store' | 'settings' | <moduleId> */
+  /** 'today' | 'modules' | 'settings' | <moduleId> */
   view: string;
   history: string[];
   theme: Theme;
@@ -38,7 +38,7 @@ export const useApp = create<AppState>()(
       addOpen: false,
       enable: (id) => set((s) => (s.enabled.includes(id) ? s : { enabled: [...s.enabled, id] })),
       disable: (id) =>
-        set((s) => ({ enabled: s.enabled.filter((x) => x !== id), view: s.view === id ? 'life' : s.view })),
+        set((s) => ({ enabled: s.enabled.filter((x) => x !== id), view: s.view === id ? 'modules' : s.view })),
       move: (id, delta) =>
         set((s) => {
           const list = [...s.enabled];

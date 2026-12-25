@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, CalendarDays, Check, Compass, Download, LayoutGrid, ListChecks, Plus, Settings as Gear, Sparkles, Upload, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarDays, Check, Download, LayoutGrid, ListChecks, Plus, Settings as Gear, Sparkles, Upload, X } from 'lucide-react';
 import { useApp, type Theme } from '../core/appStore';
 import { useCapture, useEnabledModules } from '../core/modules';
 import { useToasts, toast } from '../core/toast';
@@ -19,7 +19,7 @@ export function BottomNav() {
   const modules = useEnabledModules();
   const hasTasks = modules.some((m) => m.id === 'tasks');
   // Highlight the root tab the user came from when inside a module page.
-  const root = ['today', 'tasks', 'assistant', 'life'].includes(view) ? view : (history.find((h) => ['today', 'life'].includes(h)) ?? 'life');
+  const root = ['today', 'tasks', 'assistant', 'modules'].includes(view) ? view : (history.find((h) => ['today', 'modules'].includes(h)) ?? 'modules');
   const item = (id: string, label: string, icon: ReactNode) => (
     <button className={`nav-btn ${root === id ? 'active' : ''}`} onClick={() => tab(id)} aria-label={label} title={label}>
       {icon}
@@ -33,7 +33,7 @@ export function BottomNav() {
         <Plus size={32} strokeWidth={2.5} />
       </button>
       {item('assistant', 'Asistente', <Avatar size={38} />)}
-      {item('life', 'Vida', <LayoutGrid size={28} />)}
+      {item('modules', 'Módulos', <LayoutGrid size={28} />)}
     </nav>
   );
 }
@@ -49,7 +49,7 @@ const CREATED: Record<DraftKind, string> = {
 };
 
 export function AddSheet() {
-  const { addOpen, setAddOpen } = useApp();
+  const { addOpen, setAddOpen, tab } = useApp();
   const propose = useAssistant((s) => s.propose);
   const { kinds, capture } = useCapture();
   const [describe, setDescribe] = useState(false);
@@ -149,10 +149,10 @@ export function AddSheet() {
             className="btn primary"
             onClick={() => {
               close();
-              useApp.getState().go('store');
+              tab('modules');
             }}
           >
-            <Compass size={18} /> Explorar módulos
+            <LayoutGrid size={18} /> Ir a Módulos
           </button>
         </div>
       )}
@@ -160,82 +160,71 @@ export function AddSheet() {
   );
 }
 
-/* ---------- Vida: grid of enabled modules ---------- */
+/* ---------- Módulos: open yours, add more ---------- */
 
-export function Life() {
+export function Modules() {
+  const { enabled, enable, go } = useApp();
   const modules = useEnabledModules();
-  const go = useApp((s) => s.go);
+  const available = MODULES.filter((m) => !enabled.includes(m.id));
   return (
     <div className="page">
       <header className="life-head">
-        <h1 className="display">Vida</h1>
-        <div className="row">
-          <button className="pill-btn" onClick={() => go('store')}>
-            <Compass size={22} /> Explorar
-          </button>
-          <RoundBtn label="Ajustes" onClick={() => go('settings')}>
-            <Gear size={24} />
-          </RoundBtn>
-        </div>
+        <h1 className="display">Módulos</h1>
+        <RoundBtn label="Ajustes" onClick={() => go('settings')}>
+          <Gear size={24} />
+        </RoundBtn>
       </header>
-      <div className="life-grid">
-        {modules.map((m) => {
-          const Icon = m.icon;
-          return (
-            <button key={m.id} className="life-card" onClick={() => go(m.id)}>
-              <Icon size={40} color={m.color} strokeWidth={1.8} />
-              <span>{m.name}</span>
-            </button>
-          );
-        })}
-        <button className="life-card add" onClick={() => go('store')}>
-          <Plus size={36} strokeWidth={1.6} />
-          <span>Agregar</span>
-        </button>
-      </div>
-    </div>
-  );
-}
 
-/* ---------- Explorar: module store ---------- */
+      {modules.length > 0 ? (
+        <>
+          <h2 className="section-title">Tus módulos</h2>
+          <div className="life-grid">
+            {modules.map((m) => {
+              const Icon = m.icon;
+              return (
+                <button key={m.id} className="life-card" onClick={() => go(m.id)}>
+                  <Icon size={36} color={m.color} strokeWidth={1.8} />
+                  <span>{m.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      ) : (
+        <p className="muted">Aún no tienes módulos. Activa abajo lo que necesites.</p>
+      )}
 
-export function ModuleStore() {
-  const { enabled, enable, disable, go } = useApp();
-  return (
-    <div className="page">
-      <TopBar title="Explorar" />
-      <p className="muted">Agrega solo lo que necesitas. Si algo estorba, quítalo: tus datos se quedan guardados por si vuelves.</p>
-      <div className="list">
-        {MODULES.map((m) => {
-          const on = enabled.includes(m.id);
-          const Icon = m.icon;
-          return (
-            <div key={m.id} className="card store-row">
-              <span className="store-icon" style={cssVar('--c', m.color)}>
-                <Icon size={28} color={m.color} />
-              </span>
-              <div className="grow">
-                <h3>{m.name}</h3>
-                <p className="muted small">{m.description}</p>
-              </div>
-              {on ? (
-                <div className="stack tight">
-                  <button className="btn small" onClick={() => go(m.id)}>
-                    Abrir
-                  </button>
-                  <button className="btn small ghost" onClick={() => disable(m.id)}>
-                    Quitar
+      {available.length > 0 && (
+        <>
+          <h2 className="section-title">Añadir más</h2>
+          <p className="muted small">Activa solo lo que necesites. Si algo estorba, quítalo en Ajustes: tus datos se quedan guardados.</p>
+          <div className="list">
+            {available.map((m) => {
+              const Icon = m.icon;
+              return (
+                <div key={m.id} className="card store-row">
+                  <span className="store-icon" style={cssVar('--c', m.color)}>
+                    <Icon size={26} color={m.color} />
+                  </span>
+                  <div className="grow">
+                    <h3>{m.name}</h3>
+                    <p className="muted small">{m.description}</p>
+                  </div>
+                  <button
+                    className="btn small primary"
+                    onClick={() => {
+                      enable(m.id);
+                      toast(`${m.name} activado ✓`, { actions: [{ label: 'Abrir', onClick: () => go(m.id) }] });
+                    }}
+                  >
+                    <Plus size={16} /> Activar
                   </button>
                 </div>
-              ) : (
-                <button className="btn small primary" onClick={() => enable(m.id)}>
-                  <Plus size={16} /> Agregar
-                </button>
-              )}
-            </div>
-          );
-        })}
-      </div>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -349,7 +338,7 @@ export function Onboarding() {
         <Avatar size={72} />
         <h1 className="display">Hola. Empecemos pequeño.</h1>
         <p className="muted">
-          ¿Qué necesitas <em>ahora</em>? Elige pocas cosas: siempre puedes agregar más desde <strong>Explorar</strong>.
+          ¿Qué necesitas <em>ahora</em>? Elige pocas cosas: siempre puedes agregar más desde <strong>Módulos</strong>.
         </p>
         <div className="pick-grid">
           {MODULES.map((m) => {

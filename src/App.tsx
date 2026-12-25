@@ -3,7 +3,7 @@ import { useApp } from './core/appStore';
 import { ModulesContext } from './core/modules';
 import { getModule } from './modules/registry';
 import type { ModuleDefinition } from './core/types';
-import { AddSheet, BottomNav, Life, ModuleStore, Onboarding, Settings, Toaster } from './shell/Shell';
+import { AddSheet, BottomNav, Modules, Onboarding, Settings, Toaster } from './shell/Shell';
 import { Today } from './shell/Today';
 import { AssistantSheet } from './shell/Assistant';
 
@@ -32,10 +32,8 @@ export function App() {
 
   const active = modules.find((m) => m.id === view);
   const content =
-    view === 'life' ? (
-      <Life />
-    ) : view === 'store' ? (
-      <ModuleStore />
+    view === 'modules' ? (
+      <Modules />
     ) : view === 'settings' ? (
       <Settings />
     ) : active ? (

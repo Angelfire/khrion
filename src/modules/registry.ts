@@ -12,7 +12,7 @@ import { gymModule } from './gym';
 import { medsModule } from './meds';
 
 /**
- * Every module available in "Explorar".
+ * Every module available in "Módulos › Añadir más".
  * To add one: create src/modules/<id>/index.tsx exporting a ModuleDefinition and list it here.
  */
 export const MODULES: ModuleDefinition[] = [

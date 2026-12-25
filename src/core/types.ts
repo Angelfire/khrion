@@ -64,7 +64,7 @@ export interface ModuleDefinition {
   icon: LucideIcon;
   color: string;
   description: string;
-  /** Full page shown when opened from "Vida". */
+  /** Full page shown when opened from "Módulos". */
   Page: ComponentType;
   /** Contribute rows to "Hoy" and the calendar. */
   agenda?: AgendaSource;

@@ -995,13 +995,6 @@ input[type='range'] {
 .life-card:hover {
   transform: translateY(-2px);
 }
-.life-card.add {
-  border-style: dashed;
-  box-shadow: none;
-  background: transparent;
-  color: var(--muted);
-  font-weight: 600;
-}
 
 .store-row {
   flex-direction: row;
