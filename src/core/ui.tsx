@@ -134,6 +134,19 @@ const inkOn = (color: string) => {
   return (l + 0.05) / (lum('#141517') + 0.05) >= 1.05 / (l + 0.05) ? '#141517' : '#fff';
 };
 
+export const PRIORITY_LABELS = ['Ninguna', 'Baja', 'Media', 'Alta'] as const;
+
+/** "!!" reads fast at a glance; assistive tech hears the word. */
+export function Prio({ level }: { level: number }) {
+  if (!level) return null;
+  return (
+    <span className="prio" title={`Prioridad ${PRIORITY_LABELS[level].toLowerCase()}`}>
+      <span aria-hidden>{'!'.repeat(level)}</span>
+      <span className="sr-only">Prioridad {PRIORITY_LABELS[level].toLowerCase()}</span>
+    </span>
+  );
+}
+
 /**
  * Round "done" checkbox. With `onClick` it is a real checkbox (role, checked state,
  * Space to toggle); `label` should name the item, e.g. the task title.
@@ -416,7 +429,7 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
       <button className="agenda-main" onClick={item.open} tabIndex={item.open ? 0 : -1}>
         <span className="agenda-title">
           <span className="agenda-title-text">{item.title}</span>
-          {item.priority ? <span className="prio">{'!'.repeat(item.priority)}</span> : null}
+          {item.priority ? <Prio level={item.priority} /> : null}
           {item.streak && item.streak > 1 ? (
             <span className="streak">
               <Flame size={14} /> {item.streak}

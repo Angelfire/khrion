@@ -6,7 +6,7 @@ import type { ModuleDefinition } from '../../core/types';
 import { fmtDuration, fmtMedDate } from '../../core/date';
 import { useIsEnabled } from '../../core/modules';
 import { cheer, notify, toast } from '../../core/toast';
-import { CheckCircle, Empty, Field, RoundBtn, Segmented, Sheet, TopBar } from '../../core/ui';
+import { CheckCircle, Empty, Field, PRIORITY_LABELS, RoundBtn, Segmented, Sheet, TopBar } from '../../core/ui';
 import { useTasks } from '../tasks/store';
 import { KIND_META } from '../../core/kinds';
 
@@ -227,7 +227,7 @@ function PomodoroPage() {
                   <span className="agenda-main">
                     <span className="agenda-title">{t!.title}</span>
                     <span className="agenda-sub">
-                      {[t!.date && `Vence ${fmtMedDate(t!.date)}`, t!.time, t!.tag, t!.priority ? ['', 'Baja', 'Media', 'Alta'][t!.priority] : null]
+                      {[t!.date && `Vence ${fmtMedDate(t!.date)}`, t!.time, t!.tag, t!.priority ? `Prioridad ${PRIORITY_LABELS[t!.priority].toLowerCase()}` : null]
                         .filter(Boolean)
                         .join(' · ')}
                     </span>

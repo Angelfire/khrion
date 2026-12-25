@@ -4,7 +4,7 @@ import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtRelDay, todayISO } from '../../core/date';
 import { navigate } from '../../core/appStore';
 import { cheer, removeWithUndo } from '../../core/toast';
-import { CheckCircle, Chips, Empty, Field, QuickAdd, Segmented, Sheet, Tabs, TopBar } from '../../core/ui';
+import { CheckCircle, Chips, Empty, Field, Prio, PRIORITY_LABELS, QuickAdd, Segmented, Sheet, Tabs, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
 import { TAG_COLORS, TASK_TAGS, useTasks, type Task } from './store';
 
@@ -26,7 +26,7 @@ function TaskRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
       <button className="agenda-main" onClick={onOpen}>
         <span className="agenda-title">
           <span className="agenda-title-text">{task.title}</span>
-          {task.priority > 0 && <span className="prio">{'!'.repeat(task.priority)}</span>}
+          <Prio level={task.priority} />
         </span>
         {parts.length > 0 && (
           <span className={`agenda-sub ${overdue ? 'danger' : ''}`}>
@@ -77,12 +77,7 @@ export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => 
             <Segmented
               value={String(task.priority) as '0'}
               onChange={(v) => update(task.id, { priority: Number(v) })}
-              options={[
-                { value: '0', label: 'Ninguna' },
-                { value: '1', label: '!' },
-                { value: '2', label: '!!' },
-                { value: '3', label: '!!!' },
-              ]}
+              options={PRIORITY_LABELS.map((label, i) => ({ value: String(i) as '0', label }))}
             />
           </Field>
           <Field label="Etiqueta" group>
