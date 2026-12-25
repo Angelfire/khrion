@@ -1,0 +1,277 @@
+import { useMemo, useState } from 'react';
+import { CalendarDays, ChevronLeft, ChevronRight, Download, Plus, Trash, Upload } from 'lucide-react';
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import type { AgendaItem, ModuleDefinition } from '../../core/types';
+import { addDays, addMinutes, fmtDay, todayISO, toISODate, uid } from '../../core/date';
+import { navigate } from '../../core/appStore';
+import { useAgendaGetter } from '../../core/modules';
+import { AgendaRow, Chips, Empty, Field, Sheet, TopBar } from '../../core/ui';
+import { downloadFile, parseICS, toICS } from '../../core/ics';
+import { toast } from '../../core/toast';
+import { KIND_META } from '../../core/kinds';
+
+interface CalEvent {
+  id: string;
+  title: string;
+  date: string;
+  time?: string;
+  endTime?: string;
+  cal?: string;
+}
+
+const CALS = ['Personal', 'Trabajo', 'Familia', 'Salud'] as const;
+const CAL_COLORS: Record<string, string> = { Personal: '#dc5f9b', Trabajo: '#3b82f6', Familia: '#ee8a5b', Salud: '#4fa65a' };
+
+interface CalendarState {
+  events: CalEvent[];
+  add: (e: Omit<CalEvent, 'id'>) => void;
+  addMany: (es: Omit<CalEvent, 'id'>[]) => void;
+  update: (id: string, patch: Partial<CalEvent>) => void;
+  remove: (id: string) => void;
+}
+
+const useCalendar = create<CalendarState>()(
+  persist(
+    (set) => ({
+      events: [],
+      add: (e) => set((s) => ({ events: [...s.events, { ...e, id: uid() }] })),
+      addMany: (es) =>
+        set((s) => {
+          // skip exact duplicates (same title + date + time) so re-importing is safe
+          const key = (e: Omit<CalEvent, 'id'>) => `${e.title}|${e.date}|${e.time ?? ''}`;
+          const seen = new Set(s.events.map(key));
+          return { events: [...s.events, ...es.filter((e) => !seen.has(key(e))).map((e) => ({ ...e, id: uid() }))] };
+        }),
+      update: (id, patch) => set((s) => ({ events: s.events.map((e) => (e.id === id ? { ...e, ...patch } : e)) })),
+      remove: (id) => set((s) => ({ events: s.events.filter((e) => e.id !== id) })),
+    }),
+    { name: 'khrion:calendar.v2' },
+  ),
+);
+
+/** Small bridge so agenda rows can open the editor of a specific event. */
+const useCalUI = create<{ editing: string | null; setEditing: (id: string | null) => void }>()((set) => ({
+  editing: null,
+  setEditing: (editing) => set({ editing }),
+}));
+
+const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+function EventSheet({ date, open, onClose }: { date: string; open: boolean; onClose: () => void }) {
+  const { events, add, update, remove } = useCalendar();
+  const editingId = useCalUI((s) => s.editing);
+  const existing = events.find((e) => e.id === editingId);
+  const [draft, setDraft] = useState<Omit<CalEvent, 'id'>>({ title: '', date, cal: 'Personal' });
+  const value = existing ?? draft;
+  const patch = (p: Partial<CalEvent>) => (existing ? update(existing.id, p) : setDraft({ ...draft, ...p }));
+
+  return (
+    <Sheet open={open} onClose={onClose} title={existing ? 'Evento' : 'Nuevo evento'}>
+      <form
+        className="stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!existing && value.title.trim()) add({ ...draft, title: draft.title.trim() });
+          setDraft({ title: '', date, cal: 'Personal' });
+          onClose();
+        }}
+      >
+        <input className="input-lg" autoFocus placeholder="Título" value={value.title} onChange={(e) => patch({ title: e.target.value })} />
+        <Field label="Fecha">
+          <input type="date" value={value.date} onChange={(e) => e.target.value && patch({ date: e.target.value })} />
+        </Field>
+        <div className="grid-2">
+          <Field label="Empieza">
+            <input
+              type="time"
+              value={value.time ?? ''}
+              onChange={(e) =>
+                patch({ time: e.target.value || undefined, endTime: value.endTime ?? (e.target.value ? addMinutes(e.target.value, 60) : undefined) })
+              }
+            />
+          </Field>
+          <Field label="Termina">
+            <input type="time" value={value.endTime ?? ''} onChange={(e) => patch({ endTime: e.target.value || undefined })} />
+          </Field>
+        </div>
+        <Field label="Calendario">
+          <Chips options={CALS} value={value.cal as never} colors={CAL_COLORS} onChange={(cal) => patch({ cal })} />
+        </Field>
+        <div className="row between">
+          {existing ? (
+            <button
+              type="button"
+              className="btn ghost danger"
+              onClick={() => {
+                remove(existing.id);
+                onClose();
+              }}
+            >
+              <Trash size={18} /> Borrar
+            </button>
+          ) : (
+            <span />
+          )}
+          <button className="btn primary" disabled={!value.title.trim()}>
+            {existing ? 'Listo' : 'Agregar'}
+          </button>
+        </div>
+      </form>
+    </Sheet>
+  );
+}
+
+function CalendarPage() {
+  const getItems = useAgendaGetter();
+  const { editing, setEditing } = useCalUI();
+  const today = todayISO();
+  const [cursor, setCursor] = useState(() => ({ y: new Date().getFullYear(), m: new Date().getMonth() }));
+  const [selected, setSelected] = useState(today);
+  const [adding, setAdding] = useState(false);
+
+  const cells = useMemo(() => {
+    const first = new Date(cursor.y, cursor.m, 1);
+    const offset = (first.getDay() + 6) % 7;
+    const start = toISODate(new Date(cursor.y, cursor.m, 1 - offset));
+    return Array.from({ length: 42 }, (_, i) => addDays(start, i));
+  }, [cursor]);
+
+  const shift = (delta: number) =>
+    setCursor(({ y, m }) => {
+      const d = new Date(y, m + delta, 1);
+      return { y: d.getFullYear(), m: d.getMonth() };
+    });
+
+  const exportIcs = () => {
+    const { events } = useCalendar.getState();
+    if (!events.length) return toast('No hay eventos para exportar.');
+    downloadFile('khrion.ics', toICS(events.map((e) => ({ ...e, category: e.cal }))), 'text/calendar');
+    toast('📅 Ábrelo para añadirlo a Apple Calendar, o impórtalo en Google Calendar.');
+  };
+
+  const importIcs = async (file: File) => {
+    const parsed = parseICS(await file.text());
+    useCalendar.getState().addMany(parsed.map(({ category, ...e }) => ({ ...e, cal: CALS.includes(category as never) ? category : 'Personal' })));
+    toast(`📥 ${parsed.length} ${parsed.length === 1 ? 'evento importado' : 'eventos importados'}`);
+  };
+
+  const monthLabel = new Date(cursor.y, cursor.m, 1).toLocaleDateString('es', { month: 'long', year: 'numeric' });
+  const dayItems = getItems(selected);
+
+  return (
+    <div className="page">
+      <TopBar
+        title="Calendario"
+        actions={
+          <div className="btn-group">
+            <button onClick={exportIcs} aria-label="Exportar .ics" title="Exportar a Apple / Google Calendar">
+              <Download size={20} />
+            </button>
+            <label className="btn-group-item" aria-label="Importar .ics" title="Importar desde Apple / Google Calendar">
+              <Upload size={20} />
+              <input type="file" accept=".ics,text/calendar" hidden onChange={(e) => e.target.files?.[0] && importIcs(e.target.files[0])} />
+            </label>
+            <button onClick={() => setAdding(true)} aria-label="Nuevo evento">
+              <Plus size={24} />
+            </button>
+          </div>
+        }
+      />
+      <section className="card">
+        <div className="row between">
+          <button className="icon-btn" onClick={() => shift(-1)} aria-label="Mes anterior">
+            <ChevronLeft />
+          </button>
+          <h3 className="capitalize">{monthLabel}</h3>
+          <button className="icon-btn" onClick={() => shift(1)} aria-label="Mes siguiente">
+            <ChevronRight />
+          </button>
+        </div>
+        <div className="cal-grid">
+          {WEEKDAYS.map((d) => (
+            <div key={d} className="cal-wd">
+              {d}
+            </div>
+          ))}
+          {cells.map((iso) => {
+            const items = getItems(iso).filter((i) => i.kind !== 'habit');
+            const inMonth = Number(iso.slice(5, 7)) - 1 === cursor.m;
+            return (
+              <button
+                key={iso}
+                className={`cal-cell ${inMonth ? '' : 'out'} ${iso === today ? 'today' : ''} ${iso === selected ? 'selected' : ''}`}
+                onClick={() => setSelected(iso)}
+              >
+                <span className="cal-num">{Number(iso.slice(8))}</span>
+                <span className="cal-dots">
+                  {items.slice(0, 4).map((i) => (
+                    <i key={`${i.moduleId}-${i.id}`} style={{ background: i.tag?.color ?? KIND_META[i.kind].color }} />
+                  ))}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="section-title">
+        <h2>{selected === today ? 'Hoy' : fmtDay(selected)}</h2>
+      </div>
+      {dayItems.length ? (
+        <div className="list">
+          {dayItems.map((i) => (
+            <AgendaRow key={`${i.moduleId}-${i.id}`} item={i} />
+          ))}
+        </div>
+      ) : (
+        <Empty>Día libre 🌿</Empty>
+      )}
+
+      <EventSheet
+        key={`${selected}-${editing ?? 'new'}`}
+        date={selected}
+        open={adding || Boolean(editing)}
+        onClose={() => {
+          setAdding(false);
+          setEditing(null);
+        }}
+      />
+    </div>
+  );
+}
+
+export const calendarModule: ModuleDefinition = {
+  id: 'calendar',
+  name: 'Calendario',
+  icon: CalendarDays,
+  color: KIND_META.event.color,
+  description: 'Eventos con calendarios de colores. Importa y exporta .ics para Apple Calendar y Google Calendar.',
+  Page: CalendarPage,
+  agenda: {
+    subscribe: (l) => useCalendar.subscribe(l),
+    getItems: (date) =>
+      useCalendar
+        .getState()
+        .events.filter((e) => e.date === date)
+        .map<AgendaItem>((e) => ({
+          id: e.id,
+          moduleId: 'calendar',
+          kind: 'event',
+          date,
+          time: e.time,
+          endTime: e.endTime,
+          title: e.title,
+          tag: e.cal ? { label: e.cal, color: CAL_COLORS[e.cal] ?? '#999' } : undefined,
+          open: () => {
+            useCalUI.getState().setEditing(e.id);
+            navigate('calendar');
+          },
+        })),
+  },
+  capture: {
+    kinds: ['event'],
+    create: (d) =>
+      useCalendar.getState().add({ title: d.title, date: d.date ?? todayISO(), time: d.time, endTime: d.endTime, cal: 'Personal' }),
+  },
+};
