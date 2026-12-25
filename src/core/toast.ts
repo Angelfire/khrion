@@ -13,13 +13,48 @@ export interface ToastData {
 export const toastManager = Toast.createToastManager<ToastData>();
 
 /** Sticky toasts (reminders, doses) wait for an answer and are announced assertively. */
-export const toast = (text: string, opts?: { actions?: ToastAction[]; sticky?: boolean }) =>
+export const toast = (text: string, opts?: { actions?: ToastAction[]; sticky?: boolean; timeout?: number }) =>
   toastManager.add({
     title: text,
-    timeout: opts?.sticky ? 0 : 4000,
+    timeout: opts?.sticky ? 0 : (opts?.timeout ?? 4000),
     priority: opts?.sticky ? 'high' : 'low',
     data: { actions: opts?.actions },
   });
+
+type WithId = { id: string };
+
+/** Delete an item right away and offer "Deshacer" for a few seconds.
+ *  Undo puts the same item back where it was (other edits made meanwhile survive). */
+export function removeWithUndo<S, K extends keyof S>(
+  store: { getState(): S; setState(partial: Partial<S>): void },
+  key: K,
+  id: string,
+  title: string,
+) {
+  const read = () => store.getState()[key] as unknown as WithId[];
+  const write = (list: WithId[]) => store.setState({ [key]: list } as unknown as Partial<S>);
+  const list = read();
+  const index = list.findIndex((x) => x.id === id);
+  if (index < 0) return;
+  const item = list[index];
+  write(list.filter((x) => x.id !== id));
+  const name = title.length > 40 ? `${title.slice(0, 39)}…` : title;
+  toast(name ? `Borraste «${name}»` : 'Borrado', {
+    timeout: 6000,
+    actions: [
+      {
+        label: 'Deshacer',
+        onClick: () => {
+          const current = read();
+          if (current.some((x) => x.id === id)) return;
+          const next = [...current];
+          next.splice(Math.min(index, next.length), 0, item);
+          write(next);
+        },
+      },
+    ],
+  });
+}
 
 /** Best-effort system notification (only if permission was granted). */
 export const notify = (title: string, body?: string) => {
