@@ -4,6 +4,8 @@ import { Drawer } from '@base-ui/react/drawer';
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
+import { Toggle } from '@base-ui/react/toggle';
+import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Check, ChevronLeft, Flame, Minus, Plus, X } from 'lucide-react';
 import { useApp } from './appStore';
 import { KIND_META } from './kinds';
@@ -188,32 +190,124 @@ export function QuickAdd({
   );
 }
 
+/* ---------- choice primitives (Base UI) ----------
+ * ChoiceGroup/ChoiceItem: exactly one option is chosen (radio group, arrows move and select).
+ * ToggleChips/ToggleChip: independent on/off buttons; with `multiple={false}` at most one
+ * is pressed and pressing it again clears it. Both give one tab stop and arrow-key focus.
+ */
+
+export function ChoiceGroup<T>({
+  value,
+  onChange,
+  label,
+  className = 'row wrap',
+  children,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  label?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <RadioGroup className={className} value={value} onValueChange={(v) => onChange(v as T)} aria-label={label}>
+      {children}
+    </RadioGroup>
+  );
+}
+
+export function ChoiceItem<T>({
+  value,
+  className,
+  style,
+  label,
+  children,
+}: {
+  value: T;
+  className?: string;
+  style?: CSSProperties;
+  label?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Radio.Root value={value} className={className} style={style} aria-label={label}>
+      {children}
+    </Radio.Root>
+  );
+}
+
+export function ToggleChips({
+  value,
+  onChange,
+  multiple = true,
+  label,
+  className = 'row wrap',
+  children,
+}: {
+  value: string[];
+  onChange: (v: string[]) => void;
+  multiple?: boolean;
+  label?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <ToggleGroup className={className} value={value} onValueChange={onChange} multiple={multiple} aria-label={label}>
+      {children}
+    </ToggleGroup>
+  );
+}
+
+export function ToggleChip({
+  value,
+  className,
+  style,
+  label,
+  title,
+  children,
+}: {
+  value: string;
+  className?: string;
+  style?: CSSProperties;
+  label?: string;
+  title?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Toggle value={value} className={className} style={style} aria-label={label} title={title}>
+      {children}
+    </Toggle>
+  );
+}
+
+/** Optional single choice among text chips (e.g. a tag): press again to clear. */
 export function Chips<T extends string>({
   options,
   value,
   onChange,
   colors,
+  label,
 }: {
   options: readonly T[];
   value?: T;
   onChange: (v: T | undefined) => void;
   colors?: Record<string, string>;
+  label?: string;
 }) {
   return (
-    <div className="row wrap">
+    <ToggleChips multiple={false} value={value ? [value] : []} onChange={(v) => onChange(v[0] as T | undefined)} label={label}>
       {options.map((o) => (
-        <button
+        <ToggleChip
           key={o}
-          type="button"
+          value={o}
           className={`chip ${value === o ? 'active' : ''}`}
           style={colors ? cssVar('--c', colors[o]) : undefined}
-          onClick={() => onChange(value === o ? undefined : o)}
         >
           {colors && <i className="dot" />}
           {o}
-        </button>
+        </ToggleChip>
       ))}
-    </div>
+    </ToggleChips>
   );
 }
 
