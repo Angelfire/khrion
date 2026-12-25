@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Drawer } from 'vaul';
+import { Checkbox } from 'radix-ui';
 import { Check, ChevronLeft, Flame, Minus, Plus, X } from 'lucide-react';
 import { useApp } from './appStore';
 import { KIND_META } from './kinds';
@@ -73,6 +74,10 @@ export function ProgressBar({ value, color }: { value: number; color?: string })
   );
 }
 
+/**
+ * Round "done" checkbox. With `onClick` it is a real checkbox (role, checked state,
+ * Space to toggle); `label` should name the item, e.g. the task title.
+ */
 export function CheckCircle({
   done,
   color = 'var(--accent)',
@@ -84,18 +89,25 @@ export function CheckCircle({
   onClick?: () => void;
   label?: string;
 }) {
-  const icon = done && <Check size={18} strokeWidth={3} />;
-  // Without a handler it's purely visual (e.g. inside a clickable row) — avoid nesting <button>s.
+  // Without a handler it's purely visual (e.g. inside a clickable row) — avoid nesting buttons.
   if (!onClick)
     return (
       <span className={`check ${done ? 'done' : ''}`} style={cssVar('--c', color)} aria-hidden>
-        {icon}
+        {done && <Check size={18} strokeWidth={3} />}
       </span>
     );
   return (
-    <button className={`check ${done ? 'done' : ''}`} style={cssVar('--c', color)} onClick={onClick} aria-label={label}>
-      {icon}
-    </button>
+    <Checkbox.Root
+      className={`check ${done ? 'done' : ''}`}
+      style={cssVar('--c', color)}
+      checked={Boolean(done)}
+      onCheckedChange={onClick}
+      aria-label={label}
+    >
+      <Checkbox.Indicator className="check-mark">
+        <Check size={18} strokeWidth={3} />
+      </Checkbox.Indicator>
+    </Checkbox.Root>
   );
 }
 
@@ -260,7 +272,7 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
           </button>
         </span>
       ) : (
-        item.toggle && <CheckCircle done={item.done} color={meta.color} onClick={item.toggle} />
+        item.toggle && <CheckCircle done={item.done} color={meta.color} onClick={item.toggle} label={item.title} />
       )}
     </div>
   );
