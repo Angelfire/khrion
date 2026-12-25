@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, CalendarDays, Check, Download, LayoutGrid, ListChecks, Plus, Settings as Gear, Sparkles, Upload, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarDays, Check, Download, LayoutGrid, Plus, Settings as Gear, Sparkles, Upload, X } from 'lucide-react';
 import { useApp, type Theme } from '../core/appStore';
 import { useCapture, useEnabledModules } from '../core/modules';
 import { useToasts, toast } from '../core/toast';
@@ -12,28 +12,25 @@ import { Avatar } from './Avatar';
 import { Composer } from './Assistant';
 import { useAssistant } from '../core/assistantStore';
 
-/* ---------- bottom navigation ---------- */
+/* ---------- bottom navigation: Hoy · + · Módulos ---------- */
 
 export function BottomNav() {
   const { view, tab, setAddOpen, history } = useApp();
-  const modules = useEnabledModules();
-  const hasTasks = modules.some((m) => m.id === 'tasks');
-  // Highlight the root tab the user came from when inside a module page.
-  const root = ['today', 'tasks', 'assistant', 'modules'].includes(view) ? view : (history.find((h) => ['today', 'modules'].includes(h)) ?? 'modules');
+  // Inside a module page, highlight the root the user came from.
+  const root = view === 'today' || view === 'modules' ? view : history.includes('today') && !history.includes('modules') ? 'today' : 'modules';
   const item = (id: string, label: string, icon: ReactNode) => (
-    <button className={`nav-btn ${root === id ? 'active' : ''}`} onClick={() => tab(id)} aria-label={label} title={label}>
+    <button className={`nav-btn ${root === id ? 'active' : ''}`} onClick={() => tab(id)} aria-current={root === id ? 'page' : undefined}>
       {icon}
+      <span>{label}</span>
     </button>
   );
   return (
     <nav className="bottom-nav">
-      {item('today', 'Hoy', <CalendarDays size={28} />)}
-      {hasTasks ? item('tasks', 'Tareas', <ListChecks size={28} />) : <span className="nav-btn placeholder" />}
+      {item('today', 'Hoy', <CalendarDays size={26} />)}
       <button className="fab" onClick={() => setAddOpen(true)} aria-label="Agregar">
         <Plus size={32} strokeWidth={2.5} />
       </button>
-      {item('assistant', 'Asistente', <Avatar size={38} />)}
-      {item('modules', 'Módulos', <LayoutGrid size={28} />)}
+      {item('modules', 'Módulos', <LayoutGrid size={26} />)}
     </nav>
   );
 }

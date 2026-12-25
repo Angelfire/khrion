@@ -870,7 +870,8 @@ input[type='range'] {
   width: min(560px, calc(100vw - 1.5rem));
   height: 5.4rem;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: 1fr auto 1fr;
+  gap: 1rem;
   align-items: center;
   justify-items: center;
   padding: 0 0.5rem;
@@ -884,9 +885,14 @@ input[type='range'] {
   width: 100%;
   max-width: 6.5rem;
   height: 4.2rem;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
   border: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
   border-radius: 999px;
   background: none;
   color: var(--text);
@@ -895,9 +901,6 @@ input[type='range'] {
 .nav-btn.active {
   background: var(--surface-2);
   color: var(--accent);
-}
-.nav-btn.placeholder {
-  pointer-events: none;
 }
 .fab {
   width: 4.4rem;
