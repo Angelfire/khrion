@@ -55,7 +55,7 @@ export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => 
   const { tasks, update } = useTasks();
   const task = tasks.find((t) => t.id === id);
   return (
-    <Sheet open={Boolean(task)} onClose={onClose} title="Tarea">
+    <Sheet open={Boolean(task)} onClose={onClose} title="Tarea" editsExisting>
       {task && (
         <div className="stack">
           <input

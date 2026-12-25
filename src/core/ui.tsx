@@ -384,10 +384,14 @@ export function Sheet({
   title,
   label,
   children,
+  editsExisting = false,
 }: {
   open: boolean;
   onClose: () => void;
   title?: string;
+  /** Editing an item that already exists: fields save as you type, so focus lands on the
+   *  sheet itself, not in a field (no keyboard popping up, no accidental edits). */
+  editsExisting?: boolean;
   /** Accessible name when the sheet has no visible title bar. */
   label?: string;
   children: ReactNode;
@@ -407,13 +411,20 @@ export function Sheet({
 
   // an open sheet is a history layer: the system back button closes it first
   useBackLayer(open, onClose);
+  const popupRef = useRef<HTMLDivElement>(null);
 
   return (
     <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Drawer.Portal>
         <Drawer.Backdrop className="sheet-backdrop" />
         <Drawer.Viewport className="sheet-viewport">
-          <Drawer.Popup className="sheet" aria-label={shown.title ? undefined : label} finalFocus={returnTo}>
+          <Drawer.Popup
+            ref={popupRef}
+            className="sheet"
+            aria-label={shown.title ? undefined : label}
+            initialFocus={editsExisting ? popupRef : true}
+            finalFocus={returnTo}
+          >
             <div className="sheet-handle" aria-hidden />
             <Drawer.Content className="sheet-body">
               {shown.title && (

@@ -65,7 +65,7 @@ function EventSheet({ id, date, open, onClose }: { id?: string | null; date: str
   const patch = (p: Partial<CalEvent>) => (existing ? update(existing.id, p) : setDraft({ ...draft, ...p }));
 
   return (
-    <Sheet open={open} onClose={onClose} title={existing ? 'Evento' : 'Nuevo evento'}>
+    <Sheet open={open} onClose={onClose} title={existing ? 'Evento' : 'Nuevo evento'} editsExisting={Boolean(existing)}>
       <form
         className="stack"
         onSubmit={(e) => {
@@ -75,7 +75,7 @@ function EventSheet({ id, date, open, onClose }: { id?: string | null; date: str
           onClose();
         }}
       >
-        <input className="input-lg" autoFocus placeholder="Título" value={value.title} onChange={(e) => patch({ title: e.target.value })} />
+        <input className="input-lg" autoFocus={!existing} placeholder="Título" aria-label="Título" value={value.title} onChange={(e) => patch({ title: e.target.value })} />
         <Field label="Fecha">
           <input type="date" value={value.date} onChange={(e) => e.target.value && patch({ date: e.target.value })} />
         </Field>

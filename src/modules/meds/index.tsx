@@ -147,7 +147,7 @@ function MedSheet({ med, open, onClose }: { med?: Med; open: boolean; onClose: (
   const patch = (p: Partial<Med>) => setD({ ...d, ...p });
 
   return (
-    <Sheet open={open} onClose={onClose} title={med ? 'Editar medicación' : 'Nueva medicación'}>
+    <Sheet open={open} onClose={onClose} title={med ? 'Editar medicación' : 'Nueva medicación'} editsExisting={Boolean(med)}>
       <form
         className="stack"
         onSubmit={(e) => {
@@ -157,7 +157,7 @@ function MedSheet({ med, open, onClose }: { med?: Med; open: boolean; onClose: (
           onClose();
         }}
       >
-        <input className="input-lg" placeholder="Nombre (ej. Metilfenidato)" value={d.name} autoFocus onChange={(e) => patch({ name: e.target.value })} />
+        <input className="input-lg" placeholder="Nombre (ej. Metilfenidato)" value={d.name} autoFocus={!med} onChange={(e) => patch({ name: e.target.value })} />
         <input placeholder="Dosis (ej. 10 mg, 1 pastilla)" value={d.dose} onChange={(e) => patch({ dose: e.target.value })} />
         <Field label="Horarios">
           <div className="stack tight">

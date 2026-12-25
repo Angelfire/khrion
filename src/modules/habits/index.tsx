@@ -77,7 +77,7 @@ function HabitSheet({ id, open, onClose }: { id: string | null; open: boolean; o
       : setDraft({ ...draft, ...p });
 
   return (
-    <Sheet open={open} onClose={onClose} title={existing ? 'Editar hábito' : 'Nuevo hábito'}>
+    <Sheet open={open} onClose={onClose} title={existing ? 'Editar hábito' : 'Nuevo hábito'} editsExisting={Boolean(existing)}>
       <form
         className="stack"
         onSubmit={(e) => {
@@ -103,7 +103,7 @@ function HabitSheet({ id, open, onClose }: { id: string | null; open: boolean; o
             ))}
           </div>
         )}
-        <input className="input-lg" placeholder="Nombre del hábito" value={v.name} onChange={(e) => patch({ name: e.target.value })} autoFocus />
+        <input className="input-lg" placeholder="Nombre del hábito" value={v.name} onChange={(e) => patch({ name: e.target.value })} autoFocus={!existing} />
         <div className="grid-2">
           <Field label="Hora (opcional)">
             <input type="time" value={v.time} onChange={(e) => patch({ time: e.target.value })} />
