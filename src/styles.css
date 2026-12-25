@@ -666,7 +666,7 @@ input[type='range'] {
   border-radius: 50%;
   border: 2.5px solid color-mix(in srgb, var(--c) 75%, transparent);
   background: transparent;
-  color: #fff;
+  color: var(--ink, #fff);
   transition: all 0.18s;
 }
 .check:hover {

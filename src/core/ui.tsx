@@ -122,6 +122,18 @@ export function ProgressBar({ value, color }: { value: number; color?: string })
   );
 }
 
+/** Mark color on a filled hue: the darker ink unless the hue is too deep for it (WCAG luminance). */
+const lum = (hex: string) =>
+  [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const inkOn = (color: string) => {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return '#fff';
+  const l = lum(color);
+  return (l + 0.05) / (lum('#141517') + 0.05) >= 1.05 / (l + 0.05) ? '#141517' : '#fff';
+};
+
 /**
  * Round "done" checkbox. With `onClick` it is a real checkbox (role, checked state,
  * Space to toggle); `label` should name the item, e.g. the task title.
@@ -140,14 +152,14 @@ export function CheckCircle({
   // Without a handler it's purely visual (e.g. inside a clickable row) — avoid nesting buttons.
   if (!onClick)
     return (
-      <span className={`check ${done ? 'done' : ''}`} style={cssVar('--c', color)} aria-hidden>
+      <span className={`check ${done ? 'done' : ''}`} style={{ ...cssVar('--c', color), ...cssVar('--ink', inkOn(color)) }} aria-hidden>
         {done && <Check size={18} strokeWidth={3} />}
       </span>
     );
   return (
     <Checkbox.Root
       className={`check ${done ? 'done' : ''}`}
-      style={cssVar('--c', color)}
+      style={{ ...cssVar('--c', color), ...cssVar('--ink', inkOn(color)) }}
       checked={Boolean(done)}
       onCheckedChange={onClick}
       aria-label={label}
