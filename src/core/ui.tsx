@@ -260,12 +260,19 @@ export function Sheet({
   if (open) last.current = { title, children };
   const shown = open ? { title, children } : last.current;
 
+  // Base UI only restores focus to its own <Drawer.Trigger>; our sheets are opened
+  // by state, so remember what had focus at the moment of opening.
+  const returnTo = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
+  if (open && !wasOpen.current) returnTo.current = document.activeElement as HTMLElement | null;
+  wasOpen.current = open;
+
   return (
     <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Drawer.Portal>
         <Drawer.Backdrop className="sheet-backdrop" />
         <Drawer.Viewport className="sheet-viewport">
-          <Drawer.Popup className="sheet" aria-label={shown.title ? undefined : label}>
+          <Drawer.Popup className="sheet" aria-label={shown.title ? undefined : label} finalFocus={returnTo}>
             <div className="sheet-handle" aria-hidden />
             <Drawer.Content className="sheet-body">
               {shown.title && (
