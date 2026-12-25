@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { ListChecks, Trash } from 'lucide-react';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
-import { addDays, fmtRelDay, todayISO } from '../../core/date';
+import { addDays, fmtPendingSince, fmtRelDay, todayISO } from '../../core/date';
 import { cheer, removeWithUndo } from '../../core/toast';
 import { CheckCircle, Chips, Empty, Field, Prio, PRIORITY_LABELS, QuickAdd, Segmented, Sheet, Tabs, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
@@ -16,7 +16,7 @@ function TaskRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
   const today = todayISO();
   const overdue = !task.done && task.date && task.date < today;
   const parts = [
-    task.date && (overdue ? `Vencida · ${fmtRelDay(task.date)}` : fmtRelDay(task.date)),
+    task.date && (overdue ? fmtPendingSince(task.date) : fmtRelDay(task.date)),
     task.time && <span className="num">{task.time}</span>,
     task.tag,
   ].filter(Boolean);
@@ -28,7 +28,7 @@ function TaskRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
           <Prio level={task.priority} />
         </span>
         {parts.length > 0 && (
-          <span className={`agenda-sub ${overdue ? 'danger' : ''}`}>
+          <span className="agenda-sub">
             {parts.map((p, i) => (
               <Fragment key={i}>
                 {i > 0 && ' · '}
@@ -201,7 +201,8 @@ export const tasksModule: ModuleDefinition = {
           title: t.title,
           done: t.done,
           priority: t.priority || undefined,
-          subtitle: t.date && t.date < date ? 'Vencida' : undefined,
+          // carried over, not failed: same muted line as any other detail
+          subtitle: t.date && t.date < date ? fmtPendingSince(t.date) : undefined,
           tag: t.tag ? { label: t.tag, color: TAG_COLORS[t.tag] ?? '#999' } : undefined,
           toggle: () => {
             if (!t.done) cheer();

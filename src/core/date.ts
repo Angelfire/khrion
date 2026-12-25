@@ -47,6 +47,14 @@ export const fmtRelDay = (iso: string) => {
   return fmtShortDay(iso);
 };
 
+/** A day that slipped by, said without judging: "De ayer", "Pendiente desde el lun", "Pendiente desde el 3 dic". */
+export const fmtPendingSince = (iso: string) => {
+  const ago = daysBetween(iso, todayISO());
+  if (ago <= 1) return 'De ayer';
+  const day = ago < 7 ? parseISODate(iso).toLocaleDateString('es', { weekday: 'short' }).replace('.', '') : fmtShortDay(iso);
+  return `Pendiente desde el ${day}`;
+};
+
 export const weekdayNarrow = (iso: string) =>
   parseISODate(iso).toLocaleDateString('es', { weekday: 'narrow' }).toUpperCase();
 
