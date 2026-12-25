@@ -23,15 +23,6 @@ function TaskRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
   ].filter(Boolean);
   return (
     <div className={`agenda-row ${task.done ? 'done' : ''}`}>
-      <CheckCircle
-        done={task.done}
-        color={COLOR}
-        label={task.title}
-        onClick={() => {
-          if (!task.done) cheer();
-          toggle(task.id);
-        }}
-      />
       <button className="agenda-main" onClick={onOpen}>
         <span className="agenda-title">
           <span className="agenda-title-text">{task.title}</span>
@@ -48,6 +39,15 @@ function TaskRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
           </span>
         )}
       </button>
+      <CheckCircle
+        done={task.done}
+        color={COLOR}
+        label={task.title}
+        onClick={() => {
+          if (!task.done) cheer();
+          toggle(task.id);
+        }}
+      />
     </div>
   );
 }

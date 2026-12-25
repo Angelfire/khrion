@@ -224,6 +224,17 @@ function PomodoroPage() {
             <div className="list">
               {attached.map((t) => (
                 <div key={t!.id} className="agenda-row">
+                  <span className="agenda-main">
+                    <span className="agenda-title">{t!.title}</span>
+                    <span className="agenda-sub">
+                      {[t!.date && `Vence ${fmtMedDate(t!.date)}`, t!.time, t!.tag, t!.priority ? ['', 'Baja', 'Media', 'Alta'][t!.priority] : null]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </span>
+                  <button className="icon-btn" onClick={() => p.detach(t!.id)} aria-label={`Quitar ${t!.title} del enfoque`}>
+                    <X size={20} />
+                  </button>
                   <CheckCircle
                     color="var(--muted)"
                     label={t!.title}
@@ -233,17 +244,6 @@ function PomodoroPage() {
                       cheer();
                     }}
                   />
-                  <span className="agenda-main">
-                    <span className="agenda-title">{t!.title}</span>
-                    <span className="agenda-sub">
-                      {[t!.date && `Vence ${fmtMedDate(t!.date)}`, t!.time, t!.tag, t!.priority ? ['', 'Baja', 'Media', 'Alta'][t!.priority] : null]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </span>
-                  <button className="icon-btn" onClick={() => p.detach(t!.id)} aria-label="Quitar">
-                    <X size={20} />
-                  </button>
                 </div>
               ))}
             </div>

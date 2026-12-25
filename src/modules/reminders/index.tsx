@@ -130,7 +130,6 @@ function ReminderRow({ r, checked = false }: { r: Reminder; checked?: boolean })
   const when = checked ? r.doneSlot! : r.at;
   return (
     <div className={`agenda-row ${checked ? 'done' : ''}`}>
-      <CheckCircle done={checked} color={COLOR} label={r.title} onClick={() => (checked ? reopen(r.id) : complete(r.id))} />
       <span className="agenda-main">
         <span className="agenda-title">{r.title}</span>
         <span className={`agenda-sub ${overdue ? 'danger' : ''}`}>
@@ -147,6 +146,7 @@ function ReminderRow({ r, checked = false }: { r: Reminder; checked?: boolean })
       <button className="icon-btn" onClick={() => removeWithUndo(useReminders, 'reminders', r.id, r.title)} aria-label={`Borrar ${r.title}`}>
         <Trash size={18} />
       </button>
+      <CheckCircle done={checked} color={COLOR} label={r.title} onClick={() => (checked ? reopen(r.id) : complete(r.id))} />
     </div>
   );
 }
