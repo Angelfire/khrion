@@ -453,9 +453,22 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
 
   const counter = item.counter && item.counter.target > 1 ? item.counter : undefined;
 
+  // Omitir and Deshacer swap places: carry the keyboard focus to whichever replaced the one just pressed
+  const rowRef = useRef<HTMLDivElement>(null);
+  const refocus = useRef<string | null>(null);
+  useEffect(() => {
+    if (!refocus.current) return;
+    rowRef.current?.querySelector<HTMLElement>(refocus.current)?.focus();
+    refocus.current = null;
+  });
+  const settle = (run: () => void, next: string) => () => {
+    refocus.current = next;
+    run();
+  };
+
   return (
-    <div className={`agenda-row ${item.done ? 'done' : ''} ${item.past ? 'past' : ''}`}>
-      <span className="agenda-icon" style={item.past ? undefined : cssVar('--kc', meta.color)}>
+    <div ref={rowRef} className={`agenda-row ${item.done ? 'done' : ''} ${item.past ? 'past' : ''} ${item.skipped ? 'skipped' : ''}`}>
+      <span className="agenda-icon" style={item.past || item.skipped ? undefined : cssVar('--kc', meta.color)}>
         <Icon size={24} />
       </span>
       <button className="agenda-main" onClick={item.open} tabIndex={item.open ? 0 : -1}>
@@ -493,8 +506,22 @@ export function AgendaRow({ item }: { item: AgendaItem }) {
             <Plus size={16} />
           </button>
         </span>
+      ) : item.skipped ? (
+        // skipped isn't done: no filled check, just a way back
+        item.toggle && (
+          <button className="btn small ghost touch undo-skip" onClick={settle(item.toggle, '.check')} aria-label={`Deshacer omitida: ${item.title}`}>
+            Deshacer
+          </button>
+        )
       ) : (
-        item.toggle && <CheckCircle done={item.done} color={meta.color} onClick={item.toggle} label={item.title} />
+        <>
+          {item.skip && !item.done && (
+            <button className="btn small ghost touch" onClick={settle(item.skip, '.undo-skip')} aria-label={`Omitir ${item.title}`}>
+              Omitir
+            </button>
+          )}
+          {item.toggle && <CheckCircle done={item.done} color={meta.color} onClick={item.toggle} label={item.title} />}
+        </>
       )}
     </div>
   );

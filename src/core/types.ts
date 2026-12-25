@@ -19,6 +19,10 @@ export interface AgendaItem {
   done?: boolean;
   /** Already over (events): shown quieter and no longer counted as pending. */
   past?: boolean;
+  /** Settled without doing it (a skipped dose): quieter, never counted as done; `toggle` undoes it. */
+  skipped?: boolean;
+  /** Settle it without doing it ("Omitir"), offered next to the check while it's open. */
+  skip?: () => void;
   tag?: { label: string; color: string };
   /** 1–3, rendered as "!!!" */
   priority?: number;

@@ -398,8 +398,10 @@ export const medsModule: ModuleDefinition = {
         time: d.time,
         title: d.med.name,
         subtitle: [d.med.dose, d.status?.status === 'skipped' ? 'Omitida' : null].filter(Boolean).join(' · ') || undefined,
-        done: Boolean(d.status),
+        done: d.status?.status === 'taken',
+        skipped: d.status?.status === 'skipped',
         toggle: () => mark(d.med.id, date, d.time, d.status ? null : 'taken'),
+        skip: () => mark(d.med.id, date, d.time, 'skipped'),
         open: () => useMedUI.setState({ editing: d.med.id }),
       }));
     },
