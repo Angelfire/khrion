@@ -33,3 +33,11 @@ self.addEventListener('fetch', (e) => {
       ),
   );
 });
+
+// Tapping a reminder or dose notification brings Khrion back to the front.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => (wins[0] ? wins[0].focus() : self.clients.openWindow('/'))),
+  );
+});

@@ -6,6 +6,7 @@ import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtTime, parseISODate, todayISO, toMs, uid } from '../../core/date';
 import { dayValues, daysFrom, fmtDays, KIND_META, WEEK_ORDER, WEEKDAY_LETTERS, WEEKDAY_NAMES } from '../../core/kinds';
 import { notify, toast } from '../../core/toast';
+import { NotifyNote } from '../../core/NotifyNote';
 import { ConfirmButton, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar, useLastId } from '../../core/ui';
 
 interface Med {
@@ -268,6 +269,7 @@ function MedsPage() {
           </RoundBtn>
         }
       />
+      {meds.length > 0 && <NotifyNote whenClosed="Si la cierras, las tomas pendientes te esperan en Hoy al volver." />}
       <Tabs
         value={tab}
         onChange={setTab}

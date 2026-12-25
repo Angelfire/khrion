@@ -60,14 +60,23 @@ export function removeWithUndo<S, K extends keyof S>(
   });
 }
 
-/** Best-effort system notification (only if permission was granted). */
+/** Best-effort system notification (only if permission was granted). Goes through the
+ *  service worker when there is one: Android only shows notifications that way. */
 export const notify = (title: string, body?: string) => {
   if ('Notification' in window && Notification.permission === 'granted') {
-    try {
-      new Notification(title, { body });
-    } catch {
-      /* some browsers need a service worker; the in-app toast still shows */
-    }
+    const direct = () => {
+      try {
+        new Notification(title, { body });
+      } catch {
+        /* no way to show it here; the in-app toast still does */
+      }
+    };
+    if (!('serviceWorker' in navigator)) direct();
+    else
+      void navigator.serviceWorker
+        .getRegistration()
+        .then((reg) => (reg ? reg.showNotification(title, { body, icon: '/icon-192.png', tag: title }) : direct()))
+        .catch(direct);
   }
   navigator.vibrate?.(200);
 };

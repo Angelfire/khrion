@@ -1863,6 +1863,25 @@ ul.list {
 .banner.subtle {
   background: var(--surface-2);
 }
+.note-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+.note-line svg,
+.notify-note > svg {
+  flex-shrink: 0;
+}
+.notify-note {
+  align-items: flex-start;
+}
+.notify-note > svg {
+  margin-top: 0.15rem;
+}
+.notify-note > .btn {
+  align-self: center;
+}
 .safety-ok {
   display: flex;
   align-items: flex-start;

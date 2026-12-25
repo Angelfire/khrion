@@ -8,6 +8,7 @@ import { navigate } from '../../core/appStore';
 import { notify, removeWithUndo, toast } from '../../core/toast';
 import { CheckCircle, ChoiceGroup, ChoiceItem, Empty, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
+import { NotifyNote } from '../../core/NotifyNote';
 
 type Repeat = 'none' | 'daily' | 'weekly';
 
@@ -151,19 +152,6 @@ function ReminderRow({ r, checked = false }: { r: Reminder; checked?: boolean })
   );
 }
 
-function NotificationBanner() {
-  const [perm, setPerm] = useState(() => ('Notification' in window ? Notification.permission : 'denied'));
-  if (perm !== 'default') return null;
-  return (
-    <div className="banner">
-      <Bell size={18} /> Activa las notificaciones para avisarte aunque estés en otra pestaña.
-      <button className="btn small primary" onClick={() => Notification.requestPermission().then(setPerm)}>
-        Activar
-      </button>
-    </div>
-  );
-}
-
 function RemindersPage() {
   const { reminders, add } = useReminders();
   const [title, setTitle] = useState('');
@@ -186,7 +174,7 @@ function RemindersPage() {
   return (
     <div className="page">
       <TopBar title="Recordatorios" />
-      <NotificationBanner />
+      <NotifyNote whenClosed="Si la cierras, te aviso en cuanto vuelvas." />
       <form
         className="card stack"
         onSubmit={(e) => {
