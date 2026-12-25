@@ -250,7 +250,7 @@ const importData = (file: File) =>
   });
 
 export function Settings() {
-  const { theme, setTheme, enabled, move } = useApp();
+  const { theme, setTheme, enabled, move, disable } = useApp();
   const modules = useEnabledModules();
   return (
     <div className="page">
@@ -268,9 +268,10 @@ export function Settings() {
         />
       </section>
 
-      {modules.length > 1 && (
+      {modules.length > 0 && (
         <section className="card stack">
-          <h3>Orden en "Vida"</h3>
+          <h3>Tus módulos</h3>
+          <p className="muted small">Ordénalos o quítalos. Al quitar uno, sus datos se conservan por si vuelves a activarlo.</p>
           {enabled.map((id, i) => {
             const m = modules.find((x) => x.id === id);
             if (!m) return null;
@@ -286,6 +287,9 @@ export function Settings() {
                   </button>
                   <button className="icon-btn" disabled={i === enabled.length - 1} onClick={() => move(id, 1)} aria-label="Bajar">
                     <ArrowDown size={18} />
+                  </button>
+                  <button className="btn small ghost" onClick={() => disable(id)}>
+                    Quitar
                   </button>
                 </span>
               </div>
