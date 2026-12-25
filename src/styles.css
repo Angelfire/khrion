@@ -785,6 +785,14 @@ input[type='range'] {
 .day-chip.selected strong {
   color: var(--text);
 }
+.day-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.day-dot.on {
+  background: var(--accent-strong);
+}
 
 .today-title-row {
   display: flex;

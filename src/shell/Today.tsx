@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LayoutGrid, Sparkles, Sun } from 'lucide-react';
 import { addDays, fmtDay, fmtLongDate, greeting, todayISO, weekdayNarrow } from '../core/date';
 import { useApp } from '../core/appStore';
-import { useAgenda } from '../core/modules';
+import { useAgenda, useAgendaGetter } from '../core/modules';
 import { KIND_META, KIND_ORDER } from '../core/kinds';
 import type { ItemKind } from '../core/types';
 import { AgendaRow, cssVar, Empty, ProgressBar } from '../core/ui';
@@ -14,6 +14,9 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (d: string) =
   const today = todayISO();
   const days = Array.from({ length: 21 }, (_, i) => addDays(today, i - 7));
   const ref = useRef<HTMLDivElement>(null);
+  const getItems = useAgendaGetter();
+  // Habits repeat almost daily, so only one-off items mark a day as "busy".
+  const busy = new Set(days.filter((d) => getItems(d).some((i) => i.kind !== 'habit' && !i.done)));
   useEffect(() => {
     const strip = ref.current;
     const sel = strip?.querySelector<HTMLElement>('.selected');
@@ -32,6 +35,7 @@ function WeekStrip({ value, onChange }: { value: string; onChange: (d: string) =
         >
           <span>{weekdayNarrow(d)}</span>
           <strong>{Number(d.slice(8))}</strong>
+          <i className={`day-dot ${busy.has(d) ? 'on' : ''}`} aria-hidden />
         </button>
       ))}
     </div>
