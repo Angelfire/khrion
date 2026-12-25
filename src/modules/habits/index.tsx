@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleCheck, Pencil, Plus, Trash } from 'lucide-react';
+import { Flame, Pencil, Plus, Trash } from 'lucide-react';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, parseISODate, todayISO, toISODate } from '../../core/date';
 import { fmtDays, WEEK_ORDER, WEEKDAY_LETTERS } from '../../core/kinds';
@@ -302,7 +302,7 @@ function HabitsPage() {
 export const habitsModule: ModuleDefinition = {
   id: 'habits',
   name: 'Hábitos',
-  icon: CircleCheck,
+  icon: Flame,
   color: COLOR,
   description: 'Hábitos simples o con contador (10/20 páginas), rachas amables y mapa de calor.',
   Page: HabitsPage,
