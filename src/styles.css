@@ -2014,17 +2014,6 @@ ul.list {
   color: var(--muted);
   text-transform: capitalize;
 }
-.btn-group-item {
-  width: 3rem;
-  height: 3rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.btn-group-item:hover {
-  background: var(--surface-2);
-}
 .day-picker.teal button.on {
   background: var(--teal-strong);
   border-color: var(--teal-strong);

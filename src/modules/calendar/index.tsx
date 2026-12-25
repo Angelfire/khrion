@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Download, Plus, Trash, Upload } from 'lucide-react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -149,10 +149,12 @@ function CalendarPage() {
 
   const importIcs = async (file: File) => {
     const parsed = parseICS(await file.text());
+    if (!parsed.length) return toast('Ese archivo no tiene eventos que pueda leer. Prueba con uno exportado desde Apple o Google Calendar.');
     useCalendar.getState().addMany(parsed.map(({ category, ...e }) => ({ ...e, cal: CALS.includes(category as never) ? category : 'Personal' })));
     toast(`📥 ${parsed.length} ${parsed.length === 1 ? 'evento importado' : 'eventos importados'}`);
   };
 
+  const fileRef = useRef<HTMLInputElement>(null);
   const monthLabel = new Date(cursor.y, cursor.m, 1).toLocaleDateString('es', { month: 'long', year: 'numeric' });
   const dayItems = getItems(selected);
 
@@ -162,13 +164,23 @@ function CalendarPage() {
         title="Calendario"
         actions={
           <div className="btn-group">
-            <button onClick={exportIcs} aria-label="Exportar .ics" title="Exportar a Apple / Google Calendar">
+            <button onClick={exportIcs} aria-label="Exportar a Apple o Google Calendar" title="Exportar a Apple o Google Calendar">
               <Download size={20} />
             </button>
-            <label className="btn-group-item" aria-label="Importar .ics" title="Importar desde Apple / Google Calendar">
+            <button onClick={() => fileRef.current?.click()} aria-label="Importar desde Apple o Google Calendar" title="Importar desde Apple o Google Calendar">
               <Upload size={20} />
-              <input type="file" accept=".ics,text/calendar" hidden onChange={(e) => e.target.files?.[0] && importIcs(e.target.files[0])} />
-            </label>
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".ics,text/calendar"
+              hidden
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (f) void importIcs(f);
+              }}
+            />
             <button onClick={() => setAdding(true)} aria-label="Nuevo evento">
               <Plus size={24} />
             </button>
