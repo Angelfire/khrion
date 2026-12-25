@@ -151,55 +151,77 @@ function HabitSheet({ id, open, onClose }: { id: string | null; open: boolean; o
   );
 }
 
-const WEEKS = 15;
+const MAX_WEEKS = 15;
 
+/** Monday of the week that contains `iso`. */
+const weekStart = (iso: string) => addDays(iso, -((parseISODate(iso).getDay() + 6) % 7));
+
+/** The map starts the week the oldest habit was created (never a wall of empty months),
+ *  and a habit's days before it existed are blank, not "missed". */
 function Heatmap() {
   const { habits, log } = useHabits();
   const today = todayISO();
-  const offset = (parseISODate(today).getDay() + 6) % 7;
-  const start = addDays(today, -(WEEKS - 1) * 7 - offset);
-  const days = Array.from({ length: WEEKS * 7 }, (_, i) => addDays(start, i));
 
   if (!habits.length) return <Empty>Crea un hábito para ver tu mapa.</Empty>;
 
+  const born = (h: { createdAt: number }) => toISODate(new Date(h.createdAt));
+  const oldest = habits.map(born).sort()[0];
+  const thisWeek = weekStart(today);
+  const span = Math.round((parseISODate(thisWeek).getTime() - parseISODate(weekStart(oldest)).getTime()) / (7 * 86_400_000)) + 1;
+  const weeks = Math.min(MAX_WEEKS, Math.max(1, span));
+  const start = addDays(thisWeek, -(weeks - 1) * 7);
+  const days = Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
+
   const ratio = (date: string) => {
-    const due = habits.filter((h) => isScheduled(h, date));
+    const due = habits.filter((h) => born(h) <= date && isScheduled(h, date));
     return due.length ? due.reduce((sum, h) => sum + Math.min(1, valueOf(log, h.id, date) / h.target), 0) / due.length : 0;
   };
+  const dayLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((l) => (
+    <b key={l} aria-hidden>
+      {l}
+    </b>
+  ));
+  const cell = (d: string, before: boolean, off: boolean, value: number) => (
+    <i
+      key={d}
+      title={d}
+      className={d > today ? 'future' : before ? 'before' : off ? 'off' : ''}
+      style={cssVar('--a', d > today || before ? 0 : 0.12 + value * 0.88)}
+    />
+  );
 
   return (
     <div className="stack">
       <section className="card">
         <h3>Todos los hábitos</h3>
-        <div className="heatmap" style={cssVar('--weeks', WEEKS)}>
-          {days.map((d) => (
-            <i
-              key={d}
-              title={d}
-              className={d > today ? 'future' : ''}
-              style={cssVar('--a', d > today ? 0 : 0.12 + ratio(d) * 0.88)}
-            />
-          ))}
+        {weeks < 3 && <p className="muted small">Tu mapa empieza con tus hábitos: cada día suma una casilla.</p>}
+        <div className="heatmap" style={cssVar('--weeks', weeks)}>
+          {dayLabels}
+          {days.map((d) => cell(d, d < oldest, false, ratio(d)))}
         </div>
       </section>
-      {habits.map((h) => (
-        <section key={h.id} className="card">
-          <div className="row between">
-            <h3>{h.name}</h3>
-            <span className="streak">🔥 {streakOf(h, log)}</span>
-          </div>
-          <div className="heatmap" style={cssVar('--weeks', WEEKS)}>
-            {days.map((d) => (
-              <i
-                key={d}
-                title={d}
-                className={d > today ? 'future' : !isScheduled(h, d) ? 'off' : ''}
-                style={cssVar('--a', d > today ? 0 : 0.12 + Math.min(1, valueOf(log, h.id, d) / h.target) * 0.88)}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+      {habits.map((h) => {
+        const streak = streakOf(h, log);
+        const fresh = !isDone(h, valueOf(log, h.id, today)) && isScheduled(h, today);
+        return (
+          <section key={h.id} className="card">
+            <div className="row between">
+              <h3>{h.name}</h3>
+              {streak > 0 ? (
+                <span className="streak">
+                  <Flame size={14} /> {streak}
+                </span>
+              ) : (
+                fresh && <span className="muted small">Empieza hoy</span>
+              )}
+            </div>
+            <div className="heatmap" style={cssVar('--weeks', weeks)}>
+              {dayLabels}
+              {days.map((d) => cell(d, d < born(h), !isScheduled(h, d), Math.min(1, valueOf(log, h.id, d) / h.target)))}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

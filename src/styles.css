@@ -1385,11 +1385,22 @@ input[type='range'] {
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   gap: 3px;
+  /* a young map stays small instead of stretching a few weeks into giant cells */
+  max-width: calc((var(--weeks, 15) + 1) * 1.5rem + var(--weeks, 15) * 3px);
+}
+.heatmap b {
+  display: grid;
+  place-items: center;
+  font: 500 0.62rem var(--font-mono);
+  color: var(--muted);
 }
 .heatmap i {
   aspect-ratio: 1;
   border-radius: 4px;
   background: color-mix(in srgb, var(--success) calc(var(--a) * 100%), var(--surface-2));
+}
+.heatmap i.before {
+  background: transparent;
 }
 .heatmap i.future {
   background: transparent;
