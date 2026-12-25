@@ -152,7 +152,7 @@ export function Today() {
       )}
 
       <div className="composer-dock">
-        <Composer value={text} onChange={setText} onSubmit={(t) => propose(t)} />
+        <Composer value={text} onChange={setText} onSubmit={(t) => propose(t, date)} />
       </div>
     </div>
   );

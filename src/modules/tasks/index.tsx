@@ -6,9 +6,9 @@ import { navigate } from '../../core/appStore';
 import { cheer, removeWithUndo } from '../../core/toast';
 import { CheckCircle, Chips, Empty, Field, Prio, PRIORITY_LABELS, QuickAdd, Segmented, Sheet, Tabs, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
-import { TAG_COLORS, TASK_TAGS, useTasks, type Task } from './store';
+import { TAG_COLORS, TASK_TAGS, useTasks, useTasksTab, type Task, type TaskTab } from './store';
 
-type Tab = 'today' | 'upcoming' | 'inbox' | 'done';
+type Tab = TaskTab;
 
 const COLOR = KIND_META.task.color;
 
@@ -105,7 +105,8 @@ export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => 
 
 function TasksPage() {
   const { tasks, add, clearDone } = useTasks();
-  const [tab, setTab] = useState<Tab>('today');
+  const tab = useTasksTab((s) => s.tab);
+  const setTab = (t: Tab) => useTasksTab.setState({ tab: t });
   const [editing, setEditing] = useState<string | null>(null);
   const today = todayISO();
 

@@ -79,7 +79,7 @@ export function AddSheet() {
             value={text}
             onChange={setText}
             onSubmit={(t) => {
-              propose(t);
+              propose(t, todayISO()); // same default as the form
               close();
             }}
           />

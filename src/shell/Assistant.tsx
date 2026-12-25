@@ -6,6 +6,8 @@ import { useCapture } from '../core/modules';
 import { DRAFT_KINDS, fmtDays, KIND_META } from '../core/kinds';
 import { toast } from '../core/toast';
 import { fmtRelDay } from '../core/date';
+import { navigate } from '../core/appStore';
+import { useTasksTab } from '../modules/tasks/store';
 import type { Draft, DraftKind } from '../core/types';
 import { Empty, Sheet } from '../core/ui';
 import { MODULES } from '../modules/registry';
@@ -66,7 +68,7 @@ function DraftCard({ draft }: { draft: Draft }) {
         ? [fmtDays(draft.days), draft.time].filter(Boolean).join(' · ')
         : [draft.date && fmtRelDay(draft.date), draft.time && (draft.endTime ? `${draft.time} – ${draft.endTime}` : draft.time)]
             .filter(Boolean)
-            .join(' · ') || 'Sin fecha';
+            .join(' · ') || (draft.kind === 'task' ? 'Sin fecha · va a Bandeja' : 'Sin fecha');
 
   return (
     <div className={`draft-card card ${missing || !draft.title.trim() ? 'warn' : ''}`}>
@@ -166,14 +168,31 @@ export function AssistantSheet() {
     ready.forEach((d) => capture(d));
     record(pending.text, ready.length);
     const saved = `${ready.length} ${ready.length === 1 ? 'elemento creado' : 'elementos creados'}`;
+    // say where undated tasks went, so nothing "vanishes" from the screen you're on
+    const inbox = ready.filter((d) => d.kind === 'task' && !d.date && resolve(d.kind)?.as === 'task').length;
+    const seeInbox = inbox
+      ? {
+          actions: [
+            {
+              label: 'Ver',
+              onClick: () => {
+                useTasksTab.setState({ tab: 'inbox' as const });
+                navigate('tasks');
+              },
+            },
+          ],
+          timeout: 6000,
+        }
+      : undefined;
+    const where = inbox ? ` · ${inbox} en Bandeja` : '';
     if (!held.length) {
       clear();
-      toast(`✨ Listo: ${saved}`);
+      toast(`✨ Listo: ${saved}${where}`, seeInbox);
       return;
     }
     // keep what couldn't be saved on screen instead of dropping it
     ready.forEach((d) => removeDraft(d.id));
-    toast(`✨ ${saved}. ${held.length === 1 ? 'Queda 1' : `Quedan ${held.length}`} por revisar.`);
+    toast(`✨ ${saved}${where}. ${held.length === 1 ? 'Queda 1' : `Quedan ${held.length}`} por revisar.`, seeInbox);
   };
 
   return (

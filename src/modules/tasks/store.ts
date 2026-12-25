@@ -33,6 +33,10 @@ interface TasksState {
   clearDone: () => void;
 }
 
+export type TaskTab = 'today' | 'upcoming' | 'inbox' | 'done';
+/** Which Tareas tab is showing; outside the page so other screens can open a given tab. */
+export const useTasksTab = create<{ tab: TaskTab }>(() => ({ tab: 'today' }));
+
 export const useTasks = create<TasksState>()(
   persist(
     (set) => ({
