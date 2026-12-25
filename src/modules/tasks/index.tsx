@@ -115,8 +115,11 @@ function TasksPage() {
     done: tasks.filter((t) => t.done).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0)),
   };
   lists.today.sort((a, b) => b.priority - a.priority || (a.time ?? '99').localeCompare(b.time ?? '99'));
+  // Same rule as the Hoy screen: what you finished today stays visible, struck through, at the end.
+  const doneToday = tasks.filter((t) => t.done && t.date === today);
+  const allDoneToday = tab === 'today' && !lists.today.length && doneToday.length > 0;
 
-  const list = lists[tab];
+  const list = tab === 'today' ? [...lists.today, ...doneToday] : lists[tab];
   const empty: Record<Tab, string> = {
     today: 'Nada para hoy. Elige algo de la bandeja o descansa 🌿',
     upcoming: 'Nada programado más adelante.',
@@ -146,6 +149,7 @@ function TasksPage() {
             }
           />
         )}
+        {allDoneToday && <p className="muted center-text">Todo hecho por hoy 🌿</p>}
         {list.length ? (
           <div className="list">
             {list.map((t) => (
