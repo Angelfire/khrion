@@ -488,20 +488,25 @@ export function Toaster() {
 function ToastList() {
   const { toasts, close } = Toast.useToastManager<ToastData>();
   return toasts.map((t) => (
-    <Toast.Root key={t.id} toast={t} className="toast">
+    // two or more actions get their own row under the text, so neither gets squeezed
+    <Toast.Root key={t.id} toast={t} className={`toast ${(t.data?.actions?.length ?? 0) > 1 ? 'stacked' : ''}`}>
       <Toast.Title className="grow" />
-      {t.data?.actions?.map((a) => (
-        <button
-          key={a.label}
-          className="btn small"
-          onClick={() => {
-            a.onClick();
-            close(t.id);
-          }}
-        >
-          {a.label}
-        </button>
-      ))}
+      {t.data?.actions?.length ? (
+        <div className="toast-actions">
+          {t.data.actions.map((a) => (
+            <button
+              key={a.label}
+              className="btn small"
+              onClick={() => {
+                a.onClick();
+                close(t.id);
+              }}
+            >
+              {a.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <Toast.Close className="icon-btn" aria-label="Cerrar">
         <X size={18} />
       </Toast.Close>
