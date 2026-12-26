@@ -13,6 +13,12 @@ import { closeToast, toast } from './toast';
  * And a failed save is no longer silent: when the browser refuses a write (storage full, or
  * blocked), a sticky toast says so until a later save of that store gets through. Each save
  * writes the whole store, so the next one that succeeds also carries everything that failed.
+ *
+ * And versions can't wipe data. zustand alone, on a stored version it has no `migrate` for (or one
+ * newer than this build, e.g. a backup made by a later Khrion), logs an error, starts empty and the
+ * next save overwrites what was on disk. Here: older data with no `migrate` loads as it is; newer
+ * data, or a `migrate` that throws, leaves that store untouched on disk (never written again in this
+ * session) and a sticky toast says so.
  */
 
 type Rehydratable = { getState: () => unknown; persist: { rehydrate: () => Promise<void> | void } };
@@ -21,10 +27,41 @@ const stores = new Map<string, Rehydratable>();
 const failing = new Set<string>();
 let failToast: string | null = null;
 
+/** Stores whose saved data this build can't read safely: left on disk as they are. */
+const blocked = new Set<string>();
+const versions = new Map<string, number>();
+/** The schema version this build saves `name` with (0 when the store never set one). */
+export const storeVersion = (name: string) => versions.get(name);
+
+let blockToast: string | null = null;
+const block = (name: string, why: 'newer' | 'broken', err?: unknown) => {
+  console.error(`Khrion: ${name} no se pudo abrir (${why}); no se sobrescribe`, err ?? '');
+  blocked.add(name);
+  if (blockToast) return;
+  blockToast = toast(
+    why === 'newer'
+      ? 'Parte de tus datos se guardó con una versión más nueva de Khrion. No se ha tocado: recarga para actualizar la app.'
+      : 'No se pudo abrir parte de tus datos. Siguen guardados tal cual; descarga una copia en Ajustes antes de seguir.',
+    { sticky: true, onClose: () => (blockToast = null), actions: [{ label: 'Recargar', onClick: () => location.reload() }] },
+  );
+};
+
+type Migrate = (state: unknown, from: number) => unknown;
+const safeMigrate = (name: string, version: number, migrate?: Migrate) => (state: unknown, from: number) => {
+  if (from > version) return block(name, 'newer'); // undefined: the store keeps its defaults
+  if (!migrate) return state; // older and nothing to change: keep it rather than start empty
+  try {
+    return migrate(state, from);
+  } catch (err) {
+    return block(name, 'broken', err);
+  }
+};
+
 const guarded: StateStorage = {
   getItem: (name) => localStorage.getItem(name),
   removeItem: (name) => localStorage.removeItem(name),
   setItem: (name, value) => {
+    if (blocked.has(name)) return;
     try {
       localStorage.setItem(name, value);
     } catch (err) {
@@ -57,7 +94,14 @@ const guarded: StateStorage = {
 
 export const persist = ((config: Parameters<typeof zustandPersist>[0], options: Parameters<typeof zustandPersist>[1]) =>
   (set: never, get: never, api: Rehydratable) => {
-    const opts = { ...options, storage: options.storage ?? createJSONStorage(() => guarded) };
+    const version = options.version ?? 0;
+    versions.set(options.name, version);
+    const opts = {
+      ...options,
+      version,
+      storage: options.storage ?? createJSONStorage(() => guarded),
+      migrate: safeMigrate(options.name, version, options.migrate as Migrate | undefined),
+    } as typeof options;
     const state = (zustandPersist(config, opts) as unknown as (s: never, g: never, a: Rehydratable) => unknown)(set, get, api);
     stores.set(options.name, api);
     return state;

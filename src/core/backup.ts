@@ -1,4 +1,5 @@
 import { fmtMedDate, toISODate, todayISO } from './date';
+import { storeVersion } from './persist';
 import { toast } from './toast';
 
 /** Everything Khrion stores lives under this prefix (zustand persist, one key per store). */
@@ -39,8 +40,9 @@ export interface Backup {
   date: string;
 }
 
-/** Read a backup file; null when it can't be read or isn't a Khrion export. */
-export const readBackup = async (file: File): Promise<Backup | null> => {
+/** Read a backup file; null when it can't be read or isn't a Khrion export, 'newer' when a later
+ *  Khrion made it (this build can't migrate it down, so restoring would only hide that data). */
+export const readBackup = async (file: File): Promise<Backup | 'newer' | null> => {
   let data: unknown;
   try {
     data = JSON.parse(await file.text());
@@ -52,6 +54,12 @@ export const readBackup = async (file: File): Promise<Backup | null> => {
   // every store is saved by zustand persist as { state, version }
   const valid = entries.length > 0 && entries.every(([, v]) => !!v && typeof v === 'object' && 'state' in v);
   if (!valid) return null;
+  const newer = entries.some(([k, v]) => {
+    const own = storeVersion(k);
+    const saved = (v as { version?: unknown }).version;
+    return own !== undefined && typeof saved === 'number' && saved > own;
+  });
+  if (newer) return 'newer';
   const named = file.name.match(/\d{4}-\d{2}-\d{2}/)?.[0];
   return { entries, date: named ?? toISODate(new Date(file.lastModified)) };
 };

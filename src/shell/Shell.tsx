@@ -275,8 +275,12 @@ function DataCard() {
   const pick = async (file: File) => {
     const parsed = await readBackup(file);
     if (errorToast.current) toastManager.close(errorToast.current);
-    if (!parsed) {
-      errorToast.current = toast('Ese archivo no es una copia de Khrion. Elige el .json que descargaste con Exportar.');
+    if (!parsed || parsed === 'newer') {
+      errorToast.current = toast(
+        parsed
+          ? 'Esa copia es de una versión más nueva de Khrion. Recarga la app para actualizarla y vuelve a intentarlo.'
+          : 'Ese archivo no es una copia de Khrion. Elige el .json que descargaste con Exportar.',
+      );
       importRef.current?.focus();
       return;
     }
