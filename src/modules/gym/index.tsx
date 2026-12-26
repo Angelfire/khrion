@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist } from '../../core/persist';
 import { Dumbbell, Repeat, Trash, X } from 'lucide-react';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { fmtDuration, fmtShortDay, todayISO, uid } from '../../core/date';

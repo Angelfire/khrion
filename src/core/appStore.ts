@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist } from './persist';
 import { goBack, pushLayer, resetLayers } from './history';
 
 export type Theme = 'system' | 'light' | 'dark';

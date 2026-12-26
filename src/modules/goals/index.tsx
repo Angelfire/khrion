@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CalendarDays, Flame, Plus, Target, Trash, X } from 'lucide-react';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist } from '../../core/persist';
 import type { ModuleDefinition } from '../../core/types';
 import { parseISODate, uid } from '../../core/date';
 import { useIsEnabled } from '../../core/modules';

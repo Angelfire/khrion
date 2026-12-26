@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ListTodo, Pin, Plus, Search, Share, StickyNote, Trash, WandSparkles, FileText } from 'lucide-react';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist } from '../../core/persist';
 import type { ModuleDefinition } from '../../core/types';
 import { fmtMedDate, fmtWhen, toISODate, uid } from '../../core/date';
 import { removeWithUndo, toast } from '../../core/toast';

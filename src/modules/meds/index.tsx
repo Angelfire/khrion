@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Pencil, Pill, Plus, Trash, X } from 'lucide-react';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist } from '../../core/persist';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtTime, parseISODate, todayISO, toMs, uid } from '../../core/date';
 import { dayValues, daysFrom, fmtDays, KIND_META, WEEK_ORDER, WEEKDAY_LETTERS, WEEKDAY_NAMES } from '../../core/kinds';
