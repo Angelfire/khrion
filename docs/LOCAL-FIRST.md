@@ -1,7 +1,8 @@
 # Local-first review
 
-How Khrion stores data today, measured against local-first software (lofi.so, and the Ink & Switch
-"seven ideals" it points to), and what to change, in order.
+How Khrion stores data today, measured against local-first software (lofi.so, and the seven ideals
+of Ink & Switch's essay "Local-first software: You own your data, in spite of the cloud", 2019), and
+what to change, in order.
 
 PRODUCT.md already commits to this: *"Private and local. Data lives on the device. An account is
 optional and only for syncing between devices"* and *"Your data stays yours. Local first; sync is opt-in."*
@@ -21,15 +22,25 @@ optional and only for syncing between devices"* and *"Your data stays yours. Loc
 
 ## Against the seven ideals
 
-| Ideal | Today | Notes |
+| Ideal (essay's names) | Today | Notes |
 |---|---|---|
-| 1. Fast (no spinners) | ✅ | All reads are local and synchronous. |
-| 2. Multi-device | ❌ | Only by exporting a file and importing it on the other device, which replaces everything there. |
-| 3. Works offline | ✅ | Service worker + local data. |
-| 4. Collaboration | n/a | A single-person planner; not a goal. |
-| 5. The long now | ⚠️ | Plain JSON export is good. But the data lives only in one browser profile; Safari can evict script storage of non-installed sites after 7 days without use. |
-| 6. Security & privacy | ⚠️ | Never leaves the device (good). Stored in plain text, so medication and journal entries are readable by any script on the origin or anyone with the unlocked device. |
-| 7. Ownership & control | ✅ | Export / import / delete are all in Ajustes. |
+| 1. No spinners: your work at your fingertips | ✅ | All reads and writes are local and synchronous. |
+| 2. Your work is not trapped on one device | ❌ | Only by exporting a file and importing it on the other device, which replaces everything there. |
+| 3. The network is optional | ✅ | Service worker + local data; nothing needs the network. |
+| 4. Seamless collaboration with your colleagues | n/a | A single-person planner; not a goal. |
+| 5. The Long Now | ⚠️ | The export is plain JSON, which the essay lists among archival formats (with XML and SQLite). But the only live copy is one browser profile. |
+| 6. Security and privacy by default | ⚠️ | Never leaves the device (good). Stored in plain text, so medication and journal entries are readable by any script on the origin or anyone with the unlocked device. |
+| 7. You retain ultimate ownership and control | ✅ | Export, import and delete are all in Ajustes, with no lock-in. |
+
+On the storage itself the essay is blunt: in many browsers clearing cookies also deletes localStorage,
+which makes it "unsuitable for storing data of any long-term importance." Safari adds a 7-day cap on
+script storage for sites that aren't installed. Khrion asks for persistent storage and nudges
+installing, which helps, but localStorage stays the weakest link.
+
+The essay's model for servers fits Khrion's "sync is opt-in": servers are not the source of truth but
+"cloud peers" that keep a copy, forward changes to devices that come online later and act as backups,
+ideally holding only end-to-end encrypted data. In exchange for ownership the person takes on
+backups, so the app should make them easy.
 
 ## Risks found in the code
 
@@ -73,7 +84,9 @@ some server or relay, so it changes the "Nada sale de tu dispositivo" copy in Aj
 - **File-based, no server:** a merge-aware import (by item id and update time) instead of
   replace-only. The smallest step, and it fixes multi-device by hand.
 - **CRDT + relay:** keep data in Automerge, Yjs or Loro documents and sync through a relay (e.g.
-  Y-Sweet, or Automerge's sync server). Conflicts resolve automatically.
+  Y-Sweet, or Automerge's sync server). Concurrent edits to different items merge cleanly; only two
+  devices changing the same field of the same item need a rule (last writer wins is fine for a
+  planner). The essay's caveats: history grows, and CRDT libraries are younger than classic stacks.
 - **End-to-end encrypted sync:** Evolu, or a CRDT relay with client-side encryption, so the server
   only ever sees ciphertext. Fits "private and local" best, and is the most work.
 
@@ -83,7 +96,8 @@ once accounts and sync are decided.
 ## Sources
 
 - lofi.so, its learn page and directory: https://lofi.so/, https://lofi.so/learn, https://lofi.so/directory
-- Ink & Switch, "Local-first software" (the seven ideals): https://www.inkandswitch.com/local-first/
+- Ink & Switch, "Local-first software: You own your data, in spite of the cloud" (Kleppmann, Wiggins,
+  van Hardenberg, McGranaghan, 2019): https://www.inkandswitch.com/essay/local-first/
 - Dexie.js https://dexie.org/ · Automerge https://automerge.org/ · Yjs https://yjs.dev/ · Loro
   https://loro.dev/ · Y-Sweet https://lofi.so/directory/projects/y-sweet · Evolu
   https://lofi.so/directory/projects/evolu
