@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { storageKind, usage } from './db';
 
 /**
  * Everything Khrion keeps lives in this browser, so how safe that storage is matters:
@@ -78,6 +79,29 @@ export function useStorageSafety() {
   }, []);
 
   return { safety, canInstall };
+}
+
+/** localStorage's cap is per site, about 5 million characters in Chrome, Firefox and Safari. */
+const LOCAL_LIMIT = 5_000_000;
+
+/** How much room Khrion's data takes, and how much the browser gives it: IndexedDB's share comes
+ *  from `navigator.storage.estimate()` (the whole site, caches included), localStorage's is fixed. */
+export function useStorageUse() {
+  const [use, setUse] = useState<{ used: number; limit: number } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const used = usage();
+    if (storageKind() === 'localstorage') setUse({ used, limit: LOCAL_LIMIT });
+    else
+      void navigator.storage
+        ?.estimate?.()
+        .then(({ quota }) => alive && quota && setUse({ used, limit: quota }))
+        .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return use;
 }
 
 /** Only in builds: a dev server under a service worker would serve stale modules. */

@@ -146,7 +146,7 @@ function TasksPage() {
       >
         {tab !== 'done' && (
           <QuickAdd
-            placeholder={tab === 'inbox' ? 'Vacía tu cabeza aquí…' : 'Nueva tarea…'} aria-label="Nueva tarea"
+            placeholder={tab === 'inbox' ? 'Vacía tu cabeza aquí…' : 'Nueva tarea…'}
             onAdd={(title) =>
               add({ title, date: tab === 'today' ? today : tab === 'upcoming' ? addDays(today, 1) : undefined })
             }

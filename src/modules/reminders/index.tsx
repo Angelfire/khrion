@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Bell, Trash } from 'lucide-react';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist } from '../../core/persist';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { fmtTime, fmtWhen, toISODate, toLocalInput, toMs, uid } from '../../core/date';
 import { navigate } from '../../core/appStore';

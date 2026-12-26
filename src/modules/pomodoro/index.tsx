@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { CirclePlus, Pause, Play, RotateCcw, Settings, Timer, X } from 'lucide-react';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist } from '../../core/persist';
 import type { ModuleDefinition } from '../../core/types';
 import { fmtDuration, fmtMedDate } from '../../core/date';
 import { useIsEnabled } from '../../core/modules';

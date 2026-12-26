@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BookOpen, FileText } from 'lucide-react';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist } from '../../core/persist';
 import type { ModuleDefinition } from '../../core/types';
 import { addDays, daysBetween, fmtDay, todayISO } from '../../core/date';
 import { Empty, Sheet, ToggleChip, ToggleChips, TopBar } from '../../core/ui';

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist } from './persist';
 import { parse } from './assistant';
 import type { Draft } from './types';
 

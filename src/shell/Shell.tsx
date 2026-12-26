@@ -1,12 +1,13 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, CalendarDays, Check, Download, LayoutGrid, Plus, Settings as Gear, ShieldCheck, Sparkles, Upload, X } from 'lucide-react';
 import { useApp, type Theme } from '../core/appStore';
 import { useCapture, useEnabledModules } from '../core/modules';
 import { Toast } from '@base-ui/react/toast';
-import { toast, toastManager, type ToastData } from '../core/toast';
+import { toast, toastManager, toasterMounted, type ToastData } from '../core/toast';
 import { addMinutes, daysBetween, fmtMedDate, toISODate, todayISO, uid } from '../core/date';
 import { exportData, lastExport, readBackup, restoreBackup, type Backup } from '../core/backup';
-import { isIOS, promptInstall, useStorageSafety } from '../core/storage';
+import { replaceAll } from '../core/db';
+import { isIOS, promptInstall, useStorageSafety, useStorageUse } from '../core/storage';
 import { KIND_META } from '../core/kinds';
 import type { DraftKind } from '../core/types';
 import { ChoiceGroup, ChoiceItem, ConfirmButton, ConfirmDialog, cssVar, Field, RoundBtn, Segmented, Sheet, ToggleChip, ToggleChips, TopBar } from '../core/ui';
@@ -263,6 +264,29 @@ function StorageSafetyNote() {
   );
 }
 
+const kb = new Intl.NumberFormat('es', { maximumFractionDigits: 0 });
+const mb = new Intl.NumberFormat('es', { maximumFractionDigits: 1 });
+/** Text is mostly one byte per character, so characters read as bytes closely enough. */
+const fmtSize = (n: number) => (n < 1_000_000 ? `${kb.format(Math.max(1, n / 1000))} KB` : `${mb.format(n / 1_000_000)} MB`);
+
+/** How much of the browser's room for Khrion is in use; a warning once it's getting full. */
+function StorageUse() {
+  const use = useStorageUse();
+  if (!use) return null;
+  const { used } = use;
+  const share = used / use.limit;
+  const pct = share < 0.01 ? 'menos del 1 %' : `el ${Math.round(share * 100)} %`;
+  if (share < 0.7) return <p className="muted small">Tus datos ocupan {fmtSize(used)}, {pct} del espacio que el navegador da a Khrion.</p>;
+  return (
+    <div className="banner subtle" role="note">
+      <span>
+        Tus datos ocupan {fmtSize(used)}, {pct} del espacio que el navegador da a Khrion. Cuando se llene, los cambios nuevos no se
+        podrán guardar: descarga una copia y borra lo que ya no necesites.
+      </span>
+    </div>
+  );
+}
+
 function DataCard() {
   const fileRef = useRef<HTMLInputElement>(null);
   const importRef = useRef<HTMLButtonElement>(null);
@@ -275,8 +299,12 @@ function DataCard() {
   const pick = async (file: File) => {
     const parsed = await readBackup(file);
     if (errorToast.current) toastManager.close(errorToast.current);
-    if (!parsed) {
-      errorToast.current = toast('Ese archivo no es una copia de Khrion. Elige el .json que descargaste con Exportar.');
+    if (!parsed || parsed === 'newer') {
+      errorToast.current = toast(
+        parsed
+          ? 'Esa copia es de una versión más nueva de Khrion. Recarga la app para actualizarla y vuelve a intentarlo.'
+          : 'Ese archivo no es una copia de Khrion. Elige el .json que descargaste con Exportar.',
+      );
       importRef.current?.focus();
       return;
     }
@@ -292,6 +320,7 @@ function DataCard() {
         Todo se guarda en este navegador. Nada sale de tu dispositivo, así que una copia es tu red de seguridad.
       </p>
       <StorageSafetyNote />
+      <StorageUse />
       <p className="muted small">
         {ago === null ? 'Aún no has descargado una copia' : `Última copia: ${ago === 0 ? 'hoy' : ago === 1 ? 'ayer' : `hace ${ago} días`}`}
       </p>
@@ -327,12 +356,7 @@ function DataCard() {
           title="¿Borrar todos tus datos?"
           description="Se eliminan tus módulos, tareas, notas y registros de este navegador. No se puede deshacer; si quieres conservarlos, exporta antes."
           confirmLabel="Borrar todo"
-          onConfirm={() => {
-            Object.keys(localStorage)
-              .filter((k) => k.startsWith('khrion:'))
-              .forEach((k) => localStorage.removeItem(k));
-            location.reload();
-          }}
+          onConfirm={() => void replaceAll([])}
         >
           Borrar todo
         </ConfirmButton>
@@ -348,7 +372,7 @@ function DataCard() {
             : undefined
         }
         confirmLabel="Reemplazar mis datos"
-        onConfirm={() => backup && restoreBackup(backup)}
+        onConfirm={() => backup && void restoreBackup(backup)}
       />
     </section>
   );
@@ -474,6 +498,8 @@ export function Onboarding() {
 /* ---------- Toasts ---------- */
 
 export function Toaster() {
+  // runs after Toast.Provider's own effect has subscribed to the manager
+  useEffect(toasterMounted, []);
   return (
     <Toast.Provider toastManager={toastManager} limit={3}>
       <Toast.Portal>
