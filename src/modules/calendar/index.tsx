@@ -5,7 +5,7 @@ import { persist } from 'zustand/middleware';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, addMinutes, fmtDay, hhmm, todayISO, toISODate, uid } from '../../core/date';
 import { sinkSettled, useAgendaGetter } from '../../core/modules';
-import { AgendaRow, Chips, Empty, Field, Sheet, TopBar, useLastId } from '../../core/ui';
+import { AgendaRow, Chips, cssVar, Empty, Field, Sheet, TopBar, useLastId } from '../../core/ui';
 import { downloadFile, parseICS, toICS } from '../../core/ics';
 import { removeWithUndo, toast } from '../../core/toast';
 import { KIND_META } from '../../core/kinds';
@@ -217,7 +217,7 @@ function CalendarPage() {
                 <span className="cal-num">{Number(iso.slice(8))}</span>
                 <span className="cal-dots">
                   {items.slice(0, 4).map((i) => (
-                    <i key={`${i.moduleId}-${i.id}`} style={{ background: i.tag?.color ?? KIND_META[i.kind].color }} />
+                    <i key={`${i.moduleId}-${i.id}`} style={cssVar('--kc', i.tag?.color ?? KIND_META[i.kind].color)} />
                   ))}
                 </span>
               </button>

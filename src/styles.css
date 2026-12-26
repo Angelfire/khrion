@@ -1531,6 +1531,11 @@ input[type='range'] {
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  background: var(--kc);
+}
+/* same ink mix as the row icons: a light hue alone is under 3:1 on the near-white cells */
+[data-theme='light'] .cal-dots i {
+  background: color-mix(in srgb, var(--kc) 70%, var(--text));
 }
 
 /* ---------- habits heatmap ---------- */
