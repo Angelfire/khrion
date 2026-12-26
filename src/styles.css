@@ -1101,6 +1101,12 @@ input[type='range'] {
 .composer input:focus {
   box-shadow: none;
 }
+/* the field itself drops its ring, so the pill carries focus: a strong rim (≥3:1 in both themes)
+   plus the soft halo every other field shows, over the dock's own drop shadow */
+.composer:focus-within {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 6px 24px rgba(60, 40, 20, 0.08);
+}
 .send-btn {
   width: 3.2rem;
   height: 3.2rem;
