@@ -109,11 +109,23 @@ export function Today() {
   const [date, setDate] = useState(today);
   const [hidden, setHidden] = useState<Set<ItemKind>>(new Set());
   const items = useAgenda(date);
+  // re-read the agenda each minute (and on return to the app): an event that just ended steps back
+  const [, setMinute] = useState(0);
+  useEffect(() => {
+    const tick = () => setMinute((m) => m + 1);
+    const i = setInterval(tick, 60_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(i);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, []);
   const undated = useUndated();
 
   const kinds = KIND_ORDER.filter((k) => items.some((i) => i.kind === k));
-  // finished items sink to the end (stable), so what's still open leads the list
-  const settled = (i: AgendaItem) => Boolean(i.done || i.skipped);
+  // finished items, skipped doses and events already over sink to the end (stable), so what's
+  // still ahead leads the list
+  const settled = (i: AgendaItem) => Boolean(i.done || i.skipped || i.past);
   const visible = items.filter((i) => !hidden.has(i.kind)).sort((a, b) => Number(settled(a)) - Number(settled(b)));
   // the day's progress counts only what you check off (filters included): an event passing,
   // or a dose skipped, isn't something you did, so neither pads the count
