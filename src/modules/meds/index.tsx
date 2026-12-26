@@ -111,6 +111,7 @@ function MedScheduler() {
           sticky: true,
           actions: [
             { label: 'Tomada', onClick: () => useMeds.getState().mark(d.med.id, date, d.time, 'taken') },
+            { label: 'Omitir', onClick: () => useMeds.getState().mark(d.med.id, date, d.time, 'skipped') },
             {
               label: '+10 min',
               onClick: () => {
