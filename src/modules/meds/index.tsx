@@ -5,9 +5,9 @@ import { persist } from 'zustand/middleware';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtTime, parseISODate, todayISO, toMs, uid } from '../../core/date';
 import { dayValues, daysFrom, fmtDays, KIND_META, WEEK_ORDER, WEEKDAY_LETTERS, WEEKDAY_NAMES } from '../../core/kinds';
-import { notify, toast } from '../../core/toast';
+import { notify, removeWithUndo, toast } from '../../core/toast';
 import { NotifyNote } from '../../core/NotifyNote';
-import { ConfirmButton, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar, useLastId } from '../../core/ui';
+import { cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar, useLastId } from '../../core/ui';
 
 interface Med {
   id: string;
@@ -28,7 +28,6 @@ interface MedsState {
   /** log[medId][date][time] */
   log: Record<string, Record<string, Record<string, DoseStatus>>>;
   save: (m: Omit<Med, 'id' | 'createdAt'> & { id?: string }) => void;
-  remove: (id: string) => void;
   mark: (id: string, date: string, time: string, status: DoseStatus['status'] | null) => void;
 }
 
@@ -45,7 +44,6 @@ const useMeds = create<MedsState>()(
             ? { meds: s.meds.map((x) => (x.id === m.id ? { ...x, ...m } : x)) }
             : { meds: [...s.meds, { ...m, id: uid(), createdAt: Date.now() }] },
         ),
-      remove: (id) => set((s) => ({ meds: s.meds.filter((m) => m.id !== id) })),
       mark: (id, date, time, status) =>
         set((s) => {
           const day = { ...s.log[id]?.[date] };
@@ -148,7 +146,7 @@ function MedOverlay() {
 }
 
 function MedSheet({ med, open, onClose }: { med?: Med; open: boolean; onClose: () => void }) {
-  const { save, remove } = useMeds();
+  const { save } = useMeds();
   const [d, setD] = useState<Omit<Med, 'id' | 'createdAt'> & { id?: string }>(med ?? { name: '', dose: '', times: ['08:00'] });
   const patch = (p: Partial<Med>) => setD({ ...d, ...p });
 
@@ -195,22 +193,21 @@ function MedSheet({ med, open, onClose }: { med?: Med; open: boolean; onClose: (
             ))}
           </ToggleChips>
         </Field>
-        <textarea rows={2} placeholder="Notas (con comida, etc.)" value={d.notes ?? ''} onChange={(e) => patch({ notes: e.target.value || undefined })} />
+        <textarea rows={2} placeholder="Notas (con comida, etc.)" aria-label="Notas" value={d.notes ?? ''} onChange={(e) => patch({ notes: e.target.value || undefined })} />
         <p className="muted small">Khrion no da consejo médico. Sigue siempre las indicaciones de tu profesional de salud.</p>
         <div className="row between">
           {med ? (
-            <ConfirmButton
+            // same rule as every other item: delete at once, with Deshacer (its dose log stays, so undo is whole)
+            <button
+              type="button"
               className="btn ghost danger"
-              title={`¿Borrar «${med.name}»?`}
-              description="Dejará de avisarte y saldrá de Hoy. No se puede deshacer."
-              confirmLabel="Borrar medicamento"
-              onConfirm={() => {
-                remove(med.id);
+              onClick={() => {
+                removeWithUndo(useMeds, 'meds', med.id, med.name);
                 onClose();
               }}
             >
               <Trash size={18} /> Borrar
-            </ConfirmButton>
+            </button>
           ) : (
             <span />
           )}
