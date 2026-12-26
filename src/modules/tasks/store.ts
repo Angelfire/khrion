@@ -30,8 +30,12 @@ interface TasksState {
   update: (id: string, patch: Partial<Task>) => void;
   toggle: (id: string) => void;
   remove: (id: string) => void;
-  clearDone: () => void;
 }
+
+export type TaskTab = 'today' | 'upcoming' | 'inbox' | 'done';
+/** Which Tareas tab is showing and which task is open; outside the page so other screens
+ *  (Hoy, the capture toast) can open a tab or a task's editor. */
+export const useTasksTab = create<{ tab: TaskTab; editing: string | null }>(() => ({ tab: 'today', editing: null }));
 
 export const useTasks = create<TasksState>()(
   persist(
@@ -48,7 +52,6 @@ export const useTasks = create<TasksState>()(
           tasks: s.tasks.map((t) => (t.id === id ? { ...t, done: !t.done, doneAt: t.done ? undefined : Date.now() } : t)),
         })),
       remove: (id) => set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) })),
-      clearDone: () => set((s) => ({ tasks: s.tasks.filter((t) => !t.done) })),
     }),
     { name: 'khrion:tasks' },
   ),

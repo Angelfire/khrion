@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ModuleDefinition } from '../../core/types';
 import { addDays, daysBetween, fmtDay, todayISO } from '../../core/date';
-import { Empty, Sheet, TopBar } from '../../core/ui';
+import { Empty, Sheet, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
 import { summarize } from '../../core/textTools';
 
 interface Entry {
@@ -33,6 +33,7 @@ const useJournal = create<JournalState>()(
 );
 
 const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
+const MOOD_NAMES = ['Muy mal', 'Mal', 'Normal', 'Bien', 'Muy bien'];
 const PROMPTS = [
   '¿Qué salió bien hoy, aunque sea pequeño?',
   '¿Qué te está ocupando la cabeza ahora mismo?',
@@ -71,23 +72,24 @@ function JournalPage() {
             </button>
           )}
         </div>
-        <div className="moods">
+        <ToggleChips
+          className="moods"
+          multiple={false}
+          value={entry?.mood ? [String(entry.mood)] : []}
+          onChange={(v) => save(date, { mood: v[0] ? Number(v[0]) : undefined })}
+          label="Ánimo"
+        >
           {MOODS.map((m, i) => (
-            <button
-              key={m}
-              className={`mood ${entry?.mood === i + 1 ? 'active' : ''}`}
-              onClick={() => save(date, { mood: entry?.mood === i + 1 ? undefined : i + 1 })}
-              aria-label={`Ánimo ${i + 1}`}
-            >
+            <ToggleChip key={m} value={String(i + 1)} className={`mood ${entry?.mood === i + 1 ? 'active' : ''}`} label={MOOD_NAMES[i]}>
               {m}
-            </button>
+            </ToggleChip>
           ))}
-        </div>
+        </ToggleChips>
         <p className="muted">{prompt}</p>
         <textarea
           className="journal-text"
           rows={8}
-          placeholder="Escribe sin filtro. Nadie más lo ve."
+          placeholder="Escribe sin filtro. Nadie más lo ve." aria-label="Entrada del diario"
           value={entry?.text ?? ''}
           onChange={(e) => save(date, { text: e.target.value })}
         />

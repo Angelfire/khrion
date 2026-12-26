@@ -5,8 +5,8 @@ import { persist } from 'zustand/middleware';
 import type { ModuleDefinition } from '../../core/types';
 import { parseISODate, uid } from '../../core/date';
 import { useIsEnabled } from '../../core/modules';
-import { toast } from '../../core/toast';
-import { CheckCircle, Chips, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, TopBar } from '../../core/ui';
+import { removeWithUndo, toast } from '../../core/toast';
+import { CheckCircle, Chips, cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, ToggleChip, ToggleChips, TopBar } from '../../core/ui';
 import { completionRate, streakOf, useHabits } from '../habits/store';
 
 interface Milestone {
@@ -91,7 +91,7 @@ const fmtLong = (iso: string) => parseISODate(iso).toLocaleDateString('es', { da
 const blank = (): GoalDraft => ({ title: '', category: 'Personal', progress: 0, milestones: [], habitIds: [], done: false });
 
 function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClose: () => void }) {
-  const { save, remove } = useGoals();
+  const { save } = useGoals();
   const habits = useHabits((s) => s.habits);
   const habitsOn = useIsEnabled('habits');
   const [d, setD] = useState<GoalDraft>(goal ?? blank());
@@ -118,9 +118,9 @@ function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClos
           onClose();
         }}
       >
-        <input className="input-lg" placeholder="¿Qué quieres lograr?" value={d.title} autoFocus onChange={(e) => patch({ title: e.target.value })} />
-        <textarea rows={2} placeholder="¿Por qué importa? (opcional)" value={d.description ?? ''} onChange={(e) => patch({ description: e.target.value })} />
-        <Field label="Categoría">
+        <input className="input-lg" placeholder="¿Qué quieres lograr?" aria-label="Meta" value={d.title} autoFocus onChange={(e) => patch({ title: e.target.value })} />
+        <textarea rows={2} placeholder="¿Por qué importa? (opcional)" aria-label="Por qué importa (opcional)" value={d.description ?? ''} onChange={(e) => patch({ description: e.target.value })} />
+        <Field label="Categoría" group>
           <Chips options={CATEGORIES} value={d.category as never} colors={CAT_COLORS} onChange={(c) => patch({ category: c ?? 'Personal' })} />
         </Field>
         <Field label="Fecha objetivo">
@@ -134,6 +134,7 @@ function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClos
                 <CheckCircle
                   done={m.done}
                   color={CAT_COLORS[d.category]}
+                  label={m.title || 'Hito'}
                   onClick={() => patch({ milestones: d.milestones.map((x) => (x.id === m.id ? { ...x, done: !x.done } : x)) })}
                 />
                 <input
@@ -152,7 +153,7 @@ function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClos
             ))}
             <div className="quick-add">
               <input
-                placeholder="Nuevo hito (Enter)"
+                placeholder="Nuevo hito (Enter)" aria-label="Nuevo hito"
                 value={step}
                 onChange={(e) => setStep(e.target.value)}
                 onKeyDown={(e) => {
@@ -184,24 +185,15 @@ function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClos
         )}
 
         {habitsOn && (
-          <Field label="Hábitos que la impulsan">
+          <Field label="Hábitos que la impulsan" group>
             {habits.length ? (
-              <div className="row wrap">
-                {habits.map((h) => {
-                  const on = d.habitIds.includes(h.id);
-                  return (
-                    <button
-                      type="button"
-                      key={h.id}
-                      className={`chip ${on ? 'active' : ''}`}
-                      style={cssVar('--c', '#5cb15c')}
-                      onClick={() => patch({ habitIds: on ? d.habitIds.filter((x) => x !== h.id) : [...d.habitIds, h.id] })}
-                    >
-                      <Flame size={14} /> {h.name}
-                    </button>
-                  );
-                })}
-              </div>
+              <ToggleChips value={d.habitIds} onChange={(habitIds) => patch({ habitIds })}>
+                {habits.map((h) => (
+                  <ToggleChip key={h.id} value={h.id} className={`chip ${d.habitIds.includes(h.id) ? 'active' : ''}`} style={cssVar('--c', '#5cb15c')}>
+                    <Flame size={14} /> {h.name}
+                  </ToggleChip>
+                ))}
+              </ToggleChips>
             ) : (
               <span className="muted small">Crea hábitos para enlazarlos aquí.</span>
             )}
@@ -214,7 +206,7 @@ function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClos
               type="button"
               className="btn ghost danger"
               onClick={() => {
-                remove(goal.id);
+                removeWithUndo(useGoals, 'goals', goal.id, goal.title);
                 onClose();
               }}
             >
@@ -273,7 +265,7 @@ function GoalCard({ g, onOpen }: { g: Goal; onOpen: () => void }) {
 
       {next && (
         <div className="milestone-row next">
-          <CheckCircle color={color} onClick={() => toggleMilestone(g.id, next.id)} label="Completar hito" />
+          <CheckCircle color={color} onClick={() => toggleMilestone(g.id, next.id)} label={next.title} />
           <span className="grow">
             <span className="muted small">Siguiente paso</span>
             <br />
@@ -301,9 +293,11 @@ function GoalsPage() {
   const [cat, setCat] = useState<string>('all');
   const [sheet, setSheet] = useState<{ open: boolean; id?: string }>({ open: false });
 
+  // filters only earn their place once there's something to sift; until then, show everything
+  const filtering = goals.length > 1;
   const visible = goals
-    .filter((g) => (status === 'all' ? true : status === 'done' ? g.done : !g.done))
-    .filter((g) => cat === 'all' || g.category === cat)
+    .filter((g) => !filtering || (status === 'all' ? true : status === 'done' ? g.done : !g.done))
+    .filter((g) => !filtering || cat === 'all' || g.category === cat)
     .sort((a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999'));
 
   return (
@@ -316,19 +310,21 @@ function GoalsPage() {
           </RoundBtn>
         }
       />
-      <div className="row">
-        <select className="pill-select" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
-          <option value="active">Activas</option>
-          <option value="done">Cumplidas</option>
-          <option value="all">Todas</option>
-        </select>
-        <select className="pill-select" value={cat} onChange={(e) => setCat(e.target.value)}>
-          <option value="all">Todas las categorías</option>
-          {CATEGORIES.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-      </div>
+      {filtering && (
+        <div className="row">
+          <select className="pill-select" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
+            <option value="active">Activas</option>
+            <option value="done">Cumplidas</option>
+            <option value="all">Todas</option>
+          </select>
+          <select className="pill-select" value={cat} onChange={(e) => setCat(e.target.value)}>
+            <option value="all">Todas las categorías</option>
+            {CATEGORIES.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {visible.length ? (
         <div className="list">
@@ -337,7 +333,14 @@ function GoalsPage() {
           ))}
         </div>
       ) : (
-        <Empty>{goals.length ? 'Nada con estos filtros.' : 'Una meta grande se cumple con pasos pequeños. ¿Cuál es la tuya?'}</Empty>
+        <Empty>
+          {goals.length ? 'Nada con estos filtros.' : 'Una meta grande se cumple con pasos pequeños. ¿Cuál es la tuya?'}
+          {!goals.length && (
+            <button className="btn primary" onClick={() => setSheet({ open: true })}>
+              <Plus size={18} /> Nueva meta
+            </button>
+          )}
+        </Empty>
       )}
 
       <GoalSheet

@@ -6,6 +6,8 @@ import type { ModuleDefinition } from './core/types';
 import { AddSheet, BottomNav, Modules, Onboarding, Settings, Toaster } from './shell/Shell';
 import { Today } from './shell/Today';
 import { AssistantSheet } from './shell/Assistant';
+import { announceRestore } from './core/backup';
+import { protectStorage } from './core/storage';
 
 function useTheme() {
   const theme = useApp((s) => s.theme);
@@ -14,7 +16,7 @@ function useTheme() {
     const apply = () => {
       const t = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme;
       document.documentElement.dataset.theme = t;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0e0e10' : '#faf8f4');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0a0d14' : '#eae9e6');
     };
     apply();
     mq.addEventListener('change', apply);
@@ -25,6 +27,12 @@ function useTheme() {
 export function App() {
   const { enabled, view, onboarded } = useApp();
   useTheme();
+  // child effects (the Toaster) run first, so the toast has somewhere to show
+  useEffect(announceRestore, []);
+  // once there's something to keep, ask the browser not to evict it
+  useEffect(() => {
+    if (onboarded) void protectStorage();
+  }, [onboarded]);
 
   const modules = useMemo(() => enabled.map(getModule).filter((m): m is ModuleDefinition => Boolean(m)), [enabled]);
 
@@ -49,6 +57,7 @@ export function App() {
       <AddSheet />
       <AssistantSheet />
       {modules.map((m) => m.Background && <m.Background key={m.id} />)}
+      {modules.map((m) => m.Overlay && <m.Overlay key={m.id} />)}
       <Toaster />
     </ModulesContext.Provider>
   );

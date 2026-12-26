@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ModuleDefinition } from '../../core/types';
 import { fmtMedDate, fmtWhen, toISODate, uid } from '../../core/date';
-import { toast } from '../../core/toast';
+import { removeWithUndo, toast } from '../../core/toast';
 import { Empty, Sheet, TopBar } from '../../core/ui';
 import { extractActions, organize, summarize } from '../../core/textTools';
 import { useAssistant } from '../../core/assistantStore';
@@ -40,7 +40,13 @@ const useNotes = create<NotesState>()(
       update: (id, patch) =>
         set((s) => ({ notes: s.notes.map((n) => (n.id === id ? { ...n, ...patch, updatedAt: Date.now() } : n)) })),
       remove: (id) => set((s) => ({ notes: s.notes.filter((n) => n.id !== id), selectedId: null })),
-      select: (selectedId) => set({ selectedId }),
+      // leaving a note you never wrote in drops it, so "Nueva nota" can't leave blanks behind
+      select: (selectedId) =>
+        set((s) => {
+          const prev = s.notes.find((n) => n.id === s.selectedId);
+          const blank = prev && prev.id !== selectedId && !prev.title.trim() && !prev.body.trim();
+          return { selectedId, notes: blank ? s.notes.filter((n) => n !== prev) : s.notes };
+        }),
     }),
     { name: 'khrion:notes', partialize: (s) => ({ notes: s.notes }) },
   ),
@@ -62,7 +68,7 @@ const shareText = async (text: string) => {
 };
 
 function NoteEditor({ note }: { note: Note }) {
-  const { update, remove, select } = useNotes();
+  const { update, select } = useNotes();
   const propose = useAssistant((s) => s.propose);
   const [tool, setTool] = useState<{ title: string; text: string; mode: 'replace' | 'prepend' } | null>(null);
 
@@ -82,13 +88,19 @@ function NoteEditor({ note }: { note: Note }) {
         onBack={() => select(null)}
         actions={
           <div className="btn-group">
-            <button onClick={() => update(note.id, { pinned: !note.pinned })} aria-label="Fijar" className={note.pinned ? 'on' : ''}>
+            <button onClick={() => update(note.id, { pinned: !note.pinned })} aria-label="Fijar" aria-pressed={note.pinned} className={note.pinned ? 'on' : ''}>
               <Pin size={20} />
             </button>
             <button onClick={() => shareText(`${titleOf(note)}\n\n${note.body}`)} aria-label="Compartir">
               <Share size={20} />
             </button>
-            <button onClick={() => confirm('¿Borrar esta nota?') && remove(note.id)} aria-label="Borrar">
+            <button
+              onClick={() => {
+                removeWithUndo(useNotes, 'notes', note.id, titleOf(note));
+                select(null);
+              }}
+              aria-label="Borrar"
+            >
               <Trash size={20} />
             </button>
           </div>
@@ -96,7 +108,7 @@ function NoteEditor({ note }: { note: Note }) {
       />
       <input
         className="editor-title"
-        placeholder="Título"
+        placeholder="Título" aria-label="Título de la nota"
         value={note.title}
         onChange={(e) => update(note.id, { title: e.target.value })}
       />
@@ -124,7 +136,7 @@ function NoteEditor({ note }: { note: Note }) {
       <p className="muted small">Se guarda solo · {fmtWhen(note.updatedAt)}</p>
       <textarea
         className="editor-body"
-        placeholder="Escribe lo que sea…"
+        placeholder="Escribe lo que sea…" aria-label="Texto de la nota"
         value={note.body}
         autoFocus={!note.body}
         onChange={(e) => update(note.id, { body: e.target.value })}
@@ -142,10 +154,15 @@ function NoteEditor({ note }: { note: Note }) {
               <button
                 className="btn primary"
                 onClick={() => {
+                  const before = note.body;
                   update(note.id, {
                     body: tool.mode === 'replace' ? tool.text : `${tool.title}:\n${tool.text}\n\n${note.body}`,
                   });
                   setTool(null);
+                  toast(tool.mode === 'replace' ? 'Nota reemplazada' : 'Resumen insertado arriba', {
+                    timeout: 6000,
+                    actions: [{ label: 'Deshacer', onClick: () => update(note.id, { body: before }) }],
+                  });
                 }}
               >
                 {tool.mode === 'replace' ? 'Reemplazar nota' : 'Insertar arriba'}
@@ -177,24 +194,29 @@ function NotesPage() {
       <TopBar
         title="Notas"
         actions={
-          <div className="btn-group">
-            <button
-              aria-label="Compartir todas"
-              onClick={() => shareText(visible.map((n) => `# ${titleOf(n)}\n${n.body}`).join('\n\n'))}
-              disabled={!visible.length}
-            >
-              <Share size={20} />
-            </button>
-            <button aria-label="Nueva nota" onClick={() => select(create())}>
-              <Plus size={24} />
-            </button>
-          </div>
+          // with no notes yet, the empty state's button is the one way in (and an empty group draws a stray dot)
+          notes.length > 0 && (
+            <div className="btn-group">
+              <button
+                aria-label="Compartir todas"
+                onClick={() => shareText(visible.map((n) => `# ${titleOf(n)}\n${n.body}`).join('\n\n'))}
+                disabled={!visible.length}
+              >
+                <Share size={20} />
+              </button>
+              <button aria-label="Nueva nota" onClick={() => select(create())}>
+                <Plus size={24} />
+              </button>
+            </div>
+          )
         }
       />
-      <label className="search">
-        <Search size={22} />
-        <input placeholder="Buscar notas" value={q} onChange={(e) => setQ(e.target.value)} />
-      </label>
+      {notes.length > 0 && (
+        <label className="search">
+          <Search size={22} />
+          <input placeholder="Buscar notas" aria-label="Buscar notas" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
+      )}
       {visible.length ? (
         <div className="list">
           {visible.map((n) => (
@@ -209,7 +231,18 @@ function NotesPage() {
           ))}
         </div>
       ) : (
-        <Empty>{q ? 'Nada coincide.' : 'Aún no hay notas. Captura algo antes de que se escape.'}</Empty>
+        <Empty>
+          {q ? (
+            'Nada coincide.'
+          ) : (
+            <>
+              Aún no hay notas. Captura algo antes de que se escape.
+              <button className="btn primary" onClick={() => select(create())}>
+                <Plus size={18} /> Nueva nota
+              </button>
+            </>
+          )}
+        </Empty>
       )}
     </div>
   );

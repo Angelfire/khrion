@@ -1,14 +1,13 @@
-import { useState } from 'react';
+import { Fragment } from 'react';
 import { ListChecks, Trash } from 'lucide-react';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
-import { addDays, fmtRelDay, todayISO } from '../../core/date';
-import { navigate } from '../../core/appStore';
-import { cheer } from '../../core/toast';
-import { CheckCircle, Chips, Empty, Field, QuickAdd, Segmented, Sheet, TopBar } from '../../core/ui';
+import { addDays, fmtPendingSince, fmtRelDay, todayISO } from '../../core/date';
+import { cheer, removeManyWithUndo, removeWithUndo } from '../../core/toast';
+import { CheckCircle, Chips, Empty, Field, Prio, PRIORITY_LABELS, QuickAdd, Segmented, Sheet, Tabs, TopBar } from '../../core/ui';
 import { KIND_META } from '../../core/kinds';
-import { TAG_COLORS, TASK_TAGS, useTasks, type Task } from './store';
+import { TAG_COLORS, TASK_TAGS, useTasks, useTasksTab, type Task, type TaskTab } from './store';
 
-type Tab = 'today' | 'upcoming' | 'inbox' | 'done';
+type Tab = TaskTab;
 
 const COLOR = KIND_META.task.color;
 
@@ -16,39 +15,47 @@ function TaskRow({ task, onOpen }: { task: Task; onOpen: () => void }) {
   const toggle = useTasks((s) => s.toggle);
   const today = todayISO();
   const overdue = !task.done && task.date && task.date < today;
-  const sub = [
-    task.date && (overdue ? `Vencida · ${fmtRelDay(task.date)}` : fmtRelDay(task.date)),
-    task.time,
+  const parts = [
+    task.date && (overdue ? fmtPendingSince(task.date) : fmtRelDay(task.date)),
+    task.time && <span className="num">{task.time}</span>,
     task.tag,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  ].filter(Boolean);
   return (
     <div className={`agenda-row ${task.done ? 'done' : ''}`}>
+      <button className="agenda-main" onClick={onOpen}>
+        <span className="agenda-title">
+          <span className="agenda-title-text">{task.title}</span>
+          <Prio level={task.priority} />
+        </span>
+        {parts.length > 0 && (
+          <span className="agenda-sub">
+            {parts.map((p, i) => (
+              <Fragment key={i}>
+                {i > 0 && ' · '}
+                {p}
+              </Fragment>
+            ))}
+          </span>
+        )}
+      </button>
       <CheckCircle
         done={task.done}
         color={COLOR}
+        label={task.title}
         onClick={() => {
           if (!task.done) cheer();
           toggle(task.id);
         }}
       />
-      <button className="agenda-main" onClick={onOpen}>
-        <span className="agenda-title">
-          <span className="agenda-title-text">{task.title}</span>
-          {task.priority > 0 && <span className="prio">{'!'.repeat(task.priority)}</span>}
-        </span>
-        {sub && <span className={`agenda-sub ${overdue ? 'danger' : ''}`}>{sub}</span>}
-      </button>
     </div>
   );
 }
 
 export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => void }) {
-  const { tasks, update, remove } = useTasks();
+  const { tasks, update } = useTasks();
   const task = tasks.find((t) => t.id === id);
   return (
-    <Sheet open={Boolean(task)} onClose={onClose} title="Tarea">
+    <Sheet open={Boolean(task)} onClose={onClose} title="Tarea" editsExisting>
       {task && (
         <div className="stack">
           <input
@@ -56,6 +63,7 @@ export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => 
             value={task.title}
             onChange={(e) => update(task.id, { title: e.target.value })}
             placeholder="¿Qué hay que hacer?"
+            aria-label="Título"
           />
           <div className="grid-2">
             <Field label="Fecha">
@@ -65,26 +73,21 @@ export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => 
               <input type="time" value={task.time ?? ''} onChange={(e) => update(task.id, { time: e.target.value || undefined })} />
             </Field>
           </div>
-          <Field label="Prioridad">
+          <Field label="Prioridad" group>
             <Segmented
               value={String(task.priority) as '0'}
               onChange={(v) => update(task.id, { priority: Number(v) })}
-              options={[
-                { value: '0', label: 'Ninguna' },
-                { value: '1', label: '!' },
-                { value: '2', label: '!!' },
-                { value: '3', label: '!!!' },
-              ]}
+              options={PRIORITY_LABELS.map((label, i) => ({ value: String(i) as '0', label }))}
             />
           </Field>
-          <Field label="Etiqueta">
+          <Field label="Etiqueta" group>
             <Chips options={TASK_TAGS} value={task.tag as never} colors={TAG_COLORS} onChange={(tag) => update(task.id, { tag })} />
           </Field>
           <div className="row between">
             <button
               className="btn ghost danger"
               onClick={() => {
-                remove(task.id);
+                removeWithUndo(useTasks, 'tasks', task.id, task.title);
                 onClose();
               }}
             >
@@ -101,9 +104,10 @@ export function TaskEditor({ id, onClose }: { id: string | null; onClose: () => 
 }
 
 function TasksPage() {
-  const { tasks, add, clearDone } = useTasks();
-  const [tab, setTab] = useState<Tab>('today');
-  const [editing, setEditing] = useState<string | null>(null);
+  const { tasks, add } = useTasks();
+  const tab = useTasksTab((s) => s.tab);
+  const setTab = (t: Tab) => useTasksTab.setState({ tab: t });
+  const setEditing = (editing: string | null) => useTasksTab.setState({ editing });
   const today = todayISO();
 
   const open = tasks.filter((t) => !t.done);
@@ -114,8 +118,11 @@ function TasksPage() {
     done: tasks.filter((t) => t.done).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0)),
   };
   lists.today.sort((a, b) => b.priority - a.priority || (a.time ?? '99').localeCompare(b.time ?? '99'));
+  // Same rule as the Hoy screen: what you finished today stays visible, struck through, at the end.
+  const doneToday = tasks.filter((t) => t.done && t.date === today);
+  const allDoneToday = tab === 'today' && !lists.today.length && doneToday.length > 0;
 
-  const list = lists[tab];
+  const list = tab === 'today' ? [...lists.today, ...doneToday] : lists[tab];
   const empty: Record<Tab, string> = {
     today: 'Nada para hoy. Elige algo de la bandeja o descansa 🌿',
     upcoming: 'Nada programado más adelante.',
@@ -126,41 +133,54 @@ function TasksPage() {
   return (
     <div className="page">
       <TopBar title="Tareas" />
-      <Segmented
+      <Tabs
         value={tab}
         onChange={setTab}
+        label="Listas de tareas"
         options={[
           { value: 'today', label: 'Hoy', sub: lists.today.length || undefined },
           { value: 'upcoming', label: 'Próximas', sub: lists.upcoming.length || undefined },
           { value: 'inbox', label: 'Bandeja', sub: lists.inbox.length || undefined },
           { value: 'done', label: 'Hechas' },
         ]}
-      />
-      {tab !== 'done' && (
-        <QuickAdd
-          placeholder={tab === 'inbox' ? 'Vacía tu cabeza aquí…' : 'Nueva tarea…'}
-          onAdd={(title) =>
-            add({ title, date: tab === 'today' ? today : tab === 'upcoming' ? addDays(today, 1) : undefined })
-          }
-        />
-      )}
-      {list.length ? (
-        <div className="list">
-          {list.map((t) => (
-            <TaskRow key={t.id} task={t} onOpen={() => setEditing(t.id)} />
-          ))}
-        </div>
-      ) : (
-        <Empty>{empty[tab]}</Empty>
-      )}
-      {tab === 'done' && list.length > 0 && (
-        <button className="btn ghost" onClick={clearDone}>
-          Limpiar completadas
-        </button>
-      )}
-      <TaskEditor id={editing} onClose={() => setEditing(null)} />
+      >
+        {tab !== 'done' && (
+          <QuickAdd
+            placeholder={tab === 'inbox' ? 'Vacía tu cabeza aquí…' : 'Nueva tarea…'} aria-label="Nueva tarea"
+            onAdd={(title) =>
+              add({ title, date: tab === 'today' ? today : tab === 'upcoming' ? addDays(today, 1) : undefined })
+            }
+          />
+        )}
+        {list.length ? (
+          <div className="list">
+            {list.map((t) => (
+              <TaskRow key={t.id} task={t} onOpen={() => setEditing(t.id)} />
+            ))}
+          </div>
+        ) : (
+          <Empty>{empty[tab]}</Empty>
+        )}
+        {allDoneToday && <p className="muted center-text">Todo hecho por hoy 🌿</p>}
+        {tab === 'done' && list.length > 0 && (
+          <button
+            className="btn ghost"
+            onClick={() =>
+              removeManyWithUndo(useTasks, 'tasks', list.map((t) => t.id), (n) => (n === 1 ? '1 tarea completada' : `${n} tareas completadas`))
+            }
+          >
+            Limpiar completadas
+          </button>
+        )}
+      </Tabs>
     </div>
   );
+}
+
+/** The task editor lives outside the page so a row in Hoy opens it in place. */
+function TaskOverlay() {
+  const editing = useTasksTab((s) => s.editing);
+  return <TaskEditor id={editing} onClose={() => useTasksTab.setState({ editing: null })} />;
 }
 
 export const tasksModule: ModuleDefinition = {
@@ -170,6 +190,7 @@ export const tasksModule: ModuleDefinition = {
   color: COLOR,
   description: 'Bandeja para vaciar la cabeza, tareas con fecha, prioridad y etiquetas.',
   Page: TasksPage,
+  Overlay: TaskOverlay,
   agenda: {
     subscribe: (l) => useTasks.subscribe(l),
     getItems: (date) => {
@@ -186,13 +207,29 @@ export const tasksModule: ModuleDefinition = {
           title: t.title,
           done: t.done,
           priority: t.priority || undefined,
-          subtitle: t.date && t.date < date ? 'Vencida' : undefined,
+          // carried over, not failed: same muted line as any other detail
+          subtitle: t.date && t.date < date ? fmtPendingSince(t.date) : undefined,
           tag: t.tag ? { label: t.tag, color: TAG_COLORS[t.tag] ?? '#999' } : undefined,
           toggle: () => {
             if (!t.done) cheer();
             toggle(t.id);
           },
-          open: () => navigate('tasks'),
+          open: () => useTasksTab.setState({ editing: t.id }),
+        }));
+    },
+    getUndated: () => {
+      const { tasks, update } = useTasks.getState();
+      return tasks
+        .filter((t) => !t.done && !t.date)
+        .map<AgendaItem>((t) => ({
+          id: t.id,
+          moduleId: 'tasks',
+          kind: 'task',
+          date: '',
+          title: t.title,
+          priority: t.priority || undefined,
+          open: () => useTasksTab.setState({ editing: t.id }),
+          planFor: (date) => update(t.id, { date }),
         }));
     },
   },

@@ -6,7 +6,7 @@ import type { ModuleDefinition } from '../../core/types';
 import { fmtDuration, fmtMedDate } from '../../core/date';
 import { useIsEnabled } from '../../core/modules';
 import { cheer, notify, toast } from '../../core/toast';
-import { CheckCircle, Empty, Field, RoundBtn, Segmented, Sheet, TopBar } from '../../core/ui';
+import { CheckCircle, Empty, Field, PRIORITY_LABELS, RoundBtn, Segmented, Sheet, TopBar } from '../../core/ui';
 import { useTasks } from '../tasks/store';
 import { KIND_META } from '../../core/kinds';
 
@@ -129,6 +129,7 @@ function TaskPicker({ open, onClose }: { open: boolean; onClose: () => void }) {
               <button
                 key={t.id}
                 className={`agenda-row selectable ${on ? 'selected' : ''}`}
+                aria-pressed={on}
                 onClick={() => setSel(on ? sel.filter((x) => x !== t.id) : [...sel, t.id])}
               >
                 <CheckCircle done={on} color={COLOR} />
@@ -166,7 +167,7 @@ function PomodoroPage() {
 
   const total = p.durations[p.mode] * 60;
   const left = p.endsAt ? (p.endsAt - Date.now()) / 1000 : (p.pausedLeft ?? total);
-  const status = p.endsAt ? (p.mode === 'focus' ? 'Enfocado' : 'Descansando') : p.pausedLeft !== null ? 'En pausa' : 'Listo';
+  const status = p.endsAt ? (p.mode === 'focus' ? 'Enfocado' : 'Descansando') : p.pausedLeft !== null ? 'En pausa' : 'Preparado';
   const attached = p.taskIds.map((id) => tasks.find((t) => t.id === id)).filter((t) => t && !t.done);
 
   return (
@@ -181,6 +182,7 @@ function PomodoroPage() {
       />
       <Segmented
         big
+        label="Modo del temporizador"
         value={p.mode}
         onChange={p.setMode}
         options={(['focus', 'short', 'long'] as Mode[]).map((m) => ({ value: m, label: LABEL[m], sub: `${p.durations[m]}m` }))}
@@ -222,25 +224,26 @@ function PomodoroPage() {
             <div className="list">
               {attached.map((t) => (
                 <div key={t!.id} className="agenda-row">
+                  <span className="agenda-main">
+                    <span className="agenda-title">{t!.title}</span>
+                    <span className="agenda-sub">
+                      {[t!.date && `Vence ${fmtMedDate(t!.date)}`, t!.time, t!.tag, t!.priority ? `Prioridad ${PRIORITY_LABELS[t!.priority].toLowerCase()}` : null]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </span>
+                  <button className="icon-btn" onClick={() => p.detach(t!.id)} aria-label={`Quitar ${t!.title} del enfoque`}>
+                    <X size={20} />
+                  </button>
                   <CheckCircle
                     color="var(--muted)"
+                    label={t!.title}
                     onClick={() => {
                       toggle(t!.id);
                       p.detach(t!.id);
                       cheer();
                     }}
                   />
-                  <span className="agenda-main">
-                    <span className="agenda-title">{t!.title}</span>
-                    <span className="agenda-sub">
-                      {[t!.date && `Vence ${fmtMedDate(t!.date)}`, t!.time, t!.tag, t!.priority ? ['', 'Baja', 'Media', 'Alta'][t!.priority] : null]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </span>
-                  <button className="icon-btn" onClick={() => p.detach(t!.id)} aria-label="Quitar">
-                    <X size={20} />
-                  </button>
                 </div>
               ))}
             </div>

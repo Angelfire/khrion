@@ -17,8 +17,14 @@ export const KIND_ORDER: ItemKind[] = ['habit', 'event', 'task', 'reminder', 'me
 export const DRAFT_KINDS: DraftKind[] = ['task', 'event', 'habit', 'note', 'reminder'];
 
 export const WEEKDAY_LETTERS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+export const WEEKDAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 /** Monday-first display order of day indexes (0 = Sunday). */
 export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+/** `days` (undefined = every day) as the string values a toggle group works with. */
+export const dayValues = (days?: number[]) => (days ?? [0, 1, 2, 3, 4, 5, 6]).map(String);
+/** Back from toggle values; all seven collapse to undefined ("every day"). */
+export const daysFrom = (values: string[]) => (values.length === 7 ? undefined : values.map(Number).sort());
 
 export const fmtDays = (days?: number[]) => {
   if (!days || days.length === 7) return 'Diario';

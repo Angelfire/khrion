@@ -4,8 +4,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ModuleDefinition } from '../../core/types';
 import { uid } from '../../core/date';
-import { toast } from '../../core/toast';
-import { Empty, Field, ProgressBar, RoundBtn, Segmented, Sheet, TopBar } from '../../core/ui';
+import { removeWithUndo, toast } from '../../core/toast';
+import { ChoiceGroup, ChoiceItem, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, TopBar } from '../../core/ui';
 
 type Status = 'want' | 'doing' | 'done';
 type MediaType = 'book' | 'movie' | 'series' | 'game' | 'podcast' | 'course';
@@ -51,7 +51,7 @@ const useLibrary = create<LibraryState>()(
 );
 
 function ItemSheet({ item, status, open, onClose }: { item?: Item; status: Status; open: boolean; onClose: () => void }) {
-  const { add, update, remove } = useLibrary();
+  const { add, update } = useLibrary();
   const [d, setD] = useState<Omit<Item, 'id' | 'createdAt'>>(item ?? { title: '', type: 'book', status });
   const patch = (p: Partial<Item>) => setD({ ...d, ...p });
   return (
@@ -66,15 +66,15 @@ function ItemSheet({ item, status, open, onClose }: { item?: Item; status: Statu
           onClose();
         }}
       >
-        <div className="row wrap">
+        <ChoiceGroup value={d.type} onChange={(type: MediaType) => patch({ type })} label="Tipo">
           {(Object.keys(TYPES) as MediaType[]).map((t) => (
-            <button type="button" key={t} className={`chip ${d.type === t ? 'active' : ''}`} onClick={() => patch({ type: t })}>
+            <ChoiceItem key={t} value={t} className={`chip ${d.type === t ? 'active' : ''}`}>
               {TYPES[t].emoji} {TYPES[t].label}
-            </button>
+            </ChoiceItem>
           ))}
-        </div>
-        <input className="input-lg" placeholder="Título" value={d.title} autoFocus onChange={(e) => patch({ title: e.target.value })} />
-        <input placeholder="Autor / creador (opcional)" value={d.author ?? ''} onChange={(e) => patch({ author: e.target.value || undefined })} />
+        </ChoiceGroup>
+        <input className="input-lg" placeholder="Título" aria-label="Título" value={d.title} autoFocus onChange={(e) => patch({ title: e.target.value })} />
+        <input placeholder="Autor / creador (opcional)" aria-label="Autor o creador (opcional)" value={d.author ?? ''} onChange={(e) => patch({ author: e.target.value || undefined })} />
         {d.type !== 'movie' && (
           <div className="grid-2">
             <Field label={`Vas en (${TYPES[d.type].unit})`}>
@@ -91,7 +91,7 @@ function ItemSheet({ item, status, open, onClose }: { item?: Item; status: Statu
               type="button"
               className="btn ghost danger"
               onClick={() => {
-                remove(item.id);
+                removeWithUndo(useLibrary, 'items', item.id, item.title);
                 onClose();
               }}
             >
@@ -126,79 +126,91 @@ function LibraryPage() {
           </RoundBtn>
         }
       />
-      <Segmented
+      <Tabs
         value={tab}
         onChange={setTab}
+        label="Estado"
         options={[
           { value: 'want', label: 'Pendientes', sub: count('want') },
           { value: 'doing', label: 'En curso', sub: count('doing') },
           { value: 'done', label: 'Terminados', sub: count('done') },
         ]}
-      />
-      {list.length ? (
-        <div className="list">
-          {list.map((i) => {
-            const t = TYPES[i.type];
-            return (
-              <div key={i.id} className="card lib-card">
-                <div className="row">
-                  <span className="lib-emoji">{t.emoji}</span>
-                  <button className="agenda-main" onClick={() => setSheet({ open: true, id: i.id })}>
-                    <span className="agenda-title">{i.title}</span>
-                    <span className="agenda-sub">{[t.label, i.author].filter(Boolean).join(' · ')}</span>
-                  </button>
-                  {i.status === 'want' && (
-                    <button className="btn small" onClick={() => update(i.id, { status: 'doing' })}>
-                      <Play size={14} fill="currentColor" /> Empezar
+      >
+        {list.length ? (
+          <div className="list">
+            {list.map((i) => {
+              const t = TYPES[i.type];
+              return (
+                <div key={i.id} className="card lib-card">
+                  <div className="row">
+                    <span className="lib-emoji">{t.emoji}</span>
+                    <button className="agenda-main" onClick={() => setSheet({ open: true, id: i.id })}>
+                      <span className="agenda-title">{i.title}</span>
+                      <span className="agenda-sub">{[t.label, i.author].filter(Boolean).join(' · ')}</span>
                     </button>
-                  )}
-                  {i.status === 'doing' && (
-                    <button
-                      className="btn small"
-                      onClick={() => {
-                        update(i.id, { status: 'done', current: i.total ?? i.current });
-                        toast(`${t.emoji} ¡Terminado! ¿Qué te pareció?`);
-                      }}
+                    {i.status === 'want' && (
+                      <button className="btn small" onClick={() => update(i.id, { status: 'doing' })}>
+                        <Play size={14} fill="currentColor" /> Empezar
+                      </button>
+                    )}
+                    {i.status === 'doing' && (
+                      <button
+                        className="btn small"
+                        onClick={() => {
+                          update(i.id, { status: 'done', current: i.total ?? i.current });
+                          toast(`${t.emoji} ¡Terminado! ¿Qué te pareció?`);
+                        }}
+                      >
+                        <Check size={14} /> Terminar
+                      </button>
+                    )}
+                  </div>
+                  {i.status === 'doing' && i.total ? (
+                    <div className="row">
+                      <div className="grow">
+                        <ProgressBar value={(i.current ?? 0) / i.total} color="#9b87d4" />
+                      </div>
+                      <span className="muted small">
+                        {i.current ?? 0}/{i.total} {t.unit}
+                      </span>
+                      <button className="btn small ghost" onClick={() => update(i.id, { current: Math.min(i.total!, (i.current ?? 0) + 1) })}>
+                        +1
+                      </button>
+                    </div>
+                  ) : null}
+                  {i.status === 'done' && (
+                    <ChoiceGroup
+                      className="stars"
+                      value={i.rating ?? 0}
+                      onChange={(rating: number) => update(i.id, { rating })}
+                      label={`Valoración de ${i.title}`}
                     >
-                      <Check size={14} /> Terminar
-                    </button>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <ChoiceItem key={n} value={n} className="star" label={n === 1 ? '1 estrella' : `${n} estrellas`}>
+                          <Star size={20} fill={(i.rating ?? 0) >= n ? '#e2ac2c' : 'none'} color="#e2ac2c" />
+                        </ChoiceItem>
+                      ))}
+                    </ChoiceGroup>
                   )}
                 </div>
-                {i.status === 'doing' && i.total ? (
-                  <div className="row">
-                    <div className="grow">
-                      <ProgressBar value={(i.current ?? 0) / i.total} color="#9b87d4" />
-                    </div>
-                    <span className="muted small">
-                      {i.current ?? 0}/{i.total} {t.unit}
-                    </span>
-                    <button className="btn small ghost" onClick={() => update(i.id, { current: Math.min(i.total!, (i.current ?? 0) + 1) })}>
-                      +1
-                    </button>
-                  </div>
-                ) : null}
-                {i.status === 'done' && (
-                  <div className="stars">
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <button key={n} onClick={() => update(i.id, { rating: n })} aria-label={`${n} estrellas`}>
-                        <Star size={20} fill={(i.rating ?? 0) >= n ? '#e2ac2c' : 'none'} color="#e2ac2c" />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <Empty>
-          {tab === 'doing'
-            ? 'Nada en curso. ¿Empiezas algo de tus pendientes?'
-            : tab === 'want'
-              ? 'Guarda aquí ese libro o serie que te recomendaron.'
-              : 'Lo que termines aparecerá aquí.'}
-        </Empty>
-      )}
+              );
+            })}
+          </div>
+        ) : (
+          <Empty>
+            {tab === 'doing'
+              ? 'Nada en curso. ¿Empiezas algo de tus pendientes?'
+              : tab === 'want'
+                ? 'Guarda aquí ese libro o serie que te recomendaron.'
+                : 'Lo que termines aparecerá aquí.'}
+            {tab !== 'done' && (
+              <button className="btn primary" onClick={() => setSheet({ open: true })}>
+                <Plus size={18} /> Agregar
+              </button>
+            )}
+          </Empty>
+        )}
+      </Tabs>
       <ItemSheet
         key={sheet.id ?? `new-${sheet.open}-${tab}`}
         item={items.find((i) => i.id === sheet.id)}

@@ -1,0 +1,634 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T17:27:01.765539+00:00",
+  "title": "Design System: Khrion",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#eae9e6",
+        "tonalRamp": [
+          "#3a3a3a",
+          "#696967",
+          "#989796",
+          "#c7c6c4",
+          "#eae9e6",
+          "#f1f1ef",
+          "#f8f7f6",
+          "#fcfcfc"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "Paper raised",
+        "canonical": "#f9f9f7",
+        "tonalRamp": [
+          "#3e3e3e",
+          "#70706f",
+          "#a2a2a1",
+          "#d4d4d2",
+          "#f9f9f7",
+          "#fbfbfa",
+          "#fdfdfc",
+          "#fefefe"
+        ]
+      },
+      "paper-shade": {
+        "role": "neutral",
+        "displayName": "Paper shade",
+        "canonical": "#f1f0ec",
+        "tonalRamp": [
+          "#3c3c3b",
+          "#6c6c6a",
+          "#9d9c99",
+          "#cdccc9",
+          "#f1f0ec",
+          "#f6f5f3",
+          "#fafaf8",
+          "#fdfdfd"
+        ]
+      },
+      "paper-deep": {
+        "role": "neutral",
+        "displayName": "Paper deep",
+        "canonical": "#e3e2dd",
+        "tonalRamp": [
+          "#393837",
+          "#666663",
+          "#949390",
+          "#c1c0bc",
+          "#e3e2dd",
+          "#edece9",
+          "#f5f5f3",
+          "#fcfcfb"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#141517",
+        "tonalRamp": [
+          "#050506",
+          "#09090a",
+          "#0d0e0f",
+          "#111214",
+          "#141517",
+          "#666768",
+          "#adadae",
+          "#e3e3e3"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink soft",
+        "canonical": "#5f5d57",
+        "tonalRamp": [
+          "#181716",
+          "#2b2a27",
+          "#3e3c39",
+          "#514f4a",
+          "#5f5d57",
+          "#979692",
+          "#c7c6c4",
+          "#ececeb"
+        ]
+      },
+      "ink-hint": {
+        "role": "neutral",
+        "displayName": "Ink hint",
+        "canonical": "#6e6c65",
+        "tonalRamp": [
+          "#1c1b19",
+          "#31312d",
+          "#484642",
+          "#5e5c56",
+          "#6e6c65",
+          "#a19f9b",
+          "#ccccc9",
+          "#eeeded"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d5d3cc",
+        "tonalRamp": [
+          "#353533",
+          "#605f5c",
+          "#8a8985",
+          "#b5b3ad",
+          "#d5d3cc",
+          "#e4e2de",
+          "#f0f0ed",
+          "#fafaf9"
+        ]
+      },
+      "atardecer": {
+        "role": "primary",
+        "displayName": "Atardecer",
+        "canonical": "#ee8a5b",
+        "tonalRamp": [
+          "#3c2217",
+          "#6b3e29",
+          "#9b5a3b",
+          "#ca754d",
+          "#ee8a5b",
+          "#f4b394",
+          "#f9d6c6",
+          "#fdf1eb"
+        ]
+      },
+      "atardecer-wash": {
+        "role": "primary",
+        "displayName": "Atardecer wash",
+        "canonical": "#fbe3d5",
+        "tonalRamp": [
+          "#3f3935",
+          "#716660",
+          "#a3948a",
+          "#d5c1b5",
+          "#fbe3d5",
+          "#fcede4",
+          "#fef5f0",
+          "#fffcfa"
+        ]
+      },
+      "atardecer-tostado": {
+        "role": "primary",
+        "displayName": "Atardecer tostado",
+        "canonical": "#a8481c",
+        "tonalRamp": [
+          "#2a1207",
+          "#4c200d",
+          "#6d2f12",
+          "#8f3d18",
+          "#a8481c",
+          "#c6886b",
+          "#e1bfb0",
+          "#f5e9e4"
+        ]
+      },
+      "sprout": {
+        "role": "kind",
+        "displayName": "Sprout (habit)",
+        "canonical": "#5cb15c",
+        "tonalRamp": [
+          "#172c17",
+          "#295029",
+          "#3c733c",
+          "#4e964e",
+          "#5cb15c",
+          "#95cc95",
+          "#c6e4c6",
+          "#ebf6eb"
+        ]
+      },
+      "sprout-deep": {
+        "role": "kind",
+        "displayName": "Sprout deep",
+        "canonical": "#3a823a",
+        "tonalRamp": [
+          "#0e200e",
+          "#1a3a1a",
+          "#265426",
+          "#316e31",
+          "#3a823a",
+          "#7fae7f",
+          "#bad3ba",
+          "#e7f0e7"
+        ]
+      },
+      "tide-deep": {
+        "role": "kind",
+        "displayName": "Tide deep",
+        "canonical": "#23786e",
+        "tonalRamp": [
+          "#091e1c",
+          "#103631",
+          "#174e48",
+          "#1e665e",
+          "#23786e",
+          "#70a7a1",
+          "#b2d0cc",
+          "#e5efee"
+        ]
+      },
+      "ember": {
+        "role": "semantic",
+        "displayName": "Ember",
+        "canonical": "#d9534f",
+        "tonalRamp": [
+          "#361514",
+          "#622524",
+          "#8d3633",
+          "#b84743",
+          "#d9534f",
+          "#e68f8d",
+          "#f2c3c1",
+          "#faeaea"
+        ]
+      },
+      "ember-deep": {
+        "role": "semantic",
+        "displayName": "Ember deep",
+        "canonical": "#b8322e",
+        "tonalRamp": [
+          "#2e0c0c",
+          "#531615",
+          "#78201e",
+          "#9c2a27",
+          "#b8322e",
+          "#d17a77",
+          "#e6b7b6",
+          "#f6e6e6"
+        ]
+      },
+      "on-fill": {
+        "role": "neutral",
+        "displayName": "On fill",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#404040",
+          "#737373",
+          "#a6a6a6",
+          "#d9d9d9",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#0a0d14",
+        "tonalRamp": [
+          "#020305",
+          "#040609",
+          "#06080d",
+          "#080b11",
+          "#0a0d14",
+          "#606266",
+          "#a9aaad",
+          "#e2e2e3"
+        ]
+      },
+      "night-raised": {
+        "role": "neutral",
+        "displayName": "Night raised",
+        "canonical": "#111622",
+        "tonalRamp": [
+          "#040608",
+          "#080a0f",
+          "#0b0e16",
+          "#0e131d",
+          "#111622",
+          "#64686f",
+          "#acadb2",
+          "#e2e3e4"
+        ]
+      },
+      "night-shade": {
+        "role": "neutral",
+        "displayName": "Night shade",
+        "canonical": "#1c2434",
+        "tonalRamp": [
+          "#07090d",
+          "#0d1017",
+          "#121722",
+          "#181f2c",
+          "#1c2434",
+          "#6b717b",
+          "#b0b2b8",
+          "#e4e5e7"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night ink",
+        "canonical": "#f8fafc",
+        "tonalRamp": [
+          "#3e3e3f",
+          "#707071",
+          "#a1a2a4",
+          "#d3d4d6",
+          "#f8fafc",
+          "#fafcfd",
+          "#fdfdfe",
+          "#fefeff"
+        ]
+      },
+      "night-ink-soft": {
+        "role": "neutral",
+        "displayName": "Night ink soft",
+        "canonical": "#c2ccd9",
+        "tonalRamp": [
+          "#303336",
+          "#575c62",
+          "#7e858d",
+          "#a5adb8",
+          "#c2ccd9",
+          "#d7dee6",
+          "#eaedf2",
+          "#f8f9fa"
+        ]
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night hairline",
+        "canonical": "#252b38",
+        "tonalRamp": [
+          "#090b0e",
+          "#111319",
+          "#181c24",
+          "#1f2530",
+          "#252b38",
+          "#71757e",
+          "#b3b5b9",
+          "#e5e6e7"
+        ]
+      },
+      "kind-event": {
+        "role": "kind",
+        "displayName": "Event",
+        "canonical": "#3d9be0",
+        "tonalRamp": [
+          "#0f2738",
+          "#1b4665",
+          "#286592",
+          "#3484be",
+          "#3d9be0",
+          "#81beeb",
+          "#bbdcf4",
+          "#e8f3fb"
+        ]
+      },
+      "kind-reminder": {
+        "role": "kind",
+        "displayName": "Reminder",
+        "canonical": "#e26d5a",
+        "tonalRamp": [
+          "#381b16",
+          "#663128",
+          "#93473a",
+          "#c05d4c",
+          "#e26d5a",
+          "#eca094",
+          "#f5ccc5",
+          "#fcedeb"
+        ]
+      },
+      "kind-workout": {
+        "role": "kind",
+        "displayName": "Workout",
+        "canonical": "#7c5cd6",
+        "tonalRamp": [
+          "#1f1736",
+          "#382960",
+          "#513c8b",
+          "#694eb6",
+          "#7c5cd6",
+          "#aa95e4",
+          "#d1c6f1",
+          "#efebfa"
+        ]
+      },
+      "kind-note": {
+        "role": "kind",
+        "displayName": "Note",
+        "canonical": "#e2ac2c",
+        "tonalRamp": [
+          "#382b0b",
+          "#664d14",
+          "#93701d",
+          "#c09225",
+          "#e2ac2c",
+          "#ecc976",
+          "#f5e2b5",
+          "#fcf5e6"
+        ]
+      },
+      "kind-med": {
+        "role": "kind",
+        "displayName": "Medication",
+        "canonical": "#2fa89a",
+        "tonalRamp": [
+          "#0c2a26",
+          "#154c45",
+          "#1f6d64",
+          "#288f83",
+          "#2fa89a",
+          "#78c6bd",
+          "#b6e1dc",
+          "#e6f5f3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Greeting and big timer numbers only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Screen titles (h1)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings and sheet titles (h2)."
+      },
+      "item": {
+        "displayName": "Item",
+        "purpose": "Agenda row titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, metadata and chips."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Counts, times and measurements only (monospace, tabular)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "whisper",
+        "value": "0 1px 2px rgba(60,40,20,.04), 0 6px 18px rgba(60,40,20,.05)",
+        "purpose": "Cards, agenda rows, active segment (light only)."
+      },
+      {
+        "name": "float",
+        "value": "0 8px 30px rgba(60,40,20,.1)",
+        "purpose": "Floating bottom nav."
+      },
+      {
+        "name": "fab-glow",
+        "value": "0 6px 18px color-mix(in srgb, var(--accent-strong) 40%, transparent)",
+        "purpose": "Center FAB, light mode only (flat in dark)."
+      },
+      {
+        "name": "toast",
+        "value": "0 10px 30px rgba(0,0,0,.2)",
+        "purpose": "Toasts."
+      },
+      {
+        "name": "dialog",
+        "value": "0 12px 40px rgba(20,14,8,.18)",
+        "purpose": "Confirm dialog."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances, toasts, dialogs."
+      },
+      {
+        "name": "ease-sheet",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Bottom sheet slide and backdrop, 400ms."
+      },
+      {
+        "name": "press",
+        "value": "transform 80ms",
+        "purpose": "Button press scale 0.97."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "480px"
+      },
+      {
+        "name": "content-max",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default pill action.",
+      "html": "<button class=\"ds-btn\">Exportar</button>",
+      "css": ".ds-btn { font-family: Figtree, 'Google Sans', system-ui, sans-serif; display: inline-flex; align-items: center; gap: .4rem; padding: .7rem 1.2rem; border-radius: 999px; border: 1.5px solid #d5d3cc; background: #f9f9f7; color: #141517; font-weight: 600; font-size: 17px; cursor: pointer; transition: transform .08s, background .15s, filter .15s; } .ds-btn:hover { filter: brightness(1.05); } .ds-btn:active { transform: scale(.97); } .ds-btn:focus-visible { outline: 2.5px solid #a8481c; outline-offset: 2px; } .ds-btn:hover { filter: none; background: #f1f0ec; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action of a screen or sheet.",
+      "html": "<button class=\"ds-btn-primary\">Guardar</button>",
+      "css": ".ds-btn-primary { font-family: Figtree, 'Google Sans', system-ui, sans-serif; display: inline-flex; align-items: center; gap: .4rem; padding: .7rem 1.2rem; border-radius: 999px; border: 1.5px solid #a8481c; background: #a8481c; color: #ffffff; font-weight: 600; font-size: 17px; cursor: pointer; transition: transform .08s, background .15s, filter .15s; } .ds-btn-primary:hover { filter: brightness(1.05); } .ds-btn-primary:active { transform: scale(.97); } .ds-btn-primary:focus-visible { outline: 2.5px solid #a8481c; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Confirms a destructive action inside the confirm dialog only.",
+      "html": "<button class=\"ds-btn-danger\">Borrar</button>",
+      "css": ".ds-btn-danger { font-family: Figtree, 'Google Sans', system-ui, sans-serif; display: inline-flex; align-items: center; gap: .4rem; padding: .7rem 1.2rem; border-radius: 999px; border: 1.5px solid #b8322e; background: #b8322e; color: #ffffff; font-weight: 600; font-size: 17px; cursor: pointer; transition: transform .08s, background .15s, filter .15s; } .ds-btn-danger:hover { filter: brightness(1.05); } .ds-btn-danger:active { transform: scale(.97); } .ds-btn-danger:focus-visible { outline: 2.5px solid #a8481c; outline-offset: 2px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Selection pill; active state tints with the item's --c hue.",
+      "html": "<div style=\"display:flex;gap:.5rem\"><button class=\"ds-chip\" aria-pressed=\"false\">Trabajo</button><button class=\"ds-chip ds-chip-active\" aria-pressed=\"true\" style=\"--c:#5cb15c\">Salud</button></div>",
+      "css": ".ds-chip { font-family: Figtree, 'Google Sans', system-ui, sans-serif; display: inline-flex; align-items: center; padding: .45rem .95rem; border-radius: 999px; border: 1.5px solid #d5d3cc; background: #f9f9f7; color: #141517; font-size: .92rem; font-weight: 500; cursor: pointer; transition: all .15s; } .ds-chip:hover { border-color: var(--c, #ee8a5b); } .ds-chip:focus-visible { outline: 2.5px solid #a8481c; outline-offset: 2px; } .ds-chip-active { background: color-mix(in srgb, var(--c, #ee8a5b) 16%, #f9f9f7); border-color: var(--c, #ee8a5b); font-weight: 700; }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field with an Atardecer halo on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"¿Qué tienes en mente?\" />",
+      "css": ".ds-input { font-family: Figtree, 'Google Sans', system-ui, sans-serif; width: 100%; box-sizing: border-box; padding: .8rem 1rem; border: 1px solid #d5d3cc; border-radius: 16px; background: #f9f9f7; color: #141517; font-size: 17px; outline: none; transition: border-color .15s, box-shadow .15s; } .ds-input:focus { border-color: #ee8a5b; box-shadow: 0 0 0 3px #fbe3d5; }"
+    },
+    {
+      "name": "Agenda Row",
+      "kind": "card",
+      "refersTo": "agenda-row",
+      "description": "Signature component: one item of the Hoy list with kind icon, title and check.",
+      "html": "<div class=\"ds-row\" style=\"--c:#ee8a5b\"><span class=\"ds-row-dot\"></span><div class=\"ds-row-main\"><strong>Recoger vitaminas</strong><span>17:00</span></div><button class=\"ds-check\" aria-label=\"Completar\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></button></div>",
+      "css": ".ds-row { font-family: Figtree, 'Google Sans', system-ui, sans-serif; display: flex; align-items: center; gap: .9rem; min-height: 4.6rem; padding: .85rem 1.25rem; background: #f9f9f7; border: 1px solid #d5d3cc; border-radius: 24px; box-shadow: 0 1px 2px rgba(60,40,20,.04), 0 6px 18px rgba(60,40,20,.05); color: #141517; box-sizing: border-box; } .ds-row-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); } .ds-row-main { flex: 1; display: flex; flex-direction: column; } .ds-row-main strong { font-size: 1.12rem; font-weight: 600; } .ds-row-main span { font-size: .88rem; color: #5f5d57; } .ds-check { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--c); background: transparent; color: transparent; cursor: pointer; transition: all .18s; } .ds-check:hover { background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--c); } .ds-check:focus-visible { outline: 2.5px solid #a8481c; outline-offset: 2px; } .ds-check:active { background: var(--c); color: #fff; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Generic grouped surface.",
+      "html": "<section class=\"ds-card\"><h3>Tus datos</h3><p>Todo se guarda en este navegador.</p></section>",
+      "css": ".ds-card { font-family: Figtree, 'Google Sans', system-ui, sans-serif; background: #f9f9f7; border: 1px solid #d5d3cc; border-radius: 26px; padding: 1.25rem 1.4rem; box-shadow: 0 1px 2px rgba(60,40,20,.04), 0 6px 18px rgba(60,40,20,.05); display: flex; flex-direction: column; gap: .75rem; color: #141517; } .ds-card h3 { margin: 0; font-size: 1.08rem; font-weight: 700; } .ds-card p { margin: 0; font-size: .92rem; color: #5f5d57; }"
+    },
+    {
+      "name": "Bottom Nav",
+      "kind": "nav",
+      "refersTo": "fab",
+      "description": "Floating pill nav (Hoy · + · Módulos) with the central FAB.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-nav-btn ds-nav-on\">Hoy</button><button class=\"ds-fab\" aria-label=\"Agregar\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button><button class=\"ds-nav-btn\">Módulos</button></nav>",
+      "css": ".ds-nav { font-family: Figtree, 'Google Sans', system-ui, sans-serif; display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; justify-items: center; height: 5.4rem; max-width: 560px; padding: 0 .5rem; border: 1px solid #d5d3cc; border-radius: 999px; background: color-mix(in srgb, #f9f9f7 92%, transparent); backdrop-filter: blur(14px); box-shadow: 0 8px 30px rgba(60,40,20,.1); } .ds-nav-btn { font-family: Figtree, 'Google Sans', system-ui, sans-serif; width: 100%; max-width: 6.5rem; height: 4.2rem; border: 0; border-radius: 999px; background: none; color: #141517; font-size: .8rem; font-weight: 600; cursor: pointer; } .ds-nav-btn:hover { background: #f1f0ec; } .ds-nav-btn:focus-visible, .ds-fab:focus-visible { outline: 2.5px solid #a8481c; outline-offset: 2px; } .ds-nav-on { background: #f1f0ec; color: #a8481c; } .ds-fab { width: 4.4rem; height: 4.4rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: #a8481c; color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, #a8481c 40%, transparent); cursor: pointer; transition: transform .12s; } .ds-fab:active { transform: scale(.93); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La libreta tibia",
+    "overview": "**Creative North Star: \"La libreta tibia\"**\n\nKhrion should feel like a personal notebook kept on a warm desk, not like productivity software. By day the page is warm stone and the cards near-white paper; by night the page turns blue-black like the sky after sunset. In both, text is high-contrast ink and one orange, Atardecer, marks what matters right now. Everything else stays quiet so that the one list of the day can be read in a glance.\n\nSoftness carries the warmth: generous radii, pill shapes, almost no shadow, and tonal steps of paper instead of lines and boxes. Color is a signal, never decoration. Each item kind (task, event, habit, reminder, workout, note, medication) owns one hue that appears as an icon, a tint or a check, so the day reads by color before it reads by word. Copy is short, informal Spanish (\"tú\"), and the interface never asks for more than the moment needs.\n\nRejected: dashboards dense with numbers, gamified streak pressure, cold blue-gray SaaS chrome, and anything that copies the reference app's mascot or brand.",
+    "keyCharacteristics": [
+      "Warm stone by day, blue-black by night, one accent, per-kind hues used as tints.",
+      "High-contrast text in both modes: even secondary text stays well above AA.",
+      "Rounded everything: pills for actions, 24–30px corners for surfaces.",
+      "Flat in dark mode, whisper shadows in light mode.",
+      "Mobile-first single column (max 640px), thumb-reachable bottom nav and composer."
+    ],
+    "rules": [
+      {
+        "name": "The Strong Fill Rule",
+        "body": "Any fill that carries text or an icon uses a `-strong` token (`--accent-strong`, `--success-strong`, `--teal-strong`, `--danger-strong`) with `--on-fill` on top; all pass WCAG AA (≥ 4.5:1). Light kind hues are for tints, icons and borders only.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tint, Don't Paint Rule",
+        "body": "Kind colors reach surfaces as `color-mix(in srgb, var(--c) 14–16%, var(--surface))` and reach text as `color-mix(in srgb, var(--c) 62%, var(--text))`. Never a solid saturated block behind body text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Data-Only Mono Rule",
+        "body": "Monospace marks numbers the user reads as data (times, counts, streaks). It never labels a section and never sits above a heading as an eyebrow.",
+        "section": "typography"
+      },
+      {
+        "name": "The Warm Shadow Rule",
+        "body": "Shadows are tinted brown (rgba 60,40,20), never neutral gray, and never stack beyond the two-layer `--shadow`.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put text and icons on `-strong` fills only, with `--on-fill` on top.",
+      "**Do** pass kind colors through `--c` and tint them with `color-mix` at 14–16%.",
+      "**Do** use pills (999px) for actions and chips, and 16–30px radii for surfaces by size.",
+      "**Do** separate layers with paper tones and hairlines before reaching for a shadow.",
+      "**Do** use the easing cubic-bezier(0.16, 1, 0.3, 1) for entrances and honor `prefers-reduced-motion`.",
+      "**Do** build interactive primitives on Base UI so keyboard, focus and screen reader behavior come for free."
+    ],
+    "donts": [
+      "**Don't** set text in Atardecer (#ee8a5b) or any light kind hue on paper.",
+      "**Don't** use neutral gray or stacked heavy shadows; in dark mode use none.",
+      "**Don't** add a second typeface beyond Figtree and the data monospace, or weights outside 400–800.",
+      "**Don't** use monospace for labels, headings or decoration.",
+      "**Don't** use bounce or elastic easing.",
+      "**Don't** use the browser's `confirm()` or `alert()`; use the confirm dialog and toasts.",
+      "**Don't** copy the reference app's mascot, brand or name; the mark is the original sprout 🌱."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "137691eeb76aaa8a0d0434d45357ebf9ec5cb674903cab15206798bf3c951d19"
+  }
+}

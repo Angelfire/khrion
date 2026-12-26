@@ -1,31 +1,48 @@
 :root {
-  --bg: #faf8f4;
-  --surface: #fffdfa;
-  --surface-2: #f1eee8;
-  --surface-3: #e9e5de;
-  --text: #1c1b1a;
-  --muted: #6f6b66;
-  --border: #e6e1d9;
+  /* Day: warm stone page, near-white cards, ink text (after time.io's Day) */
+  --bg: #eae9e6;
+  --surface: #f9f9f7;
+  --surface-2: #f1f0ec;
+  --surface-3: #e3e2dd;
+  --text: #141517;
+  --muted: #5f5d57;
+  --placeholder: #6e6c65;
+  --border: #d5d3cc;
   --accent: #ee8a5b;
   --accent-soft: #fbe3d5;
+  /* Fills that carry text or icons, and accent used as text: AA contrast on every surface. */
+  --accent-strong: #a8481c;
+  --success-strong: #3a823a;
+  --teal-strong: #23786e;
+  --danger-strong: #b8322e;
+  --on-fill: #ffffff;
   --success: #5cb15c;
-  --danger: #d9534f;
+  --danger: #b8322e;
   --radius: 26px;
   --shadow: 0 1px 2px rgba(60, 40, 20, 0.04), 0 6px 18px rgba(60, 40, 20, 0.05);
   --nav-h: 96px;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   font-family: 'Figtree', 'Google Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg: #0e0e10;
-  --surface: #1c1c1f;
-  --surface-2: #26262a;
-  --surface-3: #303035;
-  --text: #f2f0ec;
-  --muted: #a19d97;
-  --border: #2c2c31;
+  /* Night: blue-black page, navy cards, bright secondary text (after time.io's Night) */
+  --bg: #0a0d14;
+  --surface: #111622;
+  --surface-2: #1c2434;
+  --surface-3: #263044;
+  --text: #f8fafc;
+  --muted: #c2ccd9;
+  --placeholder: #8b95a7;
+  --border: #252b38;
   --accent-soft: #3b2a22;
+  --accent-strong: #ee8a5b;
+  --success-strong: #5cb15c;
+  --teal-strong: #2fa89a;
+  --danger-strong: #e8706c;
+  --danger: #e8706c;
+  --on-fill: #141210;
   --shadow: none;
   color-scheme: dark;
 }
@@ -50,6 +67,10 @@ h3,
 p {
   margin: 0;
 }
+/* no lone word on the last line of a paragraph */
+p {
+  text-wrap: pretty;
+}
 h1 {
   font-size: 1.9rem;
   font-weight: 700;
@@ -60,7 +81,8 @@ h2 {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-h3 {
+h3,
+h2.card-title {
   font-size: 1.08rem;
   font-weight: 700;
   display: flex;
@@ -106,6 +128,37 @@ select:focus {
 }
 textarea {
   resize: vertical;
+}
+:focus-visible {
+  outline: 2.5px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+/* Mono is for data only (counts, times, measurements), never as a label above a heading. */
+.meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.num {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+::selection {
+  background: var(--accent-soft);
 }
 input[type='range'] {
   padding: 0;
@@ -211,6 +264,10 @@ input[type='range'] {
 .section-title {
   margin-top: 0.75rem;
 }
+/* under a module's top-bar title (h1), sections step down instead of outgrowing it */
+.page:has(> .topbar) h2.section-title {
+  font-size: 1.15rem;
+}
 .section-title h2 {
   display: flex;
   align-items: center;
@@ -231,6 +288,12 @@ input[type='range'] {
   text-align: center;
   color: var(--muted);
   padding: 2rem 1rem;
+}
+
+/* restart from scratch sits apart from the everyday backup actions */
+.danger-row {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
 }
 
 /* ---------- top bar ---------- */
@@ -254,6 +317,7 @@ input[type='range'] {
 
 .pill-btn {
   justify-self: start;
+  min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -285,8 +349,8 @@ input[type='range'] {
   width: 3rem;
   height: 3rem;
   border: 0;
-  background: var(--accent);
-  color: #fff;
+  background: var(--accent-strong);
+  color: var(--on-fill);
 }
 .round-btn:disabled {
   opacity: 0.4;
@@ -312,10 +376,63 @@ input[type='range'] {
   background: var(--surface-2);
 }
 .btn-group button.on {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 .btn-group button:disabled {
   opacity: 0.35;
+}
+
+/* ---------- confirm dialog ---------- */
+
+/* Base UI AlertDialog; reuses the sheet backdrop. */
+.confirm {
+  position: fixed;
+  z-index: 71;
+  top: 50%;
+  left: 50%;
+  width: min(22rem, calc(100% - 2.5rem));
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.4rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 40px rgba(20, 14, 8, 0.18);
+  outline: none;
+  transition: opacity 0.18s, scale 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.confirm[data-starting-style],
+.confirm[data-ending-style] {
+  opacity: 0;
+  scale: 0.96;
+}
+/* doubled class: must beat .sheet-backdrop, which comes later */
+.sheet-backdrop.confirm-backdrop {
+  z-index: 70;
+  background: rgba(20, 14, 8, 0.45);
+}
+[data-theme='dark'] .sheet-backdrop.confirm-backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+.confirm h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.15rem;
+}
+.confirm p {
+  margin: 0;
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm {
+    transition: opacity 0.18s;
+    scale: none !important;
+  }
 }
 
 /* ---------- buttons ---------- */
@@ -343,18 +460,18 @@ input[type='range'] {
   opacity: 0.45;
 }
 .btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-fill);
 }
 .btn.primary:hover:not(:disabled) {
-  background: var(--accent);
+  background: var(--accent-strong);
   filter: brightness(1.05);
 }
 .btn.success {
-  background: var(--success);
-  border-color: var(--success);
-  color: #fff;
+  background: var(--success-strong);
+  border-color: var(--success-strong);
+  color: var(--on-fill);
 }
 .btn.ghost {
   background: transparent;
@@ -365,6 +482,14 @@ input[type='range'] {
 }
 .btn.danger {
   color: var(--danger);
+}
+.btn.danger-fill {
+  background: var(--danger-strong);
+  border-color: var(--danger-strong);
+  color: var(--on-fill);
+}
+.btn.danger-fill:hover:not(:disabled) {
+  filter: brightness(1.05);
 }
 .btn.small {
   padding: 0.4rem 0.85rem;
@@ -389,11 +514,11 @@ input[type='range'] {
   font-size: 1rem;
   background: var(--surface);
 }
-.btn.primary-outline {
-  border-color: var(--accent);
-  color: var(--accent);
+.btn.outline-pill.primary {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-fill);
   font-weight: 700;
-  background: var(--surface);
 }
 
 .icon-btn {
@@ -407,6 +532,13 @@ input[type='range'] {
   background: none;
   color: var(--muted);
 }
+.btn.touch {
+  min-height: 2.75rem;
+}
+.icon-btn.touch {
+  width: 2.75rem;
+  height: 2.75rem;
+}
 .icon-btn:hover:not(:disabled) {
   background: var(--surface-2);
   color: var(--text);
@@ -416,6 +548,7 @@ input[type='range'] {
 }
 
 .chip {
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -478,7 +611,9 @@ input[type='range'] {
   background: var(--surface-2);
   border-radius: 20px;
 }
-.segmented button {
+.segmented .seg-item {
+  cursor: pointer;
+  user-select: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -489,13 +624,15 @@ input[type='range'] {
   font-weight: 600;
   color: var(--muted);
 }
-.segmented button.active {
+.segmented .seg-item.active {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow);
 }
 .segmented small {
-  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
   font-weight: 500;
   color: var(--muted);
 }
@@ -504,15 +641,26 @@ input[type='range'] {
   padding: 0;
   gap: 0.75rem;
 }
-.segmented.big button {
+.segmented.big .seg-item {
   padding: 1rem 0.5rem;
   background: var(--surface);
   border-radius: 22px;
   color: var(--text);
   box-shadow: none;
 }
-.segmented.big button.active {
+.segmented.big .seg-item.active {
   background: var(--accent-soft);
+}
+
+.tabs,
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.tab-panel:focus-visible {
+  outline-offset: 6px;
+  border-radius: 12px;
 }
 
 /* ---------- progress / check ---------- */
@@ -532,16 +680,22 @@ input[type='range'] {
 }
 
 .check {
-  width: 2.6rem;
-  height: 2.6rem;
+  cursor: pointer;
+  width: 2.75rem;
+  height: 2.75rem;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 50%;
   border: 2.5px solid color-mix(in srgb, var(--c) 75%, transparent);
   background: transparent;
-  color: #fff;
+  color: var(--ink, #fff);
   transition: all 0.18s;
+}
+/* light cards are near-white: the hue alone is under 3:1 there, so lines and icons carry
+   30% ink (≥3:1 on the card and on a filter's tint); fills keep the pure hue */
+[data-theme='light'] .check {
+  border-color: color-mix(in srgb, var(--c) 70%, var(--text));
 }
 .check:hover {
   background: color-mix(in srgb, var(--c) 10%, transparent);
@@ -549,7 +703,20 @@ input[type='range'] {
 .check.done {
   background: var(--c);
   border-color: var(--c);
-  animation: pop 0.25s cubic-bezier(0.2, 1.5, 0.4, 1);
+  animation: pop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* the mark sits dead centre: as inline content the svg rode on a text line and sat 3px high */
+.check-mark,
+.check > svg {
+  display: grid;
+  place-items: center;
+}
+.check svg {
+  display: block;
+}
+/* light cards are near-white: a deeper rim keeps the filled check ≥3:1 off them */
+[data-theme='light'] .check.done {
+  border-color: color-mix(in srgb, var(--c) 75%, #000);
 }
 
 /* ---------- agenda rows ---------- */
@@ -574,13 +741,21 @@ input[type='range'] {
   border-color: var(--accent);
 }
 .agenda-icon {
+  color: var(--kc, var(--muted));
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
+[data-theme='light'] .agenda-icon {
+  color: color-mix(in srgb, var(--kc, var(--muted)) 70%, var(--text));
+}
 .agenda-main {
   flex: 1;
   min-width: 0;
+  /* the whole row height is the tap target, even with a single line of text */
+  align-self: stretch;
+  min-height: 2.75rem;
+  justify-content: center;
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
@@ -614,6 +789,29 @@ input[type='range'] {
   color: var(--muted);
 }
 
+/* a skipped dose steps back without the strike-through: settled, but not done */
+.agenda-row.skipped .agenda-title {
+  color: var(--muted);
+  font-weight: 500;
+}
+.agenda-row.skipped .agenda-icon {
+  color: var(--muted);
+}
+
+/* an event that's over steps back: muted text (still ≥4.5:1), muted icon and tag */
+.agenda-row.past .agenda-title {
+  color: var(--muted);
+  font-weight: 500;
+}
+.agenda-row.past .agenda-icon {
+  color: var(--muted);
+}
+/* the tag keeps its text contrast: it loses its hue instead of fading */
+.agenda-row.past .tag {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
 .prio {
   flex-shrink: 0;
   padding: 0.05rem 0.55rem;
@@ -633,6 +831,8 @@ input[type='range'] {
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--text);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.92rem;
   font-weight: 600;
 }
@@ -643,7 +843,8 @@ input[type='range'] {
   flex-shrink: 0;
   padding: 0.3rem 0.85rem;
   border-radius: 999px;
-  color: #fff;
+  background: color-mix(in srgb, var(--c) 16%, var(--surface));
+  color: color-mix(in srgb, var(--c) 62%, var(--text));
   font-weight: 700;
   font-size: 0.92rem;
 }
@@ -679,8 +880,8 @@ input[type='range'] {
   color: var(--success);
 }
 .counter-btn.plus {
-  background: var(--success);
-  color: #fff;
+  background: var(--success-strong);
+  color: var(--on-fill);
 }
 .counter-btn:disabled {
   opacity: 0.5;
@@ -731,7 +932,12 @@ input[type='range'] {
 .week-strip::-webkit-scrollbar {
   display: none;
 }
+.week-days {
+  display: flex;
+  gap: 0.6rem;
+}
 .day-chip {
+  cursor: pointer;
   flex: 0 0 auto;
   width: 4.1rem;
   height: 4.9rem;
@@ -754,7 +960,7 @@ input[type='range'] {
   font-size: 1.35rem;
 }
 .day-chip.is-today strong {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 .day-chip.selected {
   border-color: var(--accent);
@@ -762,6 +968,14 @@ input[type='range'] {
 }
 .day-chip.selected strong {
   color: var(--text);
+}
+.day-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.day-dot.on {
+  background: var(--accent-strong);
 }
 
 .today-title-row {
@@ -772,6 +986,54 @@ input[type='range'] {
 }
 .today-title-row h2 {
   font-size: 2rem;
+}
+.today-title-row h2.long {
+  font-size: 1.35rem;
+}
+/* an inline text action inside a sentence ("Ocultando tareas. Mostrar todo") */
+.link-btn {
+  /* 44px tall tap area that doesn't push the sentence's line apart */
+  padding: 0.75rem 0.2rem;
+  margin: -0.75rem 0;
+  border: 0;
+  background: none;
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-theme='dark'] .link-btn {
+  color: var(--accent);
+}
+.back-today {
+  align-self: flex-start;
+}
+/* Hoy's "Sin fecha" fold: quiet until opened, so the day still leads */
+.undated {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.undated-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.undated-chevron {
+  color: var(--muted);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.undated-toggle[aria-expanded='true'] .undated-chevron {
+  transform: rotate(180deg);
 }
 .kind-filters {
   display: flex;
@@ -792,9 +1054,14 @@ input[type='range'] {
   background: color-mix(in srgb, var(--c) 22%, #000);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 40%, transparent);
 }
+[data-theme='light'] .kind-filter {
+  color: color-mix(in srgb, var(--c) 70%, var(--text));
+}
 .kind-filter.off {
-  opacity: 0.35;
-  filter: grayscale(0.6);
+  /* off reads as an empty outline, not as a faded "on" */
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--border);
+  color: var(--muted);
 }
 .today-progress {
   display: flex;
@@ -842,6 +1109,12 @@ input[type='range'] {
 }
 .composer input:focus {
   box-shadow: none;
+}
+/* the field itself drops its ring, so the pill carries focus: a strong rim (≥3:1 in both themes)
+   plus the soft halo every other field shows, over the dock's own drop shadow */
+.composer:focus-within {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 6px 24px rgba(60, 40, 20, 0.08);
 }
 .send-btn {
   width: 3.2rem;
@@ -899,8 +1172,11 @@ input[type='range'] {
   transition: background 0.15s;
 }
 .nav-btn.active {
-  background: var(--surface-2);
-  color: var(--accent);
+  /* a tint of the accent, so the current tab reads as chosen, not as a grey slab; the rim gives
+     the pill its shape against the bar (≥3:1), which the tint alone can't */
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--accent-strong);
+  color: var(--accent-strong);
 }
 .fab {
   width: 4.4rem;
@@ -909,53 +1185,98 @@ input[type='range'] {
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-strong);
+  color: var(--on-fill);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-strong) 40%, transparent);
   transition: transform 0.12s;
 }
 .fab:active {
   transform: scale(0.93);
 }
+/* flat in dark mode, like every other surface: the fill alone carries it */
+[data-theme='dark'] .fab {
+  box-shadow: none;
+}
 
 /* ---------- sheet ---------- */
 
+/* Base UI Drawer: it sets data-starting/ending-style, data-swiping and the
+   --drawer-swipe-* variables; the transitions below read them. */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
   background: rgba(20, 14, 8, 0.35);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+}
+[data-theme='dark'] .sheet-backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+.sheet-backdrop[data-starting-style],
+.sheet-backdrop[data-ending-style] {
+  opacity: 0;
+}
+.sheet-backdrop[data-swiping] {
+  transition-duration: 0ms;
+}
+.sheet-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 61;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  animation: fadeIn 0.15s ease;
 }
-@keyframes fadeIn {
-  from {
+.sheet {
+  /* extra height hidden below the screen so an upward overscroll never shows a gap */
+  --bleed: 3rem;
+  width: min(640px, 100%);
+  max-height: calc(88dvh + var(--bleed));
+  margin-bottom: calc(-1 * var(--bleed));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border-radius: 30px 30px 0 0;
+  padding: 0.6rem 1.4rem calc(1.5rem + env(safe-area-inset-bottom) + var(--bleed));
+  outline: none;
+  transform: translateY(var(--drawer-swipe-movement-y, 0));
+  transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
+.sheet[data-starting-style],
+.sheet[data-ending-style] {
+  transform: translateY(calc(100% - var(--bleed) + 2px));
+}
+.sheet[data-ending-style],
+.sheet-backdrop[data-ending-style] {
+  transition-duration: calc(var(--drawer-swipe-strength, 1) * 400ms);
+}
+.sheet[data-swiping] {
+  transition-duration: 0ms;
+  user-select: none;
+}
+/* reduced motion: the sheet fades in place instead of sliding up (a swipe still follows the finger) */
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: opacity 0.2s;
+  }
+  .sheet[data-starting-style],
+  .sheet[data-ending-style] {
+    transform: translateY(var(--drawer-swipe-movement-y, 0));
     opacity: 0;
   }
 }
-.sheet {
-  width: min(640px, 100%);
-  max-height: 88vh;
-  overflow-y: auto;
-  background: var(--bg);
-  border-radius: 30px 30px 0 0;
-  padding: 0.6rem 1.4rem calc(1.5rem + env(safe-area-inset-bottom));
+.sheet-body {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  animation: slideUp 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-@keyframes slideUp {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
-  }
 }
 .sheet-handle {
+  flex-shrink: 0;
   width: 3rem;
   height: 5px;
+  margin: 0 auto 1rem;
   border-radius: 999px;
   background: var(--surface-3);
   align-self: center;
@@ -1096,25 +1417,36 @@ input[type='range'] {
 .draft-card.warn {
   border-color: #e2ac2c;
 }
+/* reads as a title, but the dashed rule says "you can type here" */
 .draft-title {
   border: 0;
-  padding: 0;
+  border-bottom: 1.5px dashed var(--border);
+  border-radius: 0;
+  padding: 0 0 0.15rem;
   font-size: 1.12rem;
   font-weight: 600;
   background: none;
 }
+.draft-title:hover {
+  border-bottom-color: var(--muted);
+}
 .draft-title:focus {
   box-shadow: none;
-  text-decoration: underline dotted var(--muted);
+  border-bottom: 1.5px solid var(--accent-strong);
 }
 .draft-edit {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
-.draft-edit > * {
-  width: auto;
+.draft-edit > .draft-kinds {
+  flex-basis: 100%;
+}
+.draft-edit > .field {
   flex: 1 1 8rem;
+}
+.draft-edit > .field > input {
+  width: 100%;
   padding: 0.5rem 0.75rem;
   font-size: 0.92rem;
   border-radius: 12px;
@@ -1174,12 +1506,17 @@ input[type='range'] {
   border-radius: 14px;
   background: var(--surface-2);
 }
-.cal-cell.out {
-  opacity: 0.35;
+/* the neighbouring month steps back by colour, not by fading the whole cell (still ≥4.5:1, still a button) */
+.cal-cell.out .cal-num {
+  color: var(--muted);
+  font-weight: 400;
+}
+.cal-cell.out .cal-dots {
+  opacity: 0.5;
 }
 .cal-cell.today .cal-num {
-  background: var(--accent);
-  color: #fff;
+  background: var(--accent-strong);
+  color: var(--on-fill);
 }
 .cal-cell.selected {
   border-color: var(--accent);
@@ -1203,6 +1540,11 @@ input[type='range'] {
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  background: var(--kc);
+}
+/* same ink mix as the row icons: a light hue alone is under 3:1 on the near-white cells */
+[data-theme='light'] .cal-dots i {
+  background: color-mix(in srgb, var(--kc) 70%, var(--text));
 }
 
 /* ---------- habits heatmap ---------- */
@@ -1213,14 +1555,30 @@ input[type='range'] {
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   gap: 3px;
+  /* a young map stays small instead of stretching a few weeks into giant cells */
+  max-width: calc((var(--weeks, 15) + 1) * 1.5rem + var(--weeks, 15) * 3px);
+}
+.heatmap b {
+  display: grid;
+  place-items: center;
+  font: 500 0.72rem var(--font-mono);
+  color: var(--muted);
 }
 .heatmap i {
   aspect-ratio: 1;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--success) calc(var(--a) * 100%), var(--surface-2));
+  /* ends on the strong green so a done day stands ≥3:1 off the card, and every
+     scheduled day has an edge even when empty */
+  background: color-mix(in srgb, var(--success-strong) calc(var(--a) * 100%), var(--surface-2));
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.heatmap i.before {
+  background: transparent;
+  box-shadow: none;
 }
 .heatmap i.future {
   background: transparent;
+  box-shadow: none;
   outline: 1px dashed var(--border);
   outline-offset: -1px;
 }
@@ -1398,10 +1756,10 @@ input[type='range'] {
   display: flex;
   gap: 0.15rem;
 }
-.stars button {
-  border: 0;
-  background: none;
+.stars .star {
+  display: inline-flex;
   padding: 0.15rem;
+  cursor: pointer;
 }
 
 /* ---------- gym ---------- */
@@ -1487,6 +1845,8 @@ ul.list {
 
 /* ---------- toasts ---------- */
 
+/* Base UI Toast: it sets data-starting/ending-style, data-swiping,
+   data-swipe-direction and the --toast-swipe-movement-* variables. */
 .toaster {
   position: fixed;
   left: 50%;
@@ -1497,6 +1857,7 @@ ul.list {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  outline: none;
 }
 .toast {
   display: flex;
@@ -1507,8 +1868,51 @@ ul.list {
   background: var(--text);
   color: var(--bg);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  animation: pop 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
   font-weight: 500;
+  user-select: none;
+  transform: translate(var(--toast-swipe-movement-x, 0), var(--toast-swipe-movement-y, 0));
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s;
+}
+.toast-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+.toast.stacked {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 0.5rem;
+}
+.toast.stacked .toast-actions {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  flex-wrap: wrap;
+}
+.toast[data-starting-style] {
+  opacity: 0;
+  transform: translateY(0.75rem) scale(0.96);
+}
+.toast[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+.toast[data-ending-style][data-swipe-direction='down'] {
+  transform: translateY(calc(var(--toast-swipe-movement-y) + 120%));
+}
+.toast[data-ending-style][data-swipe-direction='right'] {
+  transform: translateX(calc(var(--toast-swipe-movement-x) + 120%));
+}
+.toast[data-swiping] {
+  transition-duration: 0ms;
+}
+.toast[data-limited] {
+  display: none;
+}
+.toast h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
 }
 .toast .btn {
   background: transparent;
@@ -1523,6 +1927,12 @@ ul.list {
   from {
     opacity: 0;
     transform: scale(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast[data-starting-style],
+  .toast[data-ending-style] {
+    transform: none;
   }
 }
 
@@ -1579,6 +1989,35 @@ ul.list {
 .banner.subtle {
   background: var(--surface-2);
 }
+.note-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+.note-line svg,
+.notify-note > svg {
+  flex-shrink: 0;
+}
+.notify-note {
+  align-items: flex-start;
+}
+.notify-note > svg {
+  margin-top: 0.15rem;
+}
+.notify-note > .btn {
+  align-self: center;
+}
+.safety-ok {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+.safety-ok svg {
+  flex-shrink: 0;
+  color: var(--success-strong);
+}
 .day-picker {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -1593,9 +2032,9 @@ ul.list {
   color: var(--muted);
 }
 .day-picker button.on {
-  background: var(--success);
-  border-color: var(--success);
-  color: #fff;
+  background: var(--success-strong);
+  border-color: var(--success-strong);
+  color: var(--on-fill);
 }
 .heatmap i.off {
   background: var(--surface-2);
@@ -1682,25 +2121,14 @@ ul.list {
   color: var(--muted);
   text-transform: capitalize;
 }
-.btn-group-item {
-  width: 3rem;
-  height: 3rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.btn-group-item:hover {
-  background: var(--surface-2);
-}
 .day-picker.teal button.on {
-  background: #2fa89a;
-  border-color: #2fa89a;
+  background: var(--teal-strong);
+  border-color: var(--teal-strong);
 }
 .med-take {
-  background: #2fa89a;
-  border-color: #2fa89a;
-  color: #fff;
+  background: var(--teal-strong);
+  border-color: var(--teal-strong);
+  color: var(--on-fill);
 }
 .med-take:hover:not(:disabled) {
   background: #2fa89a !important;
@@ -1743,4 +2171,14 @@ ul.list {
 }
 .dose-day i.off {
   opacity: 0.35;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

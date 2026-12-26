@@ -1,12 +1,15 @@
-import { useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, CalendarDays, Check, Download, LayoutGrid, Plus, Settings as Gear, Sparkles, Upload, X } from 'lucide-react';
+import { useRef, useState, type ReactNode } from 'react';
+import { ArrowDown, ArrowUp, CalendarDays, Check, Download, LayoutGrid, Plus, Settings as Gear, ShieldCheck, Sparkles, Upload, X } from 'lucide-react';
 import { useApp, type Theme } from '../core/appStore';
 import { useCapture, useEnabledModules } from '../core/modules';
-import { useToasts, toast } from '../core/toast';
-import { addMinutes, todayISO, uid } from '../core/date';
+import { Toast } from '@base-ui/react/toast';
+import { toast, toastManager, type ToastData } from '../core/toast';
+import { addMinutes, daysBetween, fmtMedDate, toISODate, todayISO, uid } from '../core/date';
+import { exportData, lastExport, readBackup, restoreBackup, type Backup } from '../core/backup';
+import { isIOS, promptInstall, useStorageSafety } from '../core/storage';
 import { KIND_META } from '../core/kinds';
 import type { DraftKind } from '../core/types';
-import { cssVar, Field, RoundBtn, Segmented, Sheet, TopBar } from '../core/ui';
+import { ChoiceGroup, ChoiceItem, ConfirmButton, ConfirmDialog, cssVar, Field, RoundBtn, Segmented, Sheet, ToggleChip, ToggleChips, TopBar } from '../core/ui';
 import { MODULES } from '../modules/registry';
 import { Avatar } from './Avatar';
 import { Composer } from './Assistant';
@@ -73,10 +76,11 @@ export function AddSheet() {
         <div className="stack">
           <p className="muted small">Escribe como hablas: "dentista el jueves a las 3, gym cada lunes". Te muestro qué voy a crear antes de guardar.</p>
           <Composer
+            autoFocus // the "Descríbelo" button that had focus is gone; keep the keyboard up
             value={text}
             onChange={setText}
             onSubmit={(t) => {
-              propose(t);
+              propose(t, todayISO()); // same default as the form
               close();
             }}
           />
@@ -103,19 +107,19 @@ export function AddSheet() {
             close();
           }}
         >
-          <div className="row wrap">
+          <ChoiceGroup value={k} onChange={setKind} label="Tipo">
             {kinds.map((kk) => {
               const meta = KIND_META[kk];
               const Icon = meta.icon;
               return (
-                <button type="button" key={kk} className={`chip ${k === kk ? 'active' : ''}`} style={cssVar('--c', meta.color)} onClick={() => setKind(kk)}>
+                <ChoiceItem key={kk} value={kk} className={`chip ${k === kk ? 'active' : ''}`} style={cssVar('--c', meta.color)}>
                   <Icon size={16} /> {meta.label}
-                </button>
+                </ChoiceItem>
               );
             })}
-          </div>
-          <input className="input-lg" autoFocus placeholder="Título" value={title} onChange={(e) => setTitle(e.target.value)} />
-          {k === 'note' && <textarea rows={4} placeholder="Escribe…" value={body} onChange={(e) => setBody(e.target.value)} />}
+          </ChoiceGroup>
+          <input className="input-lg" autoFocus placeholder="Título" aria-label="Título" value={title} onChange={(e) => setTitle(e.target.value)} />
+          {k === 'note' && <textarea rows={4} placeholder="Escribe…" aria-label="Texto de la nota" value={body} onChange={(e) => setBody(e.target.value)} />}
           {k !== 'note' && (
             <div className="grid-2">
               {k !== 'habit' && (
@@ -127,6 +131,9 @@ export function AddSheet() {
                 <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
               </Field>
             </div>
+          )}
+          {k === 'reminder' && !time && (
+            <p className="muted small">Sin hora te aviso a las 9:00, o en la próxima hora en punto si ya pasaron.</p>
           )}
           <button className="btn primary block" disabled={!title.trim()}>
             Guardar
@@ -228,26 +235,124 @@ export function Modules() {
 
 /* ---------- Ajustes ---------- */
 
-const exportData = () => {
-  const data: Record<string, unknown> = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i)!;
-    if (k.startsWith('khrion:')) data[k] = JSON.parse(localStorage.getItem(k)!);
-  }
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `khrion-backup-${todayISO()}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-};
+/** How safe the browser keeps the data, and the one step that makes it safer. */
+function StorageSafetyNote() {
+  const { safety, canInstall } = useStorageSafety();
+  if (safety === 'unknown') return null;
+  if (safety !== 'at-risk')
+    return (
+      <p className="safety-ok small">
+        <ShieldCheck size={18} aria-hidden />
+        {safety === 'installed'
+          ? 'Khrion está instalada en este dispositivo, así que el navegador conserva tus datos.'
+          : 'El navegador conserva tus datos aunque necesite espacio.'}
+      </p>
+    );
+  return (
+    <div className="banner subtle" role="note">
+      <span>
+        El navegador podría borrar estos datos si necesita espacio o si pasas días sin abrir Khrion. Instalarla en tu pantalla de inicio los
+        protege{isIOS() && !canInstall ? ': en Safari, toca Compartir y luego «Añadir a pantalla de inicio».' : '.'}
+      </span>
+      {canInstall && (
+        <button className="btn small primary" onClick={() => void promptInstall()}>
+          Instalar
+        </button>
+      )}
+    </div>
+  );
+}
 
-const importData = (file: File) =>
-  file.text().then((txt) => {
-    const data = JSON.parse(txt) as Record<string, unknown>;
-    Object.entries(data).forEach(([k, v]) => k.startsWith('khrion:') && localStorage.setItem(k, JSON.stringify(v)));
-    location.reload();
-  });
+function DataCard() {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const importRef = useRef<HTMLButtonElement>(null);
+  const [backup, setBackup] = useState<Backup | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const errorToast = useRef<string | null>(null);
+  const [exportedAt, setExportedAt] = useState(lastExport);
+  const ago = exportedAt === null ? null : daysBetween(toISODate(new Date(exportedAt)), todayISO());
+
+  const pick = async (file: File) => {
+    const parsed = await readBackup(file);
+    if (errorToast.current) toastManager.close(errorToast.current);
+    if (!parsed) {
+      errorToast.current = toast('Ese archivo no es una copia de Khrion. Elige el .json que descargaste con Exportar.');
+      importRef.current?.focus();
+      return;
+    }
+    errorToast.current = null;
+    setBackup(parsed);
+    setConfirming(true);
+  };
+
+  return (
+    <section className="card stack">
+      <h2 className="card-title">Tus datos</h2>
+      <p className="muted small">
+        Todo se guarda en este navegador. Nada sale de tu dispositivo, así que una copia es tu red de seguridad.
+      </p>
+      <StorageSafetyNote />
+      <p className="muted small">
+        {ago === null ? 'Aún no has descargado una copia' : `Última copia: ${ago === 0 ? 'hoy' : ago === 1 ? 'ayer' : `hace ${ago} días`}`}
+      </p>
+      <div className="row wrap">
+        <button
+          className="btn"
+          onClick={() => {
+            exportData();
+            setExportedAt(lastExport());
+          }}
+        >
+          <Download size={18} /> Exportar
+        </button>
+        <button className="btn" ref={importRef} onClick={() => fileRef.current?.click()}>
+          <Upload size={18} /> Importar
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = ''; // picking the same file again must fire change
+            if (file) void pick(file);
+          }}
+        />
+      </div>
+      <div className="row between danger-row">
+        <span className="muted small">Empezar de cero en este navegador.</span>
+        <ConfirmButton
+          className="btn ghost danger"
+          title="¿Borrar todos tus datos?"
+          description="Se eliminan tus módulos, tareas, notas y registros de este navegador. No se puede deshacer; si quieres conservarlos, exporta antes."
+          confirmLabel="Borrar todo"
+          onConfirm={() => {
+            Object.keys(localStorage)
+              .filter((k) => k.startsWith('khrion:'))
+              .forEach((k) => localStorage.removeItem(k));
+            location.reload();
+          }}
+        >
+          Borrar todo
+        </ConfirmButton>
+      </div>
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        finalFocus={importRef}
+        title="¿Restaurar esta copia?"
+        description={
+          backup
+            ? `Todo lo que tienes ahora se reemplaza por la copia del ${fmtMedDate(backup.date)}. Si cambias de idea, podrás deshacerlo justo después.`
+            : undefined
+        }
+        confirmLabel="Reemplazar mis datos"
+        onConfirm={() => backup && restoreBackup(backup)}
+      />
+    </section>
+  );
+}
 
 export function Settings() {
   const { theme, setTheme, enabled, move, disable } = useApp();
@@ -255,9 +360,11 @@ export function Settings() {
   return (
     <div className="page">
       <TopBar title="Ajustes" />
+      <DataCard />
       <section className="card stack">
-        <h3>Tema</h3>
+        <h2 className="card-title">Tema</h2>
         <Segmented<Theme>
+          label="Tema"
           value={theme}
           onChange={setTheme}
           options={[
@@ -270,7 +377,7 @@ export function Settings() {
 
       {modules.length > 0 && (
         <section className="card stack">
-          <h3>Tus módulos</h3>
+          <h2 className="card-title">Tus módulos</h2>
           <p className="muted small">Ordénalos o quítalos. Al quitar uno, sus datos se conservan por si vuelves a activarlo.</p>
           {enabled.map((id, i) => {
             const m = modules.find((x) => x.id === id);
@@ -282,13 +389,39 @@ export function Settings() {
                   <Icon size={20} color={m.color} /> {m.name}
                 </span>
                 <span className="row">
-                  <button className="icon-btn" disabled={i === 0} onClick={() => move(id, -1)} aria-label="Subir">
+                  <button className="icon-btn touch" disabled={i === 0} onClick={() => move(id, -1)} aria-label={`Subir ${m.name}`}>
                     <ArrowUp size={18} />
                   </button>
-                  <button className="icon-btn" disabled={i === enabled.length - 1} onClick={() => move(id, 1)} aria-label="Bajar">
+                  <button
+                    className="icon-btn touch"
+                    disabled={i === enabled.length - 1}
+                    onClick={() => move(id, 1)}
+                    aria-label={`Bajar ${m.name}`}
+                  >
                     <ArrowDown size={18} />
                   </button>
-                  <button className="btn small ghost" onClick={() => disable(id)}>
+                  <button
+                    className="btn small ghost touch"
+                    aria-label={`Quitar ${m.name}`}
+                    onClick={() => {
+                      disable(id);
+                      toast(`${m.name} quitado. Tus datos se conservan.`, {
+                        timeout: 6000,
+                        actions: [
+                          {
+                            label: 'Deshacer',
+                            onClick: () =>
+                              useApp.setState((s) => {
+                                if (s.enabled.includes(id)) return s;
+                                const next = [...s.enabled];
+                                next.splice(Math.min(i, next.length), 0, id);
+                                return { enabled: next };
+                              }),
+                          },
+                        ],
+                      });
+                    }}
+                  >
                     Quitar
                   </button>
                 </span>
@@ -298,31 +431,6 @@ export function Settings() {
         </section>
       )}
 
-      <section className="card stack">
-        <h3>Tus datos</h3>
-        <p className="muted small">Todo se guarda en este navegador. Nada sale de tu dispositivo.</p>
-        <div className="row wrap">
-          <button className="btn" onClick={exportData}>
-            <Download size={18} /> Exportar
-          </button>
-          <label className="btn">
-            <Upload size={18} /> Importar
-            <input type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} />
-          </label>
-          <button
-            className="btn ghost danger"
-            onClick={() => {
-              if (!confirm('¿Borrar TODOS los datos? No se puede deshacer.')) return;
-              Object.keys(localStorage)
-                .filter((k) => k.startsWith('khrion:'))
-                .forEach((k) => localStorage.removeItem(k));
-              location.reload();
-            }}
-          >
-            Borrar todo
-          </button>
-        </div>
-      </section>
     </div>
   );
 }
@@ -332,7 +440,6 @@ export function Settings() {
 export function Onboarding() {
   const finish = useApp((s) => s.finishOnboarding);
   const [picked, setPicked] = useState<string[]>(['tasks', 'calendar', 'habits']);
-  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return (
     <div className="onboarding">
       <div className="onboarding-inner">
@@ -341,20 +448,20 @@ export function Onboarding() {
         <p className="muted">
           ¿Qué necesitas <em>ahora</em>? Elige pocas cosas: siempre puedes agregar más desde <strong>Módulos</strong>.
         </p>
-        <div className="pick-grid">
+        <ToggleChips className="pick-grid" value={picked} onChange={setPicked} label="Módulos">
           {MODULES.map((m) => {
             const Icon = m.icon;
             const on = picked.includes(m.id);
             return (
-              <button key={m.id} className={`pick-card ${on ? 'on' : ''}`} style={cssVar('--c', m.color)} onClick={() => toggle(m.id)}>
+              <ToggleChip key={m.id} value={m.id} className={`pick-card ${on ? 'on' : ''}`} style={cssVar('--c', m.color)}>
                 <span className="pick-check">{on ? <Check size={16} strokeWidth={3} /> : null}</span>
                 <Icon size={32} color={m.color} strokeWidth={1.8} />
                 <strong>{m.name}</strong>
                 <span className="muted small">{m.description}</span>
-              </button>
+              </ToggleChip>
             );
           })}
-        </div>
+        </ToggleChips>
         {picked.length > 4 && <p className="muted small">Tip: menos es más. Puedes agregar después 🙂</p>}
         <button className="btn primary big" disabled={!picked.length} onClick={() => finish(picked)}>
           Empezar con {picked.length} {picked.length === 1 ? 'módulo' : 'módulos'}
@@ -367,29 +474,42 @@ export function Onboarding() {
 /* ---------- Toasts ---------- */
 
 export function Toaster() {
-  const { toasts, dismiss } = useToasts();
   return (
-    <div className="toaster" aria-live="polite">
-      {toasts.map((t) => (
-        <div key={t.id} className="toast">
-          <span className="grow">{t.text}</span>
-          {t.actions?.map((a) => (
+    <Toast.Provider toastManager={toastManager} limit={3}>
+      <Toast.Portal>
+        <Toast.Viewport className="toaster" aria-label="Avisos">
+          <ToastList />
+        </Toast.Viewport>
+      </Toast.Portal>
+    </Toast.Provider>
+  );
+}
+
+function ToastList() {
+  const { toasts, close } = Toast.useToastManager<ToastData>();
+  return toasts.map((t) => (
+    // two or more actions get their own row under the text, so neither gets squeezed
+    <Toast.Root key={t.id} toast={t} className={`toast ${(t.data?.actions?.length ?? 0) > 1 ? 'stacked' : ''}`}>
+      <Toast.Title className="grow" />
+      {t.data?.actions?.length ? (
+        <div className="toast-actions">
+          {t.data.actions.map((a) => (
             <button
               key={a.label}
               className="btn small"
               onClick={() => {
                 a.onClick();
-                dismiss(t.id);
+                close(t.id);
               }}
             >
               {a.label}
             </button>
           ))}
-          <button className="icon-btn" onClick={() => dismiss(t.id)} aria-label="Cerrar">
-            <X size={18} />
-          </button>
         </div>
-      ))}
-    </div>
-  );
+      ) : null}
+      <Toast.Close className="icon-btn" aria-label="Cerrar">
+        <X size={18} />
+      </Toast.Close>
+    </Toast.Root>
+  ));
 }

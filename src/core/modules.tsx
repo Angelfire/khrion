@@ -12,6 +12,13 @@ export const useIsEnabled = (id: string) => useEnabledModules().some((m) => m.id
 export const sortAgenda = (a: AgendaItem, b: AgendaItem) =>
   Number(Boolean(a.time)) - Number(Boolean(b.time)) || (a.time ?? '').localeCompare(b.time ?? '');
 
+/** Done items, skipped doses and events already over sink to the end (stable sort), so what's still
+ *  ahead leads the list. Shared by Hoy and the calendar's day list. */
+export const sinkSettled = (items: AgendaItem[]) => {
+  const settled = (i: AgendaItem) => Boolean(i.done || i.skipped || i.past);
+  return [...items].sort((a, b) => Number(settled(a)) - Number(settled(b)));
+};
+
 /** Re-render whenever any enabled module's agenda data changes. */
 function useAgendaSubscription(modules: ModuleDefinition[]) {
   const [, setTick] = useState(0);
@@ -33,6 +40,13 @@ export function useAgenda(date: string): AgendaItem[] {
   const modules = useEnabledModules();
   useAgendaSubscription(modules);
   return collect(modules, date);
+}
+
+/** Open items with no day yet, from every enabled module. */
+export function useUndated(): AgendaItem[] {
+  const modules = useEnabledModules();
+  useAgendaSubscription(modules);
+  return modules.flatMap((m) => m.agenda?.getUndated?.() ?? []);
 }
 
 /** For views that need many days (calendar month). */

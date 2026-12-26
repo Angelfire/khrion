@@ -17,6 +17,12 @@ export interface AgendaItem {
   title: string;
   subtitle?: string;
   done?: boolean;
+  /** Already over (events): shown quieter. Events never enter Hoy's done count. */
+  past?: boolean;
+  /** Settled without doing it (a skipped dose): quieter, never counted as done; `toggle` undoes it. */
+  skipped?: boolean;
+  /** Settle it without doing it ("Omitir"), offered next to the check while it's open. */
+  skip?: () => void;
   tag?: { label: string; color: string };
   /** 1–3, rendered as "!!!" */
   priority?: number;
@@ -27,11 +33,15 @@ export interface AgendaItem {
   inc?: () => void;
   dec?: () => void;
   open?: () => void;
+  /** Undated items: give them a day (e.g. "Para hoy" in Hoy's "Sin fecha" list). */
+  planFor?: (date: string) => void;
 }
 
 export interface AgendaSource {
   subscribe: (listener: () => void) => () => void;
   getItems: (date: string) => AgendaItem[];
+  /** Open items with no day yet (the task inbox). Hoy lists them so nothing captured goes out of sight. */
+  getUndated?: () => AgendaItem[];
 }
 
 /** Something the assistant / quick-add can create. */
@@ -72,4 +82,6 @@ export interface ModuleDefinition {
   capture?: CaptureHandler;
   /** Invisible component mounted while enabled (timers, schedulers). */
   Background?: ComponentType;
+  /** Sheets that open over any screen, e.g. editing an item tapped in Hoy. */
+  Overlay?: ComponentType;
 }

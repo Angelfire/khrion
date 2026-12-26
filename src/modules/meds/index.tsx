@@ -4,10 +4,10 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, fmtTime, parseISODate, todayISO, toMs, uid } from '../../core/date';
-import { navigate } from '../../core/appStore';
-import { fmtDays, KIND_META, WEEK_ORDER, WEEKDAY_LETTERS } from '../../core/kinds';
-import { notify, toast } from '../../core/toast';
-import { Empty, Field, ProgressBar, RoundBtn, Segmented, Sheet, TopBar } from '../../core/ui';
+import { dayValues, daysFrom, fmtDays, KIND_META, WEEK_ORDER, WEEKDAY_LETTERS, WEEKDAY_NAMES } from '../../core/kinds';
+import { notify, removeWithUndo, toast } from '../../core/toast';
+import { NotifyNote } from '../../core/NotifyNote';
+import { cssVar, Empty, Field, ProgressBar, RoundBtn, Sheet, Tabs, ToggleChip, ToggleChips, TopBar, useLastId } from '../../core/ui';
 
 interface Med {
   id: string;
@@ -28,7 +28,6 @@ interface MedsState {
   /** log[medId][date][time] */
   log: Record<string, Record<string, Record<string, DoseStatus>>>;
   save: (m: Omit<Med, 'id' | 'createdAt'> & { id?: string }) => void;
-  remove: (id: string) => void;
   mark: (id: string, date: string, time: string, status: DoseStatus['status'] | null) => void;
 }
 
@@ -45,7 +44,6 @@ const useMeds = create<MedsState>()(
             ? { meds: s.meds.map((x) => (x.id === m.id ? { ...x, ...m } : x)) }
             : { meds: [...s.meds, { ...m, id: uid(), createdAt: Date.now() }] },
         ),
-      remove: (id) => set((s) => ({ meds: s.meds.filter((m) => m.id !== id) })),
       mark: (id, date, time, status) =>
         set((s) => {
           const day = { ...s.log[id]?.[date] };
@@ -111,6 +109,7 @@ function MedScheduler() {
           sticky: true,
           actions: [
             { label: 'Tomada', onClick: () => useMeds.getState().mark(d.med.id, date, d.time, 'taken') },
+            { label: 'Omitir', onClick: () => useMeds.getState().mark(d.med.id, date, d.time, 'skipped') },
             {
               label: '+10 min',
               onClick: () => {
@@ -122,27 +121,37 @@ function MedScheduler() {
         });
       }
     };
-    check();
+    // first look after this commit: the toaster mounts after the Background modules, and a toast
+    // raised before it subscribes is lost (an alert due when the app opens would never show)
+    const first = setTimeout(check, 0);
     const i = setInterval(check, 15_000);
-    return () => clearInterval(i);
+    return () => {
+      clearTimeout(first);
+      clearInterval(i);
+    };
   }, []);
   return null;
 }
 
 /* ---------- UI ---------- */
 
+/** The medication opened from a dose in Hoy (its sheet shows over that screen). */
+const useMedUI = create<{ editing: string | null }>(() => ({ editing: null }));
+
+function MedOverlay() {
+  const editing = useMedUI((s) => s.editing);
+  const shown = useLastId(editing);
+  const med = useMeds((s) => s.meds.find((m) => m.id === shown));
+  return <MedSheet key={shown ?? 'none'} med={med} open={Boolean(editing && med)} onClose={() => useMedUI.setState({ editing: null })} />;
+}
+
 function MedSheet({ med, open, onClose }: { med?: Med; open: boolean; onClose: () => void }) {
-  const { save, remove } = useMeds();
+  const { save } = useMeds();
   const [d, setD] = useState<Omit<Med, 'id' | 'createdAt'> & { id?: string }>(med ?? { name: '', dose: '', times: ['08:00'] });
   const patch = (p: Partial<Med>) => setD({ ...d, ...p });
-  const toggleDay = (day: number) => {
-    const cur = d.days ?? [0, 1, 2, 3, 4, 5, 6];
-    const next = cur.includes(day) ? cur.filter((x) => x !== day) : [...cur, day];
-    if (next.length) patch({ days: next.length === 7 ? undefined : next });
-  };
 
   return (
-    <Sheet open={open} onClose={onClose} title={med ? 'Editar medicación' : 'Nueva medicación'}>
+    <Sheet open={open} onClose={onClose} title={med ? 'Editar medicación' : 'Nueva medicación'} editsExisting={Boolean(med)}>
       <form
         className="stack"
         onSubmit={(e) => {
@@ -152,8 +161,8 @@ function MedSheet({ med, open, onClose }: { med?: Med; open: boolean; onClose: (
           onClose();
         }}
       >
-        <input className="input-lg" placeholder="Nombre (ej. Metilfenidato)" value={d.name} autoFocus onChange={(e) => patch({ name: e.target.value })} />
-        <input placeholder="Dosis (ej. 10 mg, 1 pastilla)" value={d.dose} onChange={(e) => patch({ dose: e.target.value })} />
+        <input className="input-lg" placeholder="Nombre (ej. Metilfenidato)" aria-label="Nombre del medicamento" value={d.name} autoFocus={!med} onChange={(e) => patch({ name: e.target.value })} />
+        <input placeholder="Dosis (ej. 10 mg, 1 pastilla)" aria-label="Dosis" value={d.dose} onChange={(e) => patch({ dose: e.target.value })} />
         <Field label="Horarios">
           <div className="stack tight">
             {d.times.map((t, i) => (
@@ -175,24 +184,25 @@ function MedSheet({ med, open, onClose }: { med?: Med; open: boolean; onClose: (
             </button>
           </div>
         </Field>
-        <Field label={`Días · ${fmtDays(d.days)}`}>
-          <div className="day-picker teal">
+        <Field label={`Días · ${fmtDays(d.days)}`} group>
+          <ToggleChips className="day-picker teal" value={dayValues(d.days)} onChange={(ds) => ds.length > 0 && patch({ days: daysFrom(ds) })} label="Días">
             {WEEK_ORDER.map((day) => (
-              <button type="button" key={day} className={!d.days || d.days.includes(day) ? 'on' : ''} onClick={() => toggleDay(day)}>
+              <ToggleChip key={day} value={String(day)} className={!d.days || d.days.includes(day) ? 'on' : ''} label={WEEKDAY_NAMES[day]}>
                 {WEEKDAY_LETTERS[day]}
-              </button>
+              </ToggleChip>
             ))}
-          </div>
+          </ToggleChips>
         </Field>
-        <textarea rows={2} placeholder="Notas (con comida, etc.)" value={d.notes ?? ''} onChange={(e) => patch({ notes: e.target.value || undefined })} />
+        <textarea rows={2} placeholder="Notas (con comida, etc.)" aria-label="Notas" value={d.notes ?? ''} onChange={(e) => patch({ notes: e.target.value || undefined })} />
         <p className="muted small">Khrion no da consejo médico. Sigue siempre las indicaciones de tu profesional de salud.</p>
         <div className="row between">
           {med ? (
+            // same rule as every other item: delete at once, with Deshacer (its dose log stays, so undo is whole)
             <button
               type="button"
               className="btn ghost danger"
               onClick={() => {
-                remove(med.id);
+                removeWithUndo(useMeds, 'meds', med.id, med.name);
                 onClose();
               }}
             >
@@ -215,13 +225,14 @@ function DoseRow({ dose, date }: { dose: Dose; date: string }) {
   const late = !dose.status && date === todayISO() && toMs(date, dose.time) < Date.now() - 30 * 60_000;
   return (
     <div className={`agenda-row ${dose.status?.status === 'taken' ? 'done' : ''}`}>
-      <span className="agenda-icon" style={{ color: COLOR }}>
+      <span className="agenda-icon" style={cssVar('--kc', COLOR)}>
         <Pill size={24} />
       </span>
       <span className="agenda-main">
         <span className="agenda-title">{dose.med.name}</span>
-        <span className={`agenda-sub ${late ? 'danger' : ''}`}>
-          {[dose.time, dose.med.dose, dose.status ? (dose.status.status === 'taken' ? `Tomada ${fmtTime(dose.status.at)}` : 'Omitida') : late ? 'Pendiente' : null]
+        {/* a late dose is a nudge, not a failure: muted words, no alarm red */}
+        <span className="agenda-sub">
+          {[dose.time, dose.med.dose, dose.status ? (dose.status.status === 'taken' ? `Tomada ${fmtTime(dose.status.at)}` : 'Omitida') : late ? 'Aún pendiente' : null]
             .filter(Boolean)
             .join(' · ')}
         </span>
@@ -257,103 +268,109 @@ function MedsPage() {
       <TopBar
         title="Medicación"
         actions={
-          <RoundBtn label="Nueva medicación" onClick={() => setSheet({ open: true })}>
-            <Plus size={24} />
-          </RoundBtn>
+          meds.length > 0 && (
+            <RoundBtn label="Nueva medicación" onClick={() => setSheet({ open: true })}>
+              <Plus size={24} />
+            </RoundBtn>
+          )
         }
       />
-      <Segmented
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: 'today', label: 'Hoy' },
-          { value: 'meds', label: 'Mis medicinas' },
-          { value: 'history', label: 'Historial' },
-        ]}
-      />
-
-      {tab === 'today' &&
-        (doses.length ? (
-          <>
-            <section className="card">
-              <div className="row between">
-                <h3>Dosis de hoy</h3>
-                <span className="muted">
-                  {taken} de {doses.length} tomadas
-                </span>
-              </div>
-              <ProgressBar value={taken / doses.length} color={COLOR} />
-            </section>
-            <div className="list">
-              {doses.map((d) => (
-                <DoseRow key={`${d.med.id}-${d.time}`} dose={d} date={today} />
-              ))}
-            </div>
-          </>
-        ) : (
-          <Empty>
-            {meds.length ? 'No hay dosis programadas hoy.' : 'Agrega tu medicación y te aviso a cada hora de toma.'}
-            {!meds.length && (
-              <button className="btn primary" onClick={() => setSheet({ open: true })}>
-                <Plus size={18} /> Agregar medicación
-              </button>
-            )}
-          </Empty>
-        ))}
-
-      {tab === 'meds' && (
-        <div className="list">
-          {meds.map((m) => (
-            <div key={m.id} className="agenda-row">
-              <span className="agenda-icon" style={{ color: COLOR }}>
-                <Pill size={24} />
-              </span>
-              <span className="agenda-main">
-                <span className="agenda-title">{m.name}</span>
-                <span className="agenda-sub">{[m.dose, m.times.join(', '), fmtDays(m.days)].filter(Boolean).join(' · ')}</span>
-              </span>
-              <button className="icon-btn" onClick={() => setSheet({ open: true, id: m.id })} aria-label="Editar">
-                <Pencil size={18} />
-              </button>
-            </div>
-          ))}
-          {!meds.length && <Empty>Aún no hay medicinas.</Empty>}
-        </div>
-      )}
-
-      {tab === 'history' && (
-        <div className="list">
-          {meds.map((m) => {
-            const rate = adherence(m, log);
-            return (
-              <section key={m.id} className="card">
-                <div className="row between">
-                  <h3>{m.name}</h3>
-                  <span className="muted small">{rate === null ? '—' : `${Math.round(rate * 100)}% últimos 7 días`}</span>
-                </div>
-                <div className="dose-week">
-                  {Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => (
-                    <div key={d} className="dose-day">
-                      <small>{WEEKDAY_LETTERS[parseISODate(d).getDay()]}</small>
-                      {scheduledOn(m, d) ? (
-                        m.times.map((t) => {
-                          const st = statusOf(log, m.id, d, t)?.status;
-                          const future = toMs(d, t) > Date.now();
-                          return <i key={t} className={st ?? (future ? 'future' : 'missed')} title={`${d} ${t}`} />;
-                        })
-                      ) : (
-                        <i className="off" />
-                      )}
+      {/* with nothing to track, tabs and the top + are noise: one invitation is enough */}
+      {!meds.length ? (
+        <Empty>
+          Agrega tu medicación y te aviso a cada hora de toma mientras Khrion esté abierta.
+          <button className="btn primary" onClick={() => setSheet({ open: true })}>
+            <Plus size={18} /> Agregar medicación
+          </button>
+        </Empty>
+      ) : (
+        <>
+          <NotifyNote whenClosed="Si la cierras, las tomas pendientes te esperan en Hoy al volver." />
+          <Tabs
+            value={tab}
+            onChange={setTab}
+            label="Vista de medicación"
+            options={[
+              { value: 'today', label: 'Hoy' },
+              { value: 'meds', label: 'Medicinas' },
+              { value: 'history', label: 'Historial' },
+            ]}
+          >
+            {tab === 'today' &&
+              (doses.length ? (
+                <>
+                  <section className="card">
+                    <div className="row between">
+                      <h3>Dosis de hoy</h3>
+                      <span className="muted">
+                        {taken} de {doses.length} tomadas
+                      </span>
                     </div>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-          {!meds.length && <Empty>Sin historial todavía.</Empty>}
-        </div>
-      )}
+                    <ProgressBar value={taken / doses.length} color={COLOR} />
+                  </section>
+                  <div className="list">
+                    {doses.map((d) => (
+                      <DoseRow key={`${d.med.id}-${d.time}`} dose={d} date={today} />
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <Empty>No hay dosis programadas hoy.</Empty>
+              ))}
 
+            {tab === 'meds' && (
+              <div className="list">
+                {meds.map((m) => (
+                  <div key={m.id} className="agenda-row">
+                    <span className="agenda-icon" style={cssVar('--kc', COLOR)}>
+                      <Pill size={24} />
+                    </span>
+                    <span className="agenda-main">
+                      <span className="agenda-title">{m.name}</span>
+                      <span className="agenda-sub">{[m.dose, m.times.join(', '), fmtDays(m.days)].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    <button className="icon-btn" onClick={() => setSheet({ open: true, id: m.id })} aria-label="Editar">
+                      <Pencil size={18} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {tab === 'history' && (
+              <div className="list">
+                {meds.map((m) => {
+                  const rate = adherence(m, log);
+                  return (
+                    <section key={m.id} className="card">
+                      <div className="row between">
+                        <h3>{m.name}</h3>
+                        <span className="muted small">{rate === null ? '—' : `${Math.round(rate * 100)}% últimos 7 días`}</span>
+                      </div>
+                      <div className="dose-week">
+                        {Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => (
+                          <div key={d} className="dose-day">
+                            <small>{WEEKDAY_LETTERS[parseISODate(d).getDay()]}</small>
+                            {scheduledOn(m, d) ? (
+                              m.times.map((t) => {
+                                const st = statusOf(log, m.id, d, t)?.status;
+                                const future = toMs(d, t) > Date.now();
+                                return <i key={t} className={st ?? (future ? 'future' : 'missed')} title={`${d} ${t}`} />;
+                              })
+                            ) : (
+                              <i className="off" />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            )}
+          </Tabs>
+        </>
+      )}
       <MedSheet
         key={sheet.id ?? `new-${sheet.open}`}
         med={meds.find((m) => m.id === sheet.id)}
@@ -371,6 +388,7 @@ export const medsModule: ModuleDefinition = {
   color: COLOR,
   description: 'Horarios de toma, aviso a la hora y registro de dosis tomadas u omitidas.',
   Page: MedsPage,
+  Overlay: MedOverlay,
   Background: MedScheduler,
   agenda: {
     subscribe: (l) => useMeds.subscribe(l),
@@ -384,9 +402,11 @@ export const medsModule: ModuleDefinition = {
         time: d.time,
         title: d.med.name,
         subtitle: [d.med.dose, d.status?.status === 'skipped' ? 'Omitida' : null].filter(Boolean).join(' · ') || undefined,
-        done: Boolean(d.status),
+        done: d.status?.status === 'taken',
+        skipped: d.status?.status === 'skipped',
         toggle: () => mark(d.med.id, date, d.time, d.status ? null : 'taken'),
-        open: () => navigate('meds'),
+        skip: () => mark(d.med.id, date, d.time, 'skipped'),
+        open: () => useMedUI.setState({ editing: d.med.id }),
       }));
     },
   },
