@@ -277,7 +277,7 @@ function MedsPage() {
       {/* with nothing to track, tabs and the top + are noise: one invitation is enough */}
       {!meds.length ? (
         <Empty>
-          Agrega tu medicación y te aviso a cada hora de toma.
+          Agrega tu medicación y te aviso a cada hora de toma mientras Khrion esté abierta.
           <button className="btn primary" onClick={() => setSheet({ open: true })}>
             <Plus size={18} /> Agregar medicación
           </button>
