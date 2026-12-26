@@ -1,9 +1,9 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, CalendarDays, Check, Download, LayoutGrid, Plus, Settings as Gear, ShieldCheck, Sparkles, Upload, X } from 'lucide-react';
 import { useApp, type Theme } from '../core/appStore';
 import { useCapture, useEnabledModules } from '../core/modules';
 import { Toast } from '@base-ui/react/toast';
-import { toast, toastManager, type ToastData } from '../core/toast';
+import { toast, toastManager, toasterMounted, type ToastData } from '../core/toast';
 import { addMinutes, daysBetween, fmtMedDate, toISODate, todayISO, uid } from '../core/date';
 import { exportData, lastExport, readBackup, restoreBackup, type Backup } from '../core/backup';
 import { isIOS, promptInstall, useStorageSafety } from '../core/storage';
@@ -474,6 +474,8 @@ export function Onboarding() {
 /* ---------- Toasts ---------- */
 
 export function Toaster() {
+  // runs after Toast.Provider's own effect has subscribed to the manager
+  useEffect(toasterMounted, []);
   return (
     <Toast.Provider toastManager={toastManager} limit={3}>
       <Toast.Portal>

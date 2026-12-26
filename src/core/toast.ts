@@ -12,18 +12,42 @@ export interface ToastData {
 /** Global Base UI toast manager, so toasts can be raised outside React. */
 export const toastManager = Toast.createToastManager<ToastData>();
 
+/** Toasts raised before the toaster mounts (e.g. by a store while it loads, before React renders).
+ *  Base UI's manager drops events nobody listens to yet, so they wait here. */
+let mounted = false;
+const early = new Map<string, Parameters<typeof toastManager.add>[0]>();
+
+/** Called by the toaster once it listens: shows what was raised before. */
+export const toasterMounted = () => {
+  mounted = true;
+  early.forEach((t) => toastManager.add(t));
+  early.clear();
+};
+
+/** Close a toast, including one still waiting for the toaster. */
+export const closeToast = (id: string) => {
+  if (!early.delete(id)) toastManager.close(id);
+};
+
 /** Sticky toasts (reminders, doses) wait for an answer and are announced assertively. */
 export const toast = (
   text: string,
   opts?: { actions?: ToastAction[]; sticky?: boolean; timeout?: number; onClose?: () => void },
-) =>
-  toastManager.add({
+) => {
+  const t = {
+    id: crypto.randomUUID(),
     title: text,
     timeout: opts?.sticky ? 0 : (opts?.timeout ?? 4000),
-    priority: opts?.sticky ? 'high' : 'low',
+    priority: opts?.sticky ? ('high' as const) : ('low' as const),
     data: { actions: opts?.actions },
     onClose: opts?.onClose,
-  });
+  };
+  if (!mounted) {
+    early.set(t.id, t);
+    return t.id;
+  }
+  return toastManager.add(t);
+};
 
 type WithId = { id: string };
 

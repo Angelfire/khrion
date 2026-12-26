@@ -1,5 +1,5 @@
 import { createJSONStorage, persist as zustandPersist, type StateStorage } from 'zustand/middleware';
-import { toast, toastManager } from './toast';
+import { closeToast, toast } from './toast';
 
 /**
  * zustand's `persist`, plus one thing it doesn't do: keep every open Khrion in step.
@@ -50,7 +50,7 @@ const guarded: StateStorage = {
       );
       return;
     }
-    if (failing.delete(name) && !failing.size && failToast) toastManager.close(failToast);
+    if (failing.delete(name) && !failing.size && failToast) closeToast(failToast);
   },
 };
 
