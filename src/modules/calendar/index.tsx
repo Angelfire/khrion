@@ -236,7 +236,7 @@ function CalendarPage() {
           ))}
         </div>
       ) : (
-        <Empty>Día libre 🌿</Empty>
+        <Empty>Nada por aquí. Respira 🌿</Empty>
       )}
 
       <EventSheet key={`${selected}-new`} date={selected} open={adding} onClose={() => setAdding(false)} />
