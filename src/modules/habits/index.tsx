@@ -103,7 +103,7 @@ function HabitSheet({ id, open, onClose }: { id: string | null; open: boolean; o
             ))}
           </div>
         )}
-        <input className="input-lg" placeholder="Nombre del hábito" value={v.name} onChange={(e) => patch({ name: e.target.value })} autoFocus={!existing} />
+        <input className="input-lg" placeholder="Nombre del hábito" aria-label="Nombre del hábito" value={v.name} onChange={(e) => patch({ name: e.target.value })} autoFocus={!existing} />
         <div className="grid-2">
           <Field label="Hora (opcional)">
             <input type="time" value={v.time} onChange={(e) => patch({ time: e.target.value })} />

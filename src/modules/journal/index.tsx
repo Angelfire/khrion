@@ -89,7 +89,7 @@ function JournalPage() {
         <textarea
           className="journal-text"
           rows={8}
-          placeholder="Escribe sin filtro. Nadie más lo ve."
+          placeholder="Escribe sin filtro. Nadie más lo ve." aria-label="Entrada del diario"
           value={entry?.text ?? ''}
           onChange={(e) => save(date, { text: e.target.value })}
         />

@@ -108,7 +108,7 @@ function NoteEditor({ note }: { note: Note }) {
       />
       <input
         className="editor-title"
-        placeholder="Título"
+        placeholder="Título" aria-label="Título de la nota"
         value={note.title}
         onChange={(e) => update(note.id, { title: e.target.value })}
       />
@@ -136,7 +136,7 @@ function NoteEditor({ note }: { note: Note }) {
       <p className="muted small">Se guarda solo · {fmtWhen(note.updatedAt)}</p>
       <textarea
         className="editor-body"
-        placeholder="Escribe lo que sea…"
+        placeholder="Escribe lo que sea…" aria-label="Texto de la nota"
         value={note.body}
         autoFocus={!note.body}
         onChange={(e) => update(note.id, { body: e.target.value })}

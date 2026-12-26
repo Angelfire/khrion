@@ -118,8 +118,8 @@ function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClos
           onClose();
         }}
       >
-        <input className="input-lg" placeholder="¿Qué quieres lograr?" value={d.title} autoFocus onChange={(e) => patch({ title: e.target.value })} />
-        <textarea rows={2} placeholder="¿Por qué importa? (opcional)" value={d.description ?? ''} onChange={(e) => patch({ description: e.target.value })} />
+        <input className="input-lg" placeholder="¿Qué quieres lograr?" aria-label="Meta" value={d.title} autoFocus onChange={(e) => patch({ title: e.target.value })} />
+        <textarea rows={2} placeholder="¿Por qué importa? (opcional)" aria-label="Por qué importa (opcional)" value={d.description ?? ''} onChange={(e) => patch({ description: e.target.value })} />
         <Field label="Categoría" group>
           <Chips options={CATEGORIES} value={d.category as never} colors={CAT_COLORS} onChange={(c) => patch({ category: c ?? 'Personal' })} />
         </Field>
@@ -153,7 +153,7 @@ function GoalSheet({ goal, open, onClose }: { goal?: Goal; open: boolean; onClos
             ))}
             <div className="quick-add">
               <input
-                placeholder="Nuevo hito (Enter)"
+                placeholder="Nuevo hito (Enter)" aria-label="Nuevo hito"
                 value={step}
                 onChange={(e) => setStep(e.target.value)}
                 onKeyDown={(e) => {

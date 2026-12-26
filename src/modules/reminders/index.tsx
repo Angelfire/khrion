@@ -198,7 +198,7 @@ function RemindersPage() {
           setTitle('');
         }}
       >
-        <input className="input-lg" placeholder="Recuérdame…" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input className="input-lg" placeholder="Recuérdame…" aria-label="Recordatorio" value={title} onChange={(e) => setTitle(e.target.value)} />
         <ChoiceGroup value={preset} onChange={setPreset} label="Cuándo">
           {PRESETS.map((p, i) => (
             <ChoiceItem key={i} value={i} className={`chip ${preset === i ? 'active' : ''}`}>

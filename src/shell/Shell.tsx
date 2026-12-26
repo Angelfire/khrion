@@ -119,7 +119,7 @@ export function AddSheet() {
             })}
           </ChoiceGroup>
           <input className="input-lg" autoFocus placeholder="Título" aria-label="Título" value={title} onChange={(e) => setTitle(e.target.value)} />
-          {k === 'note' && <textarea rows={4} placeholder="Escribe…" value={body} onChange={(e) => setBody(e.target.value)} />}
+          {k === 'note' && <textarea rows={4} placeholder="Escribe…" aria-label="Texto de la nota" value={body} onChange={(e) => setBody(e.target.value)} />}
           {k !== 'note' && (
             <div className="grid-2">
               {k !== 'habit' && (

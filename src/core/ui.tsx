@@ -209,7 +209,7 @@ export function QuickAdd({
         setValue('');
       }}
     >
-      <input value={value} autoFocus={autoFocus} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} />
+      <input value={value} autoFocus={autoFocus} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
       <button type="submit" className="round-btn accent" disabled={!value.trim()} aria-label="Agregar">
         <Plus size={20} />
       </button>

@@ -242,7 +242,7 @@ function ActiveWorkout({ w }: { w: Workout }) {
           setExName('');
         }}
       >
-        <input list="gym-exercises" placeholder="Agregar ejercicio (ej. Sentadilla)" value={exName} onChange={(e) => setExName(e.target.value)} />
+        <input list="gym-exercises" placeholder="Agregar ejercicio (ej. Sentadilla)" aria-label="Agregar ejercicio" value={exName} onChange={(e) => setExName(e.target.value)} />
         <datalist id="gym-exercises">
           {known.map((n) => (
             <option key={n} value={n} />

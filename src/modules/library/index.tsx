@@ -73,8 +73,8 @@ function ItemSheet({ item, status, open, onClose }: { item?: Item; status: Statu
             </ChoiceItem>
           ))}
         </ChoiceGroup>
-        <input className="input-lg" placeholder="Título" value={d.title} autoFocus onChange={(e) => patch({ title: e.target.value })} />
-        <input placeholder="Autor / creador (opcional)" value={d.author ?? ''} onChange={(e) => patch({ author: e.target.value || undefined })} />
+        <input className="input-lg" placeholder="Título" aria-label="Título" value={d.title} autoFocus onChange={(e) => patch({ title: e.target.value })} />
+        <input placeholder="Autor / creador (opcional)" aria-label="Autor o creador (opcional)" value={d.author ?? ''} onChange={(e) => patch({ author: e.target.value || undefined })} />
         {d.type !== 'movie' && (
           <div className="grid-2">
             <Field label={`Vas en (${TYPES[d.type].unit})`}>
