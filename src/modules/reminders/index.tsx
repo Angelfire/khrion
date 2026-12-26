@@ -93,9 +93,14 @@ function ReminderScheduler() {
         });
       }
     };
-    check();
+    // first look after this commit: the toaster mounts after the Background modules, and a toast
+    // raised before it subscribes is lost (an alert due when the app opens would never show)
+    const first = setTimeout(check, 0);
     const i = setInterval(check, 10_000);
-    return () => clearInterval(i);
+    return () => {
+      clearTimeout(first);
+      clearInterval(i);
+    };
   }, []);
   return null;
 }
