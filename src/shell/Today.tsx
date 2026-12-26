@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutGrid, Sparkles, Sun, Undo2 } from 'lucide-react';
 import { addDays, fmtDay, fmtLongDate, greeting, todayISO, weekdayNarrow } from '../core/date';
 import { useApp } from '../core/appStore';
-import { useAgenda, useAgendaGetter, useUndated } from '../core/modules';
+import { sinkSettled, useAgenda, useAgendaGetter, useUndated } from '../core/modules';
 import { KIND_META, KIND_ORDER } from '../core/kinds';
 import type { AgendaItem, ItemKind } from '../core/types';
 import { AgendaRow, ChoiceGroup, ChoiceItem, cssVar, Empty, ProgressBar, ToggleChip, ToggleChips } from '../core/ui';
@@ -123,10 +123,7 @@ export function Today() {
   const undated = useUndated();
 
   const kinds = KIND_ORDER.filter((k) => items.some((i) => i.kind === k));
-  // finished items, skipped doses and events already over sink to the end (stable), so what's
-  // still ahead leads the list
-  const settled = (i: AgendaItem) => Boolean(i.done || i.skipped || i.past);
-  const visible = items.filter((i) => !hidden.has(i.kind)).sort((a, b) => Number(settled(a)) - Number(settled(b)));
+  const visible = sinkSettled(items.filter((i) => !hidden.has(i.kind)));
   // the day's progress counts only what you check off (filters included): an event passing,
   // or a dose skipped, isn't something you did, so neither pads the count
   const trackable = visible.filter((i) => !i.skipped && (i.toggle || i.counter));

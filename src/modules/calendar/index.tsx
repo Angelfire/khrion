@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AgendaItem, ModuleDefinition } from '../../core/types';
 import { addDays, addMinutes, fmtDay, hhmm, todayISO, toISODate, uid } from '../../core/date';
-import { useAgendaGetter } from '../../core/modules';
+import { sinkSettled, useAgendaGetter } from '../../core/modules';
 import { AgendaRow, Chips, Empty, Field, Sheet, TopBar, useLastId } from '../../core/ui';
 import { downloadFile, parseICS, toICS } from '../../core/ics';
 import { removeWithUndo, toast } from '../../core/toast';
@@ -156,7 +156,7 @@ function CalendarPage() {
 
   const fileRef = useRef<HTMLInputElement>(null);
   const monthLabel = new Date(cursor.y, cursor.m, 1).toLocaleDateString('es', { month: 'long', year: 'numeric' });
-  const dayItems = getItems(selected);
+  const dayItems = sinkSettled(getItems(selected));
 
   return (
     <div className="page">
