@@ -7,6 +7,7 @@ const PREFIX = 'khrion:';
 /** Bookkeeping about this browser; outside the prefix so backups never carry it. */
 const LAST_EXPORT = 'khrion-last-export';
 const BEFORE_RESTORE = 'khrion-before-restore';
+/** Per tab (sessionStorage): the other open tabs reload too, and only this one should announce it. */
 const RESTORED = 'khrion-restored';
 const UNDONE = 'khrion-restore-undone';
 
@@ -71,21 +72,21 @@ export const restoreBackup = ({ entries, date }: Backup) => {
   } catch {
     localStorage.removeItem(BEFORE_RESTORE); // no room for it: restore anyway, without undo
   }
-  localStorage.setItem(RESTORED, date);
+  sessionStorage.setItem(RESTORED, date);
   replaceAll(entries);
   location.reload();
 };
 
 /** On boot: confirm a restore that just happened and offer to go back. */
 export const announceRestore = () => {
-  if (localStorage.getItem(UNDONE)) {
-    localStorage.removeItem(UNDONE);
+  if (sessionStorage.getItem(UNDONE)) {
+    sessionStorage.removeItem(UNDONE);
     toast('Volviste a tus datos de antes de restaurar.');
     return;
   }
-  const date = localStorage.getItem(RESTORED);
+  const date = sessionStorage.getItem(RESTORED);
   if (!date) return;
-  localStorage.removeItem(RESTORED);
+  sessionStorage.removeItem(RESTORED);
   const saved = localStorage.getItem(BEFORE_RESTORE);
   toast(`Restauraste la copia del ${fmtMedDate(date)}.`, {
     timeout: 12000,
@@ -96,7 +97,7 @@ export const announceRestore = () => {
             label: 'Deshacer',
             onClick: () => {
               replaceAll(JSON.parse(saved) as Entries);
-              localStorage.setItem(UNDONE, '1');
+              sessionStorage.setItem(UNDONE, '1');
               location.reload();
             },
           },
