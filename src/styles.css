@@ -705,6 +705,15 @@ input[type='range'] {
   border-color: var(--c);
   animation: pop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* the mark sits dead centre: as inline content the svg rode on a text line and sat 3px high */
+.check-mark,
+.check > svg {
+  display: grid;
+  place-items: center;
+}
+.check svg {
+  display: block;
+}
 /* light cards are near-white: a deeper rim keeps the filled check ≥3:1 off them */
 [data-theme='light'] .check.done {
   border-color: color-mix(in srgb, var(--c) 75%, #000);
