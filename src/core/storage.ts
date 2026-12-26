@@ -80,6 +80,20 @@ export function useStorageSafety() {
   return { safety, canInstall };
 }
 
+/** localStorage's cap is per site, about 5 million characters in Chrome, Firefox and Safari, and
+ *  separate from `navigator.storage.estimate()` (which counts caches and IndexedDB, in gigabytes). */
+export const LOCAL_LIMIT = 5_000_000;
+
+/** Characters this site keeps in localStorage (keys count too): all of it is Khrion's. */
+export function localUsage() {
+  let used = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i)!;
+    used += key.length + (localStorage.getItem(key)?.length ?? 0);
+  }
+  return used;
+}
+
 /** Only in builds: a dev server under a service worker would serve stale modules. */
 export function registerServiceWorker() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;

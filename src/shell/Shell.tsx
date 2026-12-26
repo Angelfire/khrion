@@ -6,7 +6,7 @@ import { Toast } from '@base-ui/react/toast';
 import { toast, toastManager, toasterMounted, type ToastData } from '../core/toast';
 import { addMinutes, daysBetween, fmtMedDate, toISODate, todayISO, uid } from '../core/date';
 import { exportData, lastExport, readBackup, restoreBackup, type Backup } from '../core/backup';
-import { isIOS, promptInstall, useStorageSafety } from '../core/storage';
+import { isIOS, LOCAL_LIMIT, localUsage, promptInstall, useStorageSafety } from '../core/storage';
 import { KIND_META } from '../core/kinds';
 import type { DraftKind } from '../core/types';
 import { ChoiceGroup, ChoiceItem, ConfirmButton, ConfirmDialog, cssVar, Field, RoundBtn, Segmented, Sheet, ToggleChip, ToggleChips, TopBar } from '../core/ui';
@@ -263,6 +263,27 @@ function StorageSafetyNote() {
   );
 }
 
+const kb = new Intl.NumberFormat('es', { maximumFractionDigits: 0 });
+const mb = new Intl.NumberFormat('es', { maximumFractionDigits: 1 });
+/** Text is mostly one byte per character, so characters read as bytes closely enough. */
+const fmtSize = (n: number) => (n < 1_000_000 ? `${kb.format(Math.max(1, n / 1000))} KB` : `${mb.format(n / 1_000_000)} MB`);
+
+/** How much of the browser's room for Khrion is in use; a warning once it's getting full. */
+function StorageUse() {
+  const used = localUsage();
+  const share = used / LOCAL_LIMIT;
+  const pct = share < 0.01 ? 'menos del 1 %' : `el ${Math.round(share * 100)} %`;
+  if (share < 0.7) return <p className="muted small">Tus datos ocupan {fmtSize(used)}, {pct} del espacio que el navegador da a Khrion.</p>;
+  return (
+    <div className="banner subtle" role="note">
+      <span>
+        Tus datos ocupan {fmtSize(used)}, {pct} del espacio que el navegador da a Khrion. Cuando se llene, los cambios nuevos no se
+        podrán guardar: descarga una copia y borra lo que ya no necesites.
+      </span>
+    </div>
+  );
+}
+
 function DataCard() {
   const fileRef = useRef<HTMLInputElement>(null);
   const importRef = useRef<HTMLButtonElement>(null);
@@ -296,6 +317,7 @@ function DataCard() {
         Todo se guarda en este navegador. Nada sale de tu dispositivo, así que una copia es tu red de seguridad.
       </p>
       <StorageSafetyNote />
+      <StorageUse />
       <p className="muted small">
         {ago === null ? 'Aún no has descargado una copia' : `Última copia: ${ago === 0 ? 'hoy' : ago === 1 ? 'ayer' : `hace ${ago} días`}`}
       </p>
