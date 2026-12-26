@@ -230,8 +230,9 @@ function DoseRow({ dose, date }: { dose: Dose; date: string }) {
       </span>
       <span className="agenda-main">
         <span className="agenda-title">{dose.med.name}</span>
-        <span className={`agenda-sub ${late ? 'danger' : ''}`}>
-          {[dose.time, dose.med.dose, dose.status ? (dose.status.status === 'taken' ? `Tomada ${fmtTime(dose.status.at)}` : 'Omitida') : late ? 'Pendiente' : null]
+        {/* a late dose is a nudge, not a failure: muted words, no alarm red */}
+        <span className="agenda-sub">
+          {[dose.time, dose.med.dose, dose.status ? (dose.status.status === 'taken' ? `Tomada ${fmtTime(dose.status.at)}` : 'Omitida') : late ? 'Aún pendiente' : null]
             .filter(Boolean)
             .join(' · ')}
         </span>
