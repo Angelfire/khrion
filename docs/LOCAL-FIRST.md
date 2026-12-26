@@ -9,14 +9,14 @@ optional and only for syncing between devices"* and *"Your data stays yours. Loc
 
 ## How it works today
 
-- 13 zustand stores, each persisted by `zustand/middleware` `persist` to one `localStorage` key
-  (`khrion:tasks`, `khrion:calendar.v2`, `khrion:habits.v2`, …) as `{ state, version }`.
-- Every `set()` re-serializes that store's whole state and writes it synchronously
-  (`JSON.stringify` + `localStorage.setItem` on the main thread). Notes and the journal save on
-  every keystroke.
+- 13 zustand stores, each persisted by `zustand/middleware` `persist` to one key (`khrion:tasks`,
+  `khrion:calendar.v2`, `khrion:habits.v2`, …) as the JSON of `{ state, version }`, in IndexedDB
+  (`core/db.ts`; localStorage only when IndexedDB can't open). See Phase 2 below.
+- Everything is read into memory before the app renders, so stores still load synchronously; a
+  `set()` updates memory at once and reaches disk ~200 ms later, several changes in one transaction.
 - `navigator.storage.persist()` is requested once onboarding is done (`core/storage.ts`), and Ajustes
-  shows whether storage is installed / persistent / at risk, and how much of localStorage's ~5 MB
-  is in use (with a warning past 70 %).
+  shows whether storage is installed / persistent / at risk, and how much room the data takes (with
+  a warning past 70 % of what the browser allows).
 - Every store goes through `core/persist.ts`, a wrapper over zustand's `persist` that keeps open tabs
   in step, reports failed writes, and makes schema versions safe (see Phase 1 below).
 - Backup is manual: Ajustes exports one JSON file of every `khrion:*` key, and restores it by
@@ -60,7 +60,8 @@ backups, so the app should make them easy.
    one newer than the build, e.g. a backup from a later Khrion), starts empty and the next save
    overwrites what was on disk.
 4. **Whole-store rewrites on the main thread.** Fine at today's size; grows linearly with history
-   (habit logs, journal, workouts) and runs on every keystroke in notes.
+   (habit logs, journal, workouts) and runs on every keystroke in notes. *Eased in Phase 2: writes
+   are grouped and go to IndexedDB; each still serializes the whole store.*
 5. **The backup is the only copy.** Nothing nudges an export after big changes, and restore can only
    replace, not merge two devices' data.
 
@@ -82,13 +83,29 @@ All in `core/persist.ts`, so it covers every store, plus Ajustes:
   ~5 MB. `navigator.storage.estimate()` counts the whole origin (caches, IndexedDB) against a quota
   in gigabytes, so it only becomes the right number after Phase 2.
 
-### Phase 2: move to IndexedDB
+### Phase 2: move to IndexedDB — done
 
-- Replace localStorage with IndexedDB behind the same zustand `persist` API (a small async
-  `StateStorage` over `idb-keyval`, or Dexie.js if queries are needed later). It is asynchronous,
-  holds far more data and survives better under storage pressure.
-- One-time migration: copy each `khrion:*` key into IndexedDB on first boot, then remove it.
-- Debounce writes for notes and journal.
+`core/db.ts`, no new dependency (a few lines of IndexedDB instead of `idb-keyval`):
+
+- ✅ IndexedDB behind the same zustand `persist` API: one object store, the same JSON strings
+  localStorage held, so backups and the move are a plain copy. Holds far more than ~5 MB and is
+  what the browser evicts last.
+- ✅ Read into memory before the first render (`openStorage()` in `main.tsx`). An async storage
+  would have made zustand hydrate late: empty screens on boot, onboarding flashing, and any early
+  `set()` saving defaults over real data. If the data can't be read, Khrion shows a message
+  instead of starting empty.
+- ✅ One-time migration: on the first start with an empty IndexedDB, copy the `khrion:*` keys, read
+  them back to compare, keep one copy in `khrion-legacy-localstorage`, then remove them (removal
+  also makes old tabs reload into the new code). If anything doesn't match, Khrion stays on
+  localStorage. "Borrar todo" removes the legacy copy too.
+- ✅ Grouped writes (every store, not just notes and journal): changes reach disk ~200 ms later,
+  in one transaction; unchanged values aren't written. Leaving the page writes at once, and since
+  the browser may abort an IndexedDB write as the page goes away, what isn't confirmed is also put
+  in localStorage (`khrion-pending`, synchronous) and applied on the next start.
+- ✅ Tab sync over `BroadcastChannel` (IndexedDB has no `storage` event); a replace (restore,
+  Borrar todo) reloads the other tabs.
+- Still in localStorage, small and per browser: `khrion-before-restore` (the undo copy; if it
+  doesn't fit, the restore goes ahead without undo) and `khrion-last-export`.
 
 ### Phase 3: opt-in sync between devices (product decision first)
 
