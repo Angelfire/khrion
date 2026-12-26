@@ -984,8 +984,8 @@ input[type='range'] {
 /* an inline text action inside a sentence ("Ocultando tareas. Mostrar todo") */
 .link-btn {
   /* 44px tall tap area that doesn't push the sentence's line apart */
-  padding: 0.7rem 0.2rem;
-  margin: -0.7rem 0;
+  padding: 0.75rem 0.2rem;
+  margin: -0.75rem 0;
   border: 0;
   background: none;
   color: var(--accent-strong);
