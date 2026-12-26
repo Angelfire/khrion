@@ -6,7 +6,8 @@ import { Toast } from '@base-ui/react/toast';
 import { toast, toastManager, toasterMounted, type ToastData } from '../core/toast';
 import { addMinutes, daysBetween, fmtMedDate, toISODate, todayISO, uid } from '../core/date';
 import { exportData, lastExport, readBackup, restoreBackup, type Backup } from '../core/backup';
-import { isIOS, LOCAL_LIMIT, localUsage, promptInstall, useStorageSafety } from '../core/storage';
+import { replaceAll } from '../core/db';
+import { isIOS, promptInstall, useStorageSafety, useStorageUse } from '../core/storage';
 import { KIND_META } from '../core/kinds';
 import type { DraftKind } from '../core/types';
 import { ChoiceGroup, ChoiceItem, ConfirmButton, ConfirmDialog, cssVar, Field, RoundBtn, Segmented, Sheet, ToggleChip, ToggleChips, TopBar } from '../core/ui';
@@ -270,8 +271,10 @@ const fmtSize = (n: number) => (n < 1_000_000 ? `${kb.format(Math.max(1, n / 100
 
 /** How much of the browser's room for Khrion is in use; a warning once it's getting full. */
 function StorageUse() {
-  const used = localUsage();
-  const share = used / LOCAL_LIMIT;
+  const use = useStorageUse();
+  if (!use) return null;
+  const { used } = use;
+  const share = used / use.limit;
   const pct = share < 0.01 ? 'menos del 1 %' : `el ${Math.round(share * 100)} %`;
   if (share < 0.7) return <p className="muted small">Tus datos ocupan {fmtSize(used)}, {pct} del espacio que el navegador da a Khrion.</p>;
   return (
@@ -353,12 +356,7 @@ function DataCard() {
           title="¿Borrar todos tus datos?"
           description="Se eliminan tus módulos, tareas, notas y registros de este navegador. No se puede deshacer; si quieres conservarlos, exporta antes."
           confirmLabel="Borrar todo"
-          onConfirm={() => {
-            Object.keys(localStorage)
-              .filter((k) => k.startsWith('khrion:'))
-              .forEach((k) => localStorage.removeItem(k));
-            location.reload();
-          }}
+          onConfirm={() => void replaceAll([])}
         >
           Borrar todo
         </ConfirmButton>
@@ -374,7 +372,7 @@ function DataCard() {
             : undefined
         }
         confirmLabel="Reemplazar mis datos"
-        onConfirm={() => backup && restoreBackup(backup)}
+        onConfirm={() => backup && void restoreBackup(backup)}
       />
     </section>
   );

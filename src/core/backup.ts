@@ -1,8 +1,9 @@
 import { fmtMedDate, toISODate, todayISO } from './date';
+import { entries as snapshot, replaceAll } from './db';
 import { storeVersion } from './persist';
 import { toast } from './toast';
 
-/** Everything Khrion stores lives under this prefix (zustand persist, one key per store). */
+/** Every Khrion store is saved under this prefix (zustand persist, one key per store; see db.ts). */
 const PREFIX = 'khrion:';
 /** Bookkeeping about this browser; outside the prefix so backups never carry it. */
 const LAST_EXPORT = 'khrion-last-export';
@@ -12,14 +13,6 @@ const RESTORED = 'khrion-restored';
 const UNDONE = 'khrion-restore-undone';
 
 type Entries = [string, unknown][];
-
-const ownKeys = () => Object.keys(localStorage).filter((k) => k.startsWith(PREFIX));
-const snapshot = (): Entries => ownKeys().map((k) => [k, JSON.parse(localStorage.getItem(k)!)]);
-/** Replace (not merge): data the backup doesn't have must not linger. */
-const replaceAll = (entries: Entries) => {
-  ownKeys().forEach((k) => localStorage.removeItem(k));
-  entries.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
-};
 
 export const lastExport = () => Number(localStorage.getItem(LAST_EXPORT)) || null;
 
@@ -65,16 +58,16 @@ export const readBackup = async (file: File): Promise<Backup | 'newer' | null> =
   return { entries, date: named ?? toISODate(new Date(file.lastModified)) };
 };
 
-/** Keep a safety copy of the current data so the restore can be undone after the reload. */
-export const restoreBackup = ({ entries, date }: Backup) => {
+/** Keep a safety copy of the current data so the restore can be undone after the reload.
+ *  Replaces (not merges): data the backup doesn't have must not linger. */
+export const restoreBackup = async ({ entries, date }: Backup) => {
   try {
     localStorage.setItem(BEFORE_RESTORE, JSON.stringify(snapshot()));
   } catch {
     localStorage.removeItem(BEFORE_RESTORE); // no room for it: restore anyway, without undo
   }
   sessionStorage.setItem(RESTORED, date);
-  replaceAll(entries);
-  location.reload();
+  await replaceAll(entries);
 };
 
 /** On boot: confirm a restore that just happened and offer to go back. */
@@ -96,9 +89,8 @@ export const announceRestore = () => {
           {
             label: 'Deshacer',
             onClick: () => {
-              replaceAll(JSON.parse(saved) as Entries);
               sessionStorage.setItem(UNDONE, '1');
-              location.reload();
+              void replaceAll(JSON.parse(saved) as Entries);
             },
           },
         ]
