@@ -15,7 +15,10 @@ optional and only for syncing between devices"* and *"Your data stays yours. Loc
   (`JSON.stringify` + `localStorage.setItem` on the main thread). Notes and the journal save on
   every keystroke.
 - `navigator.storage.persist()` is requested once onboarding is done (`core/storage.ts`), and Ajustes
-  shows whether storage is installed / persistent / at risk.
+  shows whether storage is installed / persistent / at risk, and how much of localStorage's ~5 MB
+  is in use (with a warning past 70 %).
+- Every store goes through `core/persist.ts`, a wrapper over zustand's `persist` that keeps open tabs
+  in step, reports failed writes, and makes schema versions safe (see Phase 1 below).
 - Backup is manual: Ajustes exports one JSON file of every `khrion:*` key, and restores it by
   replacing all keys (with a one-shot undo kept in `khrion-before-restore`).
 - No server, no account, no sync. The service worker only caches the app shell.
@@ -52,7 +55,10 @@ backups, so the app should make them easy.
    person. localStorage is capped at about 5 MB per origin.
 3. **Schema changes are ad hoc.** Only Metas uses `version` + `migrate`. Other breaking changes were
    handled by renaming the key (`.v2`), which leaves the old key behind and can't migrate data.
-   Backups carry each store's `version`, but restores don't migrate older versions.
+   Backups carry each store's `version`, and restoring reloads the app, so older versions do go
+   through `migrate`. The danger was elsewhere: zustand, on a stored version with no `migrate` (or
+   one newer than the build, e.g. a backup from a later Khrion), starts empty and the next save
+   overwrites what was on disk.
 4. **Whole-store rewrites on the main thread.** Fine at today's size; grows linearly with history
    (habit logs, journal, workouts) and runs on every keystroke in notes.
 5. **The backup is the only copy.** Nothing nudges an export after big changes, and restore can only
@@ -60,13 +66,21 @@ backups, so the app should make them easy.
 
 ## Plan
 
-### Phase 1: make the local store robust (no new dependencies)
+### Phase 1: make the local store robust (no new dependencies) — done
 
-- Sync tabs: listen to `storage` events for `khrion:*` keys and `rehydrate()` the matching store.
-- Catch failed writes: wrap the storage so a failed `setItem` raises a sticky toast ("No pude
-  guardar… exporta una copia") instead of failing silently.
-- Version every store (`version` + `migrate`), and run migrations on restore too.
-- Show usage (`navigator.storage.estimate()`) next to the storage-safety line in Ajustes.
+All in `core/persist.ts`, so it covers every store, plus Ajustes:
+
+- ✅ Sync tabs (risk 1): on a `storage` event for a `khrion:*` key, `rehydrate()` that store; a removed
+  key or a cleared storage (Borrar todo, a restore in another tab) reloads the app.
+- ✅ Catch failed writes (risk 2): a failed `setItem` raises one sticky toast, which closes itself once
+  a later save of that store gets through (each save carries the whole store).
+- ✅ Safe versions (risk 3): older data with no `migrate` loads as it is; newer data, or a `migrate`
+  that throws, leaves that store untouched on disk for the session, with a sticky toast. A backup
+  from a newer version is refused before anything is replaced. A future breaking change bumps
+  `version` and adds `migrate` instead of renaming the key.
+- ✅ Usage in Ajustes: counts localStorage itself, since that is where the data lives and its cap is
+  ~5 MB. `navigator.storage.estimate()` counts the whole origin (caches, IndexedDB) against a quota
+  in gigabytes, so it only becomes the right number after Phase 2.
 
 ### Phase 2: move to IndexedDB
 
