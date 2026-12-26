@@ -39,7 +39,8 @@ export const useAssistant = create<AssistantState>()(
       clear: () => set({ pending: null }),
       record: (text, count) => set((s) => ({ log: [{ text, count, at: Date.now() }, ...s.log].slice(0, 10) })),
     }),
-    { name: 'khrion:assistant', partialize: (s) => ({ log: s.log }) },
+    // the review in progress is kept too: if the phone drops the tab mid-review, it reopens on return
+    { name: 'khrion:assistant', partialize: (s) => ({ log: s.log, pending: s.pending }) },
   ),
 );
 
